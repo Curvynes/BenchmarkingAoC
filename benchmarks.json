@@ -196,6 +196,22 @@
     },
     {
       "day": 3,
+      "part": 1,
+      "contestant": "elifoxcoder",
+      "label": "Elifoxcoder (HolyPHP)",
+      "language": "HolyPHP",
+      "build": {
+        "type": "hphp_wrapper",
+        "project_dir": ".",
+        "import_name": "day3",
+        "call": "day3(\"1\")",
+        "cwd_files": [
+          { "src": "src/day3.txt", "dst": "src/day3.txt" }
+        ]
+      }
+    },
+    {
+      "day": 3,
       "part": 2,
       "contestant": "curvynes",
       "label": "Curvynes (Go)",

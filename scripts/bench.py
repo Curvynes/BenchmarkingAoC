@@ -565,6 +565,10 @@ def fmt_time(seconds: float) -> str:
     return f"{seconds:.3f} s"
 
 
+def strip_ansi(text: str) -> str:
+    return re.sub(r"\x1b\[[0-9;]*m", "", text)
+
+
 def load_verified_outputs() -> dict[tuple[int, int, str], str]:
     outputs_path = RESULTS_DIR / "outputs.json"
     if not outputs_path.exists():
@@ -674,7 +678,7 @@ def generate_summary(
                 ratio = r["mean"] / fastest_mean if fastest_mean > 0 else 1.0
                 rel_str = "1.00x (fastest)" if ratio == 1.0 else f"{ratio:.2f}x"
                 out_val = verified_outputs.get((day, part, label), "—")
-                out_display = out_val.splitlines()[-1] if out_val != "—" else "—"
+                out_display = strip_ansi(out_val.splitlines()[-1]).strip() if out_val != "—" else "—"
                 if len(out_display) > 40:
                     out_display = out_display[:37] + "..."
                 lines.append(
@@ -766,7 +770,7 @@ def write_state_json(
             elif label in hf_results:
                 r = hf_results[label]
                 out_raw = verified_outputs.get((day, part, label), "")
-                out_last = out_raw.splitlines()[-1] if out_raw else ""
+                out_last = strip_ansi(out_raw.splitlines()[-1]).strip() if out_raw else ""
                 ranked_items.append(
                     {
                         "contestant": p["contestant"],
@@ -787,7 +791,7 @@ def write_state_json(
             if label in seen_labels:
                 continue
             out_raw = verified_outputs.get((day, part, label), "")
-            out_last = out_raw.splitlines()[-1] if out_raw else ""
+            out_last = strip_ansi(out_raw.splitlines()[-1]).strip() if out_raw else ""
             ranked_items.append(
                 {
                     "contestant": label.split()[0].lower(),
@@ -935,7 +939,7 @@ def main() -> int:
             try:
                 ok, stdout, stderr = verify_entry(entry["label"], argv, entry_dir)
                 if ok:
-                    last_line = stdout.splitlines()[-1]
+                    last_line = strip_ansi(stdout.splitlines()[-1]).strip()
                     print(f"[verify] {entry['label']}: OK -> {last_line}")
                     verified_outputs[(day, part, entry["label"])] = stdout
                     verified_for_puzzle.append((entry, argv, entry_dir))
@@ -945,6 +949,7 @@ def main() -> int:
                         f"[verify] {entry['label']}: FAILED (stdout={stdout!r}, stderr={stderr!r})",
                         file=sys.stderr,
                     )
+                    verified_outputs.pop((day, part, entry["label"]), None)
                     error_entries[(day, part, entry["label"])] = f"Verify failed: {msg}"
                     any_failure = True
             except Exception as exc:
