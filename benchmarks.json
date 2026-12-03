@@ -28,6 +28,8 @@
       "contestant": "curvynes",
       "label": "Curvynes (Python)",
       "language": "Python 3",
+      "complexity": "O(N)",
+      "complexity_note": "Counter over N lines + most_common(3) fixed size-3 heap",
       "build": {
         "type": "python_copy",
         "source": "Day1/p1/main.py",
@@ -41,6 +43,8 @@
       "contestant": "m3m0ka",
       "label": "M3M0KA (Rust)",
       "language": "Rust",
+      "complexity": "O(N)",
+      "complexity_note": "HashMap frequency count + single pass tracking top 3",
       "build": {
         "type": "cargo_release",
         "manifest_dir": "src/d1/p1",
@@ -56,6 +60,8 @@
       "contestant": "elifoxcoder",
       "label": "Elifoxcoder (HolyPHP)",
       "language": "HolyPHP",
+      "complexity": "O(N log N)",
+      "complexity_note": "Frequency array + full rsort() over unique keys",
       "build": {
         "type": "hphp_wrapper",
         "project_dir": ".",
@@ -72,6 +78,8 @@
       "contestant": "gtx555",
       "label": "GTX555 (Python)",
       "language": "Python 3",
+      "complexity": "O(N)",
+      "complexity_note": "Counter over N items + most_common(3) fixed size-3 heap",
       "build": {
         "type": "python_copy",
         "source": "01/p1.py",
@@ -86,6 +94,8 @@
       "contestant": "curvynes",
       "label": "Curvynes (Python)",
       "language": "Python 3",
+      "complexity": "O(N log N)",
+      "complexity_note": "Counter.most_common() without k sorts all unique counts",
       "build": {
         "type": "python_copy",
         "source": "Day1/p2/main.py",
@@ -99,6 +109,8 @@
       "contestant": "m3m0ka",
       "label": "M3M0KA (Rust)",
       "language": "Rust",
+      "complexity": "O(N)",
+      "complexity_note": "HashMap frequency count + single pass tracking bottom 3",
       "build": {
         "type": "cargo_release",
         "manifest_dir": "src/d1/p2",
@@ -114,6 +126,8 @@
       "contestant": "elifoxcoder",
       "label": "Elifoxcoder (HolyPHP)",
       "language": "HolyPHP",
+      "complexity": "O(N log N)",
+      "complexity_note": "Frequency array + full sort() over unique keys",
       "build": {
         "type": "hphp_wrapper",
         "project_dir": ".",
@@ -130,6 +144,8 @@
       "contestant": "gtx555",
       "label": "GTX555 (Python)",
       "language": "Python 3",
+      "complexity": "O(N log N)",
+      "complexity_note": "Counter.most_common() without k sorts all unique counts",
       "build": {
         "type": "python_copy",
         "source": "01/p2.py",
@@ -144,6 +160,8 @@
       "contestant": "curvynes",
       "label": "Curvynes (Python)",
       "language": "Python 3",
+      "complexity": "O(N)",
+      "complexity_note": "Linear scan over fixed 6-color repeating route (<= 6 steps per char)",
       "build": {
         "type": "python_copy",
         "source": "Day2/p1/main.py",
@@ -157,6 +175,8 @@
       "contestant": "m3m0ka",
       "label": "M3M0KA (Lua)",
       "language": "Lua 5.4",
+      "complexity": "O(N)",
+      "complexity_note": "O(1) 6x6 precomputed lookup table + single pass over N chars",
       "build": {
         "type": "lua_copy",
         "source": "src/d2/p1/main.lua"
@@ -184,6 +204,8 @@
       "contestant": "curvynes",
       "label": "Curvynes (Python)",
       "language": "Python 3",
+      "complexity": "O(N)",
+      "complexity_note": "N greedy steps checking 6 fixed colors each iteration",
       "build": {
         "type": "python_copy",
         "source": "Day2/p2/main.py",
@@ -197,6 +219,8 @@
       "contestant": "m3m0ka",
       "label": "M3M0KA (Lua)",
       "language": "Lua 5.4",
+      "complexity": "O(N)",
+      "complexity_note": "Single pass counting characters + O(1) calculation over 6 colors",
       "build": {
         "type": "lua_copy",
         "source": "src/d2/p2/main.lua"
@@ -208,6 +232,8 @@
       "contestant": "curvynes",
       "label": "Curvynes (Go)",
       "language": "Go",
+      "complexity": "O(N√N)",
+      "complexity_note": "N = HxW grid cells; loops (row, col, side) up to min(H, W) -> O(N^1.5)",
       "build": {
         "type": "go_build",
         "source": "Day3/p1/main.go",
@@ -221,6 +247,8 @@
       "label": "M3M0KA (x86-64 ASM)",
       "language": "NASM x86-64",
       "notice": "Fully AI-generated",
+      "complexity": "O(N√N)",
+      "complexity_note": "N = HxW grid cells; loops (r, c, s) up to min(H, W) -> O(N^1.5)",
       "build": {
         "type": "nasm_elf64",
         "source": "src/d3/p1/main.asm"
@@ -232,6 +260,8 @@
       "contestant": "elifoxcoder",
       "label": "Elifoxcoder (HolyPHP)",
       "language": "HolyPHP",
+      "complexity": "O(N√N)",
+      "complexity_note": "N = HxW grid cells; scans right per tree -> O(H * W^2) ~ O(N^1.5) on square grid",
       "build": {
         "type": "hphp_wrapper",
         "project_dir": ".",
@@ -248,6 +278,8 @@
       "contestant": "curvynes",
       "label": "Curvynes (Go)",
       "language": "Go",
+      "complexity": "O(N²)",
+      "complexity_note": "Checks every pair of T trees -> O(T^2) <= O(N^2) for N = HxW cells",
       "build": {
         "type": "go_build",
         "source": "Day3/p2/main.go",
@@ -261,6 +293,8 @@
       "label": "M3M0KA (x86-64 ASM)",
       "language": "NASM x86-64",
       "notice": "Fully AI-generated",
+      "complexity": "O(N²)",
+      "complexity_note": "For each tree checks (dx, dy) over [-L..L]^2 -> O(T * N) <= O(N^2)",
       "build": {
         "type": "nasm_elf64",
         "source": "src/d3/p2/main.asm"

@@ -714,6 +714,153 @@ def _make_history_record(
     }
 
 
+_SORT_CALL_RE = re.compile(
+    r"(?:\b(?:rsort|sort|sorted)\s*\(|\.(?:sort_by|sort_unstable|sort)\s*\("
+    r"|\.most_common\s*\(\s*\)|slices\.Sort|sort\.Slice|Arrays\.sort|std::sort|table\.sort)"
+)
+_LOOP_RE = re.compile(r"^\s*(?:for|while|loop)\b")
+
+
+def _resolve_entry_source(entry: dict[str, Any], repo_path: Path) -> Path | None:
+    build = entry.get("build", {})
+    if "source" in build:
+        return repo_path / build["source"]
+    btype = build.get("type")
+    if btype == "cargo_release" and "manifest_dir" in build:
+        return repo_path / build["manifest_dir"] / "src" / "main.rs"
+    if btype == "hphp_wrapper" and "import_name" in build:
+        return repo_path / "src" / f"{build['import_name']}.hphp"
+    return None
+
+
+def _strip_comments_and_strings(text: str, ext: str) -> str:
+    if ext == ".py":
+        text = re.sub(r"#.*", "", text)
+    elif ext == ".lua":
+        text = re.sub(r"--\[\[.*?\]\]", "", text, flags=re.S)
+        text = re.sub(r"--.*", "", text)
+    elif ext in (".rb", ".cr", ".exs"):
+        text = re.sub(r"#.*", "", text)
+    elif ext in (".asm", ".s"):
+        text = re.sub(r";.*", "", text)
+    else:
+        text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+        text = re.sub(r"//.*", "", text)
+        if ext in (".php", ".hphp"):
+            text = re.sub(r"#.*", "", text)
+    return re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', '""', text)
+
+
+def _max_loop_depth(cleaned: str, ext: str) -> int:
+    if ext == ".py":
+        max_depth = 0
+        loop_indents: list[int] = []
+        for raw_line in cleaned.splitlines():
+            if not raw_line.strip():
+                continue
+            indent = len(raw_line) - len(raw_line.lstrip(" \t"))
+            while loop_indents and indent <= loop_indents[-1]:
+                loop_indents.pop()
+            if _LOOP_RE.match(raw_line) or re.search(
+                r"\bfor\s+\S+\s+in\s+", raw_line
+            ):
+                if re.match(r"^\s*(?:for|while)\b", raw_line):
+                    loop_indents.append(indent)
+                    max_depth = max(max_depth, len(loop_indents))
+                else:
+                    # Generator comprehension adds one effective pass at current depth
+                    max_depth = max(max_depth, len(loop_indents) + 1)
+        return max_depth
+
+    if ext in (".asm", ".s"):
+        # Approximate loop count from local backward-jump labels
+        labels: dict[str, int] = {}
+        back_jumps = 0
+        for idx, line in enumerate(cleaned.splitlines()):
+            m_lbl = re.match(r"^\s*(\.?[A-Za-z_][A-Za-z0-9_]*)\s*:", line)
+            if m_lbl:
+                labels[m_lbl.group(1)] = idx
+            m_jmp = re.search(r"\b(?:j[a-z]+|loop[a-z]*)\s+(\.?[A-Za-z_][A-Za-z0-9_]*)", line)
+            if m_jmp and m_jmp.group(1) in labels:
+                back_jumps += 1
+        return min(back_jumps, 3)
+
+    if ext in (".lua", ".rb", ".cr"):
+        max_depth = 0
+        stack: list[bool] = []
+        for line in cleaned.splitlines():
+            stripped = line.strip()
+            if not stripped:
+                continue
+            is_loop = bool(re.match(r"^(?:for|while|repeat|until)\b", stripped))
+            opens = len(re.findall(r"\b(?:for|while|if|function|def|do|class|module|repeat)\b", stripped))
+            closes = len(re.findall(r"\b(?:end|until)\b", stripped))
+            if is_loop:
+                stack.append(True)
+                max_depth = max(max_depth, sum(stack))
+                opens = max(0, opens - 1)
+            for _ in range(opens):
+                stack.append(False)
+            for _ in range(closes):
+                if stack:
+                    stack.pop()
+        return max_depth
+
+    # Brace-delimited languages (Go, Rust, C, C++, PHP, HPHP, JS, TS, Java, Kotlin, C#, Zig, HolyC)
+    max_depth = 0
+    brace_stack: list[bool] = []
+    pending_loop = False
+    for line in cleaned.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if _LOOP_RE.match(stripped):
+            pending_loop = True
+        for ch in line:
+            if ch == "{":
+                brace_stack.append(pending_loop)
+                pending_loop = False
+                max_depth = max(max_depth, sum(brace_stack))
+            elif ch == "}":
+                if brace_stack:
+                    brace_stack.pop()
+    return max_depth
+
+
+def estimate_complexity(entry: dict[str, Any], repo_path: Path) -> tuple[str, str]:
+    """Return (Big-O string, explanation note) from config override or static source inspection."""
+    if entry.get("complexity"):
+        return (
+            str(entry["complexity"]),
+            str(entry.get("complexity_note", "Configured time complexity estimate")),
+        )
+    src_path = _resolve_entry_source(entry, repo_path)
+    if not src_path or not src_path.exists():
+        return ("", "")
+
+    try:
+        raw = src_path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ("", "")
+
+    ext = src_path.suffix.lower()
+    cleaned = _strip_comments_and_strings(raw, ext)
+    has_sort = bool(_SORT_CALL_RE.search(cleaned))
+    depth = _max_loop_depth(cleaned, ext)
+
+    if depth == 0:
+        label = "O(N log N)" if has_sort else "O(1)"
+    elif depth == 1:
+        label = "O(N log N)" if has_sort else "O(N)"
+    elif depth == 2:
+        label = "O(N²)"
+    elif depth == 3:
+        label = "O(N³)"
+    else:
+        label = f"O(N^{depth})"
+    return (label, "Static estimate from source loop nesting & sort calls")
+
+
 def generate_summary(state: dict[str, Any]) -> None:
     """Build results/SUMMARY.md directly from the consolidated state dict."""
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -763,14 +910,16 @@ def generate_summary(state: dict[str, Any]) -> None:
                 [
                     f"## Day {day} — Part {part}",
                     "",
-                    "| Contestant | Language | Mean ± σ | Min | Max | Relative | Verified Output |",
-                    "|---|---|---|---|---|---|---|",
+                    "| Contestant | Language | Complexity | Mean ± σ | Min | Max | Relative | Verified Output |",
+                    "|---|---|---|---|---|---|---|---|",
                 ]
             )
 
             for entry in puzzle.get("entries", []):
                 label = entry["label"]
                 lang = entry.get("language", "")
+                comp_raw = entry.get("complexity", "")
+                comp_cell = f"`~{comp_raw}`" if comp_raw else "—"
                 status = entry.get("status")
                 if status == "ranked":
                     notice = entry.get("notice")
@@ -788,17 +937,17 @@ def generate_summary(state: dict[str, Any]) -> None:
                     if len(out_display) > 40:
                         out_display = out_display[:37] + "..."
                     lines.append(
-                        f"| {label_display} | {lang} | {mean_s} ± {stddev_s} | {min_s} | {max_s} | {rel_str} | `{out_display}` |"
+                        f"| {label_display} | {lang} | {comp_cell} | {mean_s} ± {stddev_s} | {min_s} | {max_s} | {rel_str} | `{out_display}` |"
                     )
                 elif status == "disqualified":
                     reason = entry.get("reason", "Disqualified")
                     lines.append(
-                        f"| ~~{label}~~ | {lang} | — | — | — | **Disqualified** ({reason}) | — |"
+                        f"| ~~{label}~~ | {lang} | {comp_cell} | — | — | — | **Disqualified** ({reason}) | — |"
                     )
                 else:
                     reason = entry.get("reason", "failed")
                     lines.append(
-                        f"| {label} | {lang} | — | — | — | **Error** ({reason}) | — |"
+                        f"| {label} | {lang} | {comp_cell} | — | — | — | **Error** ({reason}) | — |"
                     )
 
             lines.append("")
@@ -859,27 +1008,35 @@ def write_state_json(
         for p in cfgs:
             label = p["label"]
             contestant = p["contestant"]
+            repo_path = Path(repo_info[contestant]["path"]) if contestant in repo_info else WORKSPACE
             seen_labels.add(label)
             if p.get("disqualified"):
-                disqualified_items.append(
-                    {
-                        "contestant": contestant,
-                        "label": label,
-                        "language": p["language"],
-                        "status": "disqualified",
-                        "reason": p.get("disqualified_reason", "Disqualified"),
-                    }
-                )
+                dq_item: dict[str, Any] = {
+                    "contestant": contestant,
+                    "label": label,
+                    "language": p["language"],
+                    "status": "disqualified",
+                    "reason": p.get("disqualified_reason", "Disqualified"),
+                }
+                comp, comp_note = estimate_complexity(p, repo_path)
+                if comp:
+                    dq_item["complexity"] = comp
+                    if comp_note:
+                        dq_item["complexity_note"] = comp_note
+                disqualified_items.append(dq_item)
             elif (day, part, label) in error_entries:
-                errored_items.append(
-                    {
-                        "contestant": contestant,
-                        "label": label,
-                        "language": p["language"],
-                        "status": "error",
-                        "reason": error_entries[(day, part, label)],
-                    }
-                )
+                err_item: dict[str, Any] = {
+                    "contestant": contestant,
+                    "label": label,
+                    "language": p["language"],
+                    "status": "error",
+                    "reason": error_entries[(day, part, label)],
+                }
+                if p.get("complexity"):
+                    err_item["complexity"] = str(p["complexity"])
+                    if p.get("complexity_note"):
+                        err_item["complexity_note"] = str(p["complexity_note"])
+                errored_items.append(err_item)
             else:
                 hkey = f"{day}:{part}:{contestant}"
                 if (day, part) in benchmarked and label in hf_results:
@@ -936,6 +1093,11 @@ def write_state_json(
                         "best_cpu": best.get("cpu", ""),
                         "history": history_out,
                     }
+                    comp, comp_note = estimate_complexity(p, repo_path)
+                    if comp:
+                        item_dict["complexity"] = comp
+                        if comp_note:
+                            item_dict["complexity_note"] = comp_note
                     if p.get("notice"):
                         item_dict["notice"] = p["notice"]
                     ranked_items.append(item_dict)

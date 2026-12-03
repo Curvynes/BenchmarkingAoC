@@ -300,6 +300,15 @@ def _build_history_subtable_html(
     )
 
 
+def complexity_html(entry: dict[str, Any]) -> str:
+    comp = entry.get("complexity", "")
+    if not comp:
+        return "&mdash;"
+    note = entry.get("complexity_note") or "Approximate time complexity"
+    disp = comp if comp.startswith("~") else f"~{comp}"
+    return f'<code class="complexity-tag" title="{html.escape(note, quote=True)}">{html.escape(disp)}</code>'
+
+
 def build_puzzle_table_html(
     puzzle: dict[str, Any], repos: dict[str, dict[str, Any]]
 ) -> str:
@@ -312,6 +321,7 @@ def build_puzzle_table_html(
         name = html.escape(contestant_display_name(e, repos))
         lang_raw = e.get("language", "")
         lang_cell = lang_icon_html(lang_raw) if lang_raw else "&mdash;"
+        comp_cell = complexity_html(e)
         status = e.get("status")
 
         if status == "ranked":
@@ -357,6 +367,7 @@ def build_puzzle_table_html(
                     f'<td class="num">{rank_cell}</td>'
                     f"<td>{name_cell}</td>"
                     f"<td>{lang_cell}</td>"
+                    f"<td>{comp_cell}</td>"
                     f'<td class="num">{mean_std}</td>'
                     f'<td class="num">{rng}</td>'
                     f'<td class="num">{rel_str}</td>'
@@ -372,7 +383,7 @@ def build_puzzle_table_html(
                 )
                 rows_html.append(
                     f'<tr class="history-row" id="{hist_id}" hidden>'
-                    f'<td colspan="7">{subtable}</td>'
+                    f'<td colspan="8">{subtable}</td>'
                     f"</tr>"
                 )
             else:
@@ -382,6 +393,7 @@ def build_puzzle_table_html(
                     f'<td class="num">{rank_cell}</td>'
                     f"<td>{name_cell}</td>"
                     f"<td>{lang_cell}</td>"
+                    f"<td>{comp_cell}</td>"
                     f'<td class="num">{mean_std}</td>'
                     f'<td class="num">{rng}</td>'
                     f'<td class="num">{rel_str}</td>'
@@ -395,6 +407,7 @@ def build_puzzle_table_html(
                 f'<td class="num"><span class="dq-note">DQ</span></td>'
                 f"<td><del>{name}</del></td>"
                 f"<td>{lang_cell}</td>"
+                f"<td>{comp_cell}</td>"
                 f'<td class="num">&mdash;</td>'
                 f'<td class="num">&mdash;</td>'
                 f'<td class="num"><span class="dq-note">disqualified ({reason})</span></td>'
@@ -408,6 +421,7 @@ def build_puzzle_table_html(
                 f'<td class="num"><span class="dq-note">ERR</span></td>'
                 f"<td>{name}</td>"
                 f"<td>{lang_cell}</td>"
+                f"<td>{comp_cell}</td>"
                 f'<td class="num">&mdash;</td>'
                 f'<td class="num">&mdash;</td>'
                 f'<td class="num"><span class="dq-note">error ({reason})</span></td>'
@@ -422,6 +436,7 @@ def build_puzzle_table_html(
         '<th class="num">#</th>'
         "<th>Contestant</th>"
         "<th>Language</th>"
+        "<th>Complexity</th>"
         '<th class="num">Mean &plusmn; &sigma;</th>'
         '<th class="num">Min &hellip; Max</th>'
         '<th class="num">Relative</th>'
@@ -757,7 +772,7 @@ nav#rustdoc a:hover {
 
   body.rustdoc {
     margin-left: 240px;
-    max-width: 960px;
+    max-width: 1040px;
   }
 }
 
@@ -799,9 +814,20 @@ thead th {
 }
 
 .num,
-.bench-table td:nth-child(n+4) {
+.bench-table td:nth-child(n+5) {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+.complexity-tag {
+  white-space: nowrap;
+  font-size: 0.82em;
+  color: var(--fg);
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  padding: 1px 6px;
+  border-radius: 4px;
+  cursor: help;
 }
 
 .bench-table td:first-child,
