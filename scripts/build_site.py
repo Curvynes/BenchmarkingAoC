@@ -133,52 +133,60 @@ def compute_standings(state: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def lang_icon_html(language: str) -> str:
-    """Return a single-line inline 16x16 SVG icon + label for Markdown table cells."""
+    """Return an official 16x16 programming language icon + label for Markdown table cells."""
     low = language.lower()
-    if "rust" in low:
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#e46c36" stroke-width="2" stroke-dasharray="2.5 1.3"/><circle cx="8" cy="8" r="2.3" fill="#e46c36"/></svg>'
-    elif "holyphp" in low or "hphp" in low:
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><ellipse cx="8" cy="3.2" rx="4.5" ry="1.3" fill="none" stroke="#e0af38" stroke-width="1.3"/><rect x="2" y="5.5" width="12" height="7.5" rx="3.5" fill="#7c5cbf"/><path d="M5.2 7.5v3.5M10.8 7.5v3.5M5.2 9.2h5.6" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg>'
-    elif "holyc" in low:
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#d4941d"/><path d="M8 4v8M5.2 6.5h5.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>'
-    elif "php" in low:
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><ellipse cx="8" cy="8" rx="7" ry="4.6" fill="#617fbe"/><path d="M4.5 9.8V6.2h1.6c.7 0 1.1.4 1.1 1s-.4 1-1.1 1H4.5M8.2 9.8V6.2h1.6c.7 0 1.1.4 1.1 1s-.4 1-1.1 1H8.2" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg>'
-    elif "go" in low:
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8" rx="4" fill="#00add8"/><circle cx="5.5" cy="8" r="1.4" fill="#fff"/><circle cx="10.5" cy="8" r="1.4" fill="#fff"/><circle cx="5.7" cy="8" r="0.6" fill="#1c2028"/><circle cx="10.7" cy="8" r="0.6" fill="#1c2028"/></svg>'
-    elif "lua" in low:
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#2c52a0"/><circle cx="9.8" cy="6.2" r="1.4" fill="#fff"/><circle cx="13.2" cy="2.8" r="1.5" fill="#2c52a0"/></svg>'
-    elif "python" in low:
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2c-2.5 0-2.3 1.1-2.3 1.1V4.5H8v.6H4.2S2.5 4.9 2.5 7.4s1.5 2.4 1.5 2.4h1V8.4s-.1-1.4 1.4-1.4h2.5s1.3 0 1.3-1.3V3.2S10.4 2 8 2z" fill="#3776ab"/><path d="M8 14c2.5 0 2.3-1.1 2.3-1.1v-1.4H8v-.6h3.8s1.7.2 1.7-2.3-1.5-2.4-1.5-2.4h-1v1.4s.1 1.4-1.4 1.4H7.1s-1.3 0-1.3 1.3v2.5S5.6 14 8 14z" fill="#e5b832"/></svg>'
-    elif "ruby" in low:
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><polygon points="4.5,3 11.5,3 14,6.5 8,13.5 2,6.5" fill="#cc342d"/><polyline points="2,6.5 14,6.5 8,13.5 5.5,6.5 8,3 10.5,6.5" fill="none" stroke="#f6a8a5" stroke-width="0.9"/></svg>'
-    elif "lolcat" in low or "lolcode" in low:
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><polygon points="3,7.5 3.5,2.5 6.5,5 9.5,5 12.5,2.5 13,7.5 11.5,13 4.5,13" fill="#14b8a6"/><circle cx="6.2" cy="8.5" r="0.9" fill="#fff"/><circle cx="9.8" cy="8.5" r="0.9" fill="#fff"/></svg>'
-    elif "c++" in low or "cpp" in low:
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><polygon points="8,1.5 14,4.8 14,11.2 8,14.5 2,11.2 2,4.8" fill="#3a7bd5"/><path d="M9.5 6.2a2.5 2.5 0 1 0 0 3.6M10.5 8h2.2M11.6 6.9v2.2" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg>'
-    elif "c#" in low or "csharp" in low or ".net" in low:
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><polygon points="8,1.5 14,4.8 14,11.2 8,14.5 2,11.2 2,4.8" fill="#2e8b57"/><path d="M8.5 6.2a2.4 2.4 0 1 0 0 3.6M10 6.5v3M11.8 6.5v3M9.3 7.4h3.2M9.3 8.8h3.2" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></svg>'
-    elif low.strip() == "c" or low.startswith("c "):
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><polygon points="8,1.5 14,4.8 14,11.2 8,14.5 2,11.2 2,4.8" fill="#4a79b8"/><path d="M10.2 6.1a2.7 2.7 0 1 0 0 3.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>'
-    elif "typescript" in low or low.strip() == "ts":
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2.2" fill="#3178c6"/><path d="M4.2 7h4M6.2 7v5M9.5 11.4c.4.4 1 .6 1.6.6.8 0 1.4-.4 1.4-1.1 0-1.4-2.8-.8-2.8-2.3 0-.7.6-1.2 1.5-1.2.6 0 1 .2 1.3.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg>'
-    elif "javascript" in low or low.strip() == "js":
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2.2" fill="#e5b832"/><path d="M7.2 7v3.6c0 .8-.5 1.3-1.3 1.3-.5 0-.9-.2-1.2-.5M9.4 11.4c.4.4 1 .6 1.6.6.8 0 1.4-.4 1.4-1.1 0-1.4-2.7-.8-2.7-2.3 0-.7.6-1.2 1.4-1.2.6 0 1 .2 1.3.5" fill="none" stroke="#1c2028" stroke-width="1.2" stroke-linecap="round"/></svg>'
-    elif "lisp" in low or "sbcl" in low:
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#7d4aa6"/><path d="M5.5 4.2l5 7.6M8 8l-2.5 3.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>'
-    elif "elixir" in low:
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8.5 2C6 4.8 4.2 7.5 4.2 10.2a3.8 3.8 0 0 0 7.6 0c0-2.5-1.8-4.5-3.3-8.2z" fill="#7e57c2"/></svg>'
-    elif "crystal" in low:
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><polygon points="8,1.5 14,8 8,14.5 2,8" fill="#7c8798"/><polygon points="8,1.5 14,8 8,8" fill="#a5b1c2"/></svg>'
-    elif "zig" in low:
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2" fill="#e68a00"/><path d="M4.5 5.2h6.8L4.7 10.8h6.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    elif "kotlin" in low:
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><polygon points="2.5,2.5 13.5,2.5 8,8 13.5,13.5 2.5,13.5" fill="#7f52ff"/><polygon points="2.5,2.5 8.5,2.5 2.5,8.5" fill="#e44857"/></svg>'
-    elif "asm" in low or "nasm" in low:
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.2" fill="#64748b"/><path d="M6 2v2M10 2v2M6 12v2M10 12v2M2 6h2M2 10h2M12 6h2M12 10h2" stroke="#64748b" stroke-width="1.3" stroke-linecap="round"/></svg>'
-    else:
-        svg = '<svg class="lang-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#7b8794"/></svg>'
+    invert_dark = False
+    url = ""
 
-    return f'<span class="lang-chip">{svg}<span>{html.escape(language)}</span></span>'
+    if "rust" in low:
+        url = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/rust/rust-original.svg"
+        invert_dark = True
+    elif "holyphp" in low or "hphp" in low:
+        url = "https://raw.githubusercontent.com/Elifoxcoder/holyphp/main/packaging/linux/hphp.png"
+    elif "holyc" in low:
+        url = "https://raw.githubusercontent.com/Jamesbarford/holyc-lang/main/assets/holyc-logo.png"
+    elif "php" in low:
+        url = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg"
+    elif "go" in low:
+        url = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/go/go-original.svg"
+    elif "lua" in low:
+        url = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/lua/lua-original.svg"
+    elif "python" in low:
+        url = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg"
+    elif "ruby" in low:
+        url = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/ruby/ruby-original.svg"
+    elif "lolcat" in low or "lolcode" in low:
+        url = "https://cdn.jsdelivr.net/gh/vscode-icons/vscode-icons@master/icons/file_type_lolcode.svg"
+    elif "c++" in low or "cpp" in low:
+        url = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg"
+    elif "c#" in low or "csharp" in low or ".net" in low:
+        url = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/csharp/csharp-original.svg"
+    elif low.strip() == "c" or low.startswith("c "):
+        url = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/c/c-original.svg"
+    elif "typescript" in low or low.strip() == "ts":
+        url = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg"
+    elif "javascript" in low or low.strip() == "js":
+        url = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg"
+    elif "lisp" in low or "sbcl" in low:
+        url = "https://cdn.simpleicons.org/commonlisp"
+        invert_dark = True
+    elif "elixir" in low:
+        url = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/elixir/elixir-original.svg"
+    elif "crystal" in low:
+        url = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/crystal/crystal-original.svg"
+        invert_dark = True
+    elif "zig" in low:
+        url = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/zig/zig-original.svg"
+    elif "kotlin" in low:
+        url = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kotlin/kotlin-original.svg"
+    elif "asm" in low or "nasm" in low:
+        url = "https://cdn.jsdelivr.net/gh/PKief/vscode-material-icon-theme@main/icons/assembly.svg"
+
+    if not url:
+        return html.escape(language)
+
+    cls = "lang-icon lang-icon-invert-dark" if invert_dark else "lang-icon"
+    return f'<span class="lang-chip"><img class="{cls}" src="{url}" width="16" height="16" alt="" loading="lazy" /><span>{html.escape(language)}</span></span>'
 
 
 def build_puzzle_table_md(
@@ -612,6 +620,14 @@ td:nth-child(n+4) {
   flex-shrink: 0;
   display: inline-block;
   vertical-align: middle;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+html[data-theme="dark"] .lang-icon-invert-dark,
+html[data-theme="ayu"] .lang-icon-invert-dark {
+  filter: invert(0.88);
 }
 
 .rank-1 { color: var(--rank-gold); font-weight: 700; }
