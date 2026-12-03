@@ -10,5 +10,7 @@
   "2:2:Curvynes (Python)": "6151",
   "2:2:M3M0KA (Lua)": "5935",
   "3:1:Curvynes (Go)": "314",
-  "3:2:Curvynes (Go)": "1596"
+  "3:1:M3M0KA (x86-64 ASM)": "405",
+  "3:2:Curvynes (Go)": "1596",
+  "3:2:M3M0KA (x86-64 ASM)": "2433"
 }
