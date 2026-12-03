@@ -46,7 +46,10 @@ This invokes [`scripts/install-toolchains.sh`](scripts/install-toolchains.sh) in
 # Clone/build/verify and benchmark all configured days & parts
 .\bench.ps1
 
-# Pull latest commits from all configured GitHub repos and re-benchmark
+# Pull latest commits and rebenchmark ONLY submissions whose files changed
+.\bench.ps1 -Update -ChangedOnly
+
+# Pull latest commits and force-rebenchmark ALL configured submissions
 .\bench.ps1 -Update -Rebuild
 
 # Benchmark only Day 1 (both parts) or a specific day & part
@@ -69,8 +72,8 @@ This invokes [`scripts/install-toolchains.sh`](scripts/install-toolchains.sh) in
 
 ## 4. GitHub Pages Leaderboard & Auto-Updates
 
-- **Live Leaderboard:** https://curvynes.github.io/BenchmarkingAoC/ (rendered from Markdown via standalone `rustdoc index.md` by [`scripts/build_site.py`](scripts/build_site.py) into `dist/`).
-- **Automated 30-Minute Schedule:** [`.github/workflows/benchmark-and-deploy.yml`](.github/workflows/benchmark-and-deploy.yml) runs every 30 minutes (`*/30 * * * *`), checks `git ls-remote` on all configured contestant repositories, re-runs Hyperfine when any commit SHA changes, commits/pushes updated `results/` back to `main`, and deploys `dist/` to GitHub Pages.
+- **Live Leaderboard:** https://curvynes.github.io/BenchmarkingAoC/ (rendered from Markdown via standalone `rustdoc index.md` by [`scripts/build_site.py`](scripts/build_site.py) into `dist/`, with expandable run history, Big-O complexity tags, and a **Hall of Shame** tab for ≥ 25× slower or honorary absurd matchups).
+- **Automated 30-Minute Schedule:** [`.github/workflows/benchmark-and-deploy.yml`](.github/workflows/benchmark-and-deploy.yml) runs every 30 minutes (`*/30 * * * *`), checks `git ls-remote` on all configured contestant repositories, runs Hyperfine incrementally (`--changed-only`) on only the submissions whose tracked files changed, commits/pushes updated `results/` back to `main`, and deploys `dist/` to GitHub Pages.
 
 To preview the generated leaderboard locally:
 

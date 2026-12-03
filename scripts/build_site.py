@@ -18,6 +18,7 @@ from typing import Any
 WORKSPACE = Path(__file__).resolve().parent.parent
 STATE_PATH = WORKSPACE / "results" / "state.json"
 DIST_DIR = WORKSPACE / "dist"
+HALL_OF_SHAME_THRESHOLD = 25.0
 
 
 def to_wsl_path(win_path: Path) -> str:
@@ -448,6 +449,125 @@ def build_puzzle_table_html(
     )
 
 
+def collect_hall_of_shame(state: dict[str, Any]) -> list[dict[str, Any]]:
+    """Collect entries >= 25x slower than the puzzle's fastest run, plus honorary entries."""
+    items: list[dict[str, Any]] = []
+    for p in state.get("puzzles", []):
+        ranked = [e for e in p.get("entries", []) if e.get("status") == "ranked"]
+        if not ranked:
+            continue
+        fastest = ranked[0]
+        for e in ranked:
+            rel = e.get("relative", 1.0)
+            explicit = e.get("hall_of_shame")
+            if rel >= HALL_OF_SHAME_THRESHOLD or explicit:
+                is_honorary = bool(explicit) and rel < HALL_OF_SHAME_THRESHOLD
+                reason = (
+                    str(explicit)
+                    if explicit
+                    else f"\u2265 {int(HALL_OF_SHAME_THRESHOLD)}\u00d7 slower than fastest"
+                )
+                items.append(
+                    {
+                        "day": p["day"],
+                        "part": p["part"],
+                        "entry": e,
+                        "fastest": fastest,
+                        "relative": rel,
+                        "is_honorary": is_honorary,
+                        "reason": reason,
+                    }
+                )
+    items.sort(key=lambda x: -x["relative"])
+    return items
+
+
+def build_hall_of_shame_html(
+    shame_items: list[dict[str, Any]], repos: dict[str, dict[str, Any]]
+) -> str:
+    """Render the Hall of Shame tab panel as contiguous HTML (no blank lines)."""
+    intro = (
+        '<p class="shame-intro">'
+        "Submissions <strong>&ge; 25&times;</strong> slower than their puzzle&rsquo;s fastest solution, "
+        "plus honorary absurd matchups."
+        "</p>"
+    )
+    if not shame_items:
+        return (
+            '<section id="tab-shame" class="tab-panel" hidden>'
+            f"{intro}"
+            '<p class="muted">No submissions currently qualify for the Hall of Shame.</p>'
+            "</section>"
+        )
+
+    rows_html: list[str] = []
+    for item in shame_items:
+        day = item["day"]
+        part = item["part"]
+        e = item["entry"]
+        fastest = item["fastest"]
+        rel = item["relative"]
+
+        name = html.escape(contestant_display_name(e, repos))
+        notice = e.get("notice")
+        notice_html = (
+            f' <span class="notice-tag">{html.escape(notice)}</span>'
+            if notice
+            else ""
+        )
+        hon_html = (
+            ' <span class="honorary-tag">Honorary</span>'
+            if item["is_honorary"]
+            else ""
+        )
+        lang_raw = e.get("language", "")
+        lang_cell = lang_icon_html(lang_raw) if lang_raw else "&mdash;"
+        comp_cell = complexity_html(e)
+        mean_std = f"{fmt_time(e['mean'])} &plusmn; {fmt_time(e.get('stddev', 0.0))}"
+
+        f_name = html.escape(contestant_display_name(fastest, repos))
+        f_lang = html.escape(fastest.get("language", ""))
+        f_time = fmt_time(fastest["mean"])
+        vs_fastest = f"{f_name} ({f_lang}) &middot; {f_time}"
+
+        rel_pill = f'<span class="shame-pill">{rel:.2f}&times;</span>'
+        reason_cell = html.escape(item["reason"])
+
+        rows_html.append(
+            f"<tr>"
+            f'<td><a href="#day-{day}" class="shame-puzzle-link">Day {day} &middot; P{part}</a></td>'
+            f"<td><strong>{name}</strong>{notice_html}{hon_html}</td>"
+            f"<td>{lang_cell}</td>"
+            f"<td>{comp_cell}</td>"
+            f'<td class="num">{mean_std}</td>'
+            f"<td>{vs_fastest}</td>"
+            f'<td class="num">{rel_pill}</td>'
+            f"<td>{reason_cell}</td>"
+            f"</tr>"
+        )
+
+    return (
+        '<section id="tab-shame" class="tab-panel" hidden>'
+        f"{intro}"
+        '<div class="table-wrap">'
+        '<table class="bench-table shame-table">'
+        "<thead><tr>"
+        "<th>Puzzle</th>"
+        "<th>Contestant</th>"
+        "<th>Language</th>"
+        "<th>Complexity</th>"
+        '<th class="num">Mean &plusmn; &sigma;</th>'
+        "<th>vs Fastest</th>"
+        '<th class="num">Relative</th>'
+        "<th>Reason</th>"
+        "</tr></thead>"
+        f"<tbody>{''.join(rows_html)}</tbody>"
+        "</table>"
+        "</div>"
+        "</section>"
+    )
+
+
 def generate_markdown(state: dict[str, Any]) -> str:
     generated_at = state.get("generated_at", "")
     env = state.get("environment", {})
@@ -478,10 +598,22 @@ def generate_markdown(state: dict[str, Any]) -> str:
         meta_parts.append(html.escape(env["os"]))
     meta_parts.append('<a href="data.json" class="mono">data.json</a>')
 
+    shame_items = collect_hall_of_shame(state)
+    tabs_html = (
+        '<div class="view-tabs" role="tablist" aria-label="Views">'
+        '<button type="button" class="view-tab active" role="tab" aria-selected="true" data-tab="benchmarks">Benchmarks</button>'
+        f'<button type="button" class="view-tab" role="tab" aria-selected="false" data-tab="shame">Hall of Shame <span class="tab-count">{len(shame_items)}</span></button>'
+        "</div>"
+    )
+
     lines: list[str] = [
         "% Advent of Code 2026 — Benchmarks",
         "",
         f'<p class="meta-line">{" · ".join(meta_parts)}</p>',
+        "",
+        tabs_html,
+        "",
+        build_hall_of_shame_html(shame_items, repos),
         "",
         "# Standings",
         "",
@@ -582,6 +714,8 @@ html[data-theme="light"] {
   --rank-silver: #6d7988;
   --rank-bronze: #a36238;
   --dq-fg: #8b6870;
+  --shame-fg: #a63d40;
+  --shame-bg: rgba(166, 61, 64, 0.11);
 }
 
 html[data-theme="dark"] {
@@ -601,6 +735,8 @@ html[data-theme="dark"] {
   --rank-silver: #9aa5b4;
   --rank-bronze: #d08c5c;
   --dq-fg: #9e7d85;
+  --shame-fg: #e88388;
+  --shame-bg: rgba(232, 131, 136, 0.14);
 }
 
 html[data-theme="ayu"] {
@@ -620,6 +756,8 @@ html[data-theme="ayu"] {
   --rank-silver: #98a4b5;
   --rank-bronze: #d48c5e;
   --dq-fg: #9a7c86;
+  --shame-fg: #eb8488;
+  --shame-bg: rgba(235, 132, 136, 0.14);
 }
 
 *,
@@ -814,7 +952,7 @@ thead th {
 }
 
 .num,
-.bench-table td:nth-child(n+5) {
+.bench-table:not(.shame-table) td:nth-child(n+5) {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -830,10 +968,92 @@ thead th {
   cursor: help;
 }
 
-.bench-table td:first-child,
-.bench-table th:first-child {
+.bench-table:not(.shame-table) td:first-child,
+.bench-table:not(.shame-table) th:first-child {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+.shame-table th.num,
+.shame-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.view-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  margin: 0 0 22px;
+}
+
+.view-tab {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 8px 14px;
+  margin-bottom: -1px;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.view-tab:hover {
+  color: var(--heading);
+}
+
+.view-tab.active {
+  color: var(--heading);
+  font-weight: 600;
+  border-bottom-color: var(--link);
+}
+
+.tab-count {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--shame-fg);
+  background: var(--shame-bg);
+}
+
+.tab-panel[hidden] {
+  display: none;
+}
+
+.shame-intro {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.shame-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--shame-bg);
+  color: var(--shame-fg);
+  font-weight: 600;
+  font-size: 0.86em;
+}
+
+.honorary-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 500;
+  color: var(--shame-fg);
+  background: var(--shame-bg);
+  vertical-align: middle;
 }
 
 tbody tr:hover {
@@ -1163,6 +1383,55 @@ def render_footer_html() -> str:
       }
     });
   });
+
+  var tabBar = document.querySelector(".view-tabs");
+  var shamePanel = document.getElementById("tab-shame");
+  var tabButtons = document.querySelectorAll(".view-tab");
+  var benchNodes = [];
+  if (tabBar) {
+    var cur = tabBar.nextElementSibling;
+    while (cur && !cur.classList.contains("doc-footer") && cur.tagName !== "SCRIPT") {
+      if (cur !== shamePanel) benchNodes.push(cur);
+      cur = cur.nextElementSibling;
+    }
+  }
+
+  function switchTab(tabName) {
+    var showShame = tabName === "shame" && !!shamePanel;
+    tabButtons.forEach(function (btn) {
+      var active = btn.getAttribute("data-tab") === (showShame ? "shame" : "benchmarks");
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    if (shamePanel) shamePanel.hidden = !showShame;
+    benchNodes.forEach(function (node) {
+      node.hidden = showShame;
+    });
+  }
+
+  tabButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var target = btn.getAttribute("data-tab") || "benchmarks";
+      switchTab(target);
+      if (history && history.replaceState) {
+        if (target === "shame") {
+          history.replaceState(null, "", "#hall-of-shame");
+        } else if (window.location.hash === "#hall-of-shame") {
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
+      }
+    });
+  });
+
+  document.querySelectorAll("nav#rustdoc a, .shame-puzzle-link").forEach(function (link) {
+    link.addEventListener("click", function () {
+      switchTab("benchmarks");
+    });
+  });
+
+  if (window.location.hash === "#hall-of-shame") {
+    switchTab("shame");
+  }
 })();
 </script>
 """

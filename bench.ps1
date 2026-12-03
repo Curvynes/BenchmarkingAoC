@@ -6,6 +6,7 @@ param(
     [switch]$BuildOnly,
     [switch]$SkipBuild,
     [switch]$CheckOnly,
+    [switch]$ChangedOnly,
     [int]$Warmup = 5,
     [int]$Runs = 20
 )
@@ -21,6 +22,7 @@ if ($Rebuild) { $pyArgs += "--rebuild" }
 if ($BuildOnly) { $pyArgs += "--build-only" }
 if ($SkipBuild) { $pyArgs += "--skip-build" }
 if ($CheckOnly) { $pyArgs += "--check-only" }
+if ($ChangedOnly) { $pyArgs += "--changed-only" }
 if ($PSBoundParameters.ContainsKey("Warmup")) { $pyArgs += @("--warmup", "$Warmup") }
 if ($PSBoundParameters.ContainsKey("Runs")) { $pyArgs += @("--runs", "$Runs") }
 

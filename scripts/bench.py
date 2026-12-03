@@ -694,10 +694,14 @@ def _make_history_record(
     timestamp: str,
     cpu: str,
     runner: str,
+    source_state: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     out_raw = verified_outputs.get((day, part, label), "")
     out_last = strip_ansi(out_raw.splitlines()[-1]).strip() if out_raw else ""
-    return {
+    src_state = source_state or {}
+    full_sha = src_state.get("own_source_sha") or repo_entry.get("full_sha", "")
+    short_sha = full_sha[:7] if full_sha else repo_entry.get("sha", "")
+    rec: dict[str, Any] = {
         "timestamp": timestamp,
         "mean": hf_res["mean"],
         "stddev": hf_res.get("stddev") or 0.0,
@@ -707,11 +711,250 @@ def _make_history_record(
         "output": out_last,
         "language": language,
         "label": label,
-        "commit": repo_entry.get("sha", ""),
-        "full_sha": repo_entry.get("full_sha", ""),
+        "commit": short_sha,
+        "full_sha": full_sha,
         "cpu": cpu,
         "runner": runner,
     }
+    if src_state.get("source_sig"):
+        rec["source_sig"] = src_state["source_sig"]
+    if src_state.get("build_hash"):
+        rec["build_hash"] = src_state["build_hash"]
+    return rec
+
+
+_BUILD_TOOL_MAP: dict[str, list[str]] = {
+    "python_copy": ["python3"],
+    "ruby_copy": ["ruby"],
+    "lolcode_copy": ["lci"],
+    "php_copy": ["php"],
+    "lua_copy": ["lua5.4"],
+    "js_copy": ["node"],
+    "ts_copy": ["bun"],
+    "lisp_copy": ["sbcl"],
+    "elixir_copy": ["elixir"],
+    "c_build": ["gcc"],
+    "cpp_build": ["g++"],
+    "holyc_build": ["hcc"],
+    "go_build": ["go"],
+    "crystal_build": ["crystal"],
+    "cargo_release": ["rustc"],
+    "zig_build": ["zig"],
+    "java_build": ["javac", "java"],
+    "kotlin_build": ["kotlinc", "java"],
+    "dotnet_release": ["dotnet"],
+    "nasm_elf64": ["nasm"],
+    "hphp_wrapper": ["hphp"],
+}
+
+
+def _submission_tracked_paths(
+    entry: dict[str, Any], repo_info: dict[str, Any]
+) -> list[tuple[str, str]]:
+    """Collect (repo_key, rel_path) pairs whose commits affect this submission."""
+    contestant = entry["contestant"]
+    build = entry.get("build", {})
+    btype = build.get("type", "")
+    tracked: list[tuple[str, str]] = []
+
+    if "source" in build:
+        tracked.append((contestant, str(build["source"])))
+    if "source_dir" in build:
+        tracked.append((contestant, str(build["source_dir"])))
+    if btype == "cargo_release" and "manifest_dir" in build:
+        tracked.append((contestant, str(build["manifest_dir"])))
+    if btype == "dotnet_release" and "project" in build:
+        tracked.append((contestant, str(build["project"])))
+    if btype == "hphp_wrapper" and "import_name" in build:
+        proj_prefix = str(build.get("project_dir", ".")).strip("./")
+        prefix = f"{proj_prefix}/" if proj_prefix else ""
+        tracked.append((contestant, f"{prefix}src/{build['import_name']}.hphp"))
+        repo_path = Path(repo_info[contestant]["path"])
+        for extra_file in ("hphp.yaml", "hphp.lock"):
+            rel = f"{prefix}{extra_file}"
+            if (repo_path / rel).exists():
+                tracked.append((contestant, rel))
+    if "arg_file" in build:
+        tracked.append((contestant, str(build["arg_file"])))
+    for inp in build.get("inputs", []):
+        tracked.append((contestant, str(inp)))
+    for cf in build.get("cwd_files", []):
+        tracked.append((str(cf.get("repo", contestant)), str(cf["src"])))
+
+    return sorted(set((r, Path(p).as_posix()) for r, p in tracked))
+
+
+def _git_last_commit_for_paths(repo_path: Path, rel_paths: list[str]) -> str:
+    if not rel_paths or not (repo_path / ".git").exists():
+        return ""
+    res = run_cmd(
+        ["git", "-C", str(repo_path), "log", "-1", "--format=%H", "--", *rel_paths],
+        capture=True,
+        check=False,
+    )
+    return res.stdout.strip() if res.returncode == 0 else ""
+
+
+def _git_is_ancestor(repo_path: Path, ancestor_sha: str, descendant_sha: str) -> bool:
+    if not ancestor_sha or not descendant_sha or not (repo_path / ".git").exists():
+        return False
+    if ancestor_sha == descendant_sha:
+        return True
+    res = run_cmd(
+        [
+            "git",
+            "-C",
+            str(repo_path),
+            "merge-base",
+            "--is-ancestor",
+            ancestor_sha,
+            descendant_sha,
+        ],
+        capture=True,
+        check=False,
+    )
+    return res.returncode == 0
+
+
+def get_entry_source_state(
+    entry: dict[str, Any], repo_info: dict[str, Any]
+) -> dict[str, str]:
+    contestant = entry["contestant"]
+    contestant_repo = Path(repo_info[contestant]["path"])
+    tracked = _submission_tracked_paths(entry, repo_info)
+    own_paths = [p for r, p in tracked if r == contestant]
+    own_sha = _git_last_commit_for_paths(contestant_repo, own_paths)
+    if not own_sha:
+        own_sha = repo_info[contestant].get("full_sha", "")
+
+    sig_parts: list[str] = []
+    for rkey, rel_p in tracked:
+        rpath = Path(repo_info[rkey]["path"]) if rkey in repo_info else contestant_repo
+        csha = _git_last_commit_for_paths(rpath, [rel_p]) or repo_info.get(
+            rkey, {}
+        ).get("full_sha", "")
+        sig_parts.append(f"{rkey}:{rel_p}:{csha}")
+
+    source_sig = hashlib.sha256("\n".join(sig_parts).encode("utf-8")).hexdigest()[:16]
+    build_payload = json.dumps(
+        {"language": entry.get("language", ""), "build": entry.get("build", {})},
+        sort_keys=True,
+    )
+    build_hash = hashlib.sha256(build_payload.encode("utf-8")).hexdigest()[:16]
+    return {
+        "own_source_sha": own_sha,
+        "source_sig": source_sig,
+        "build_hash": build_hash,
+    }
+
+
+def entry_needs_benchmark(
+    entry: dict[str, Any],
+    repo_info: dict[str, Any],
+    history: dict[str, list[dict[str, Any]]],
+    prev_state: dict[str, Any] | None,
+    cur_versions: dict[str, str],
+    src_state: dict[str, str],
+) -> tuple[bool, str, str | None]:
+    """Decide whether a submission needs benchmarking; returns (needed, reason, preserved_error)."""
+    day = entry["day"]
+    part = entry["part"]
+    contestant = entry["contestant"]
+    active_lang = entry["language"]
+    hkey = f"{day}:{part}:{contestant}"
+
+    lang_runs = [
+        r
+        for r in history.get(hkey, [])
+        if (r.get("language") or active_lang) == active_lang
+    ]
+    if lang_runs:
+        last_run = lang_runs[-1]
+        if last_run.get("build_hash") and last_run["build_hash"] != src_state["build_hash"]:
+            return (True, "build config changed", None)
+        if last_run.get("source_sig"):
+            if last_run["source_sig"] == src_state["source_sig"]:
+                return (False, "unchanged source", None)
+            return (True, f"source updated ({src_state['own_source_sha'][:7]})", None)
+
+        last_sha = last_run.get("full_sha", "")
+        own_sha = src_state["own_source_sha"]
+        repo_path = Path(repo_info[contestant]["path"])
+        if own_sha and last_sha and (
+            own_sha == last_sha or _git_is_ancestor(repo_path, own_sha, last_sha)
+        ):
+            return (False, "no commits to submission files", None)
+        return (True, f"new commit ({own_sha[:7]})", None)
+
+    if prev_state:
+        prev_err: dict[str, Any] | None = None
+        for pz in prev_state.get("puzzles", []):
+            if pz.get("day") == day and pz.get("part") == part:
+                for pe in pz.get("entries", []):
+                    if (
+                        pe.get("contestant") == contestant
+                        and pe.get("status") == "error"
+                        and (pe.get("language") or active_lang) == active_lang
+                    ):
+                        prev_err = pe
+                        break
+        if prev_err:
+            prev_tools = prev_state.get("environment", {}).get("toolchains", {})
+            rel_tools = _BUILD_TOOL_MAP.get(
+                entry.get("build", {}).get("type", ""), list(cur_versions.keys())
+            )
+            tools_unchanged = all(
+                prev_tools.get(t) == cur_versions.get(t) for t in rel_tools
+            )
+            prev_repo_sha = (
+                prev_state.get("repos", {}).get(contestant, {}).get("full_sha", "")
+            )
+            own_sha = src_state["own_source_sha"]
+            repo_path = Path(repo_info[contestant]["path"])
+            source_unchanged = (
+                prev_err.get("source_sig") == src_state["source_sig"]
+                if prev_err.get("source_sig")
+                else bool(
+                    own_sha
+                    and prev_repo_sha
+                    and _git_is_ancestor(repo_path, own_sha, prev_repo_sha)
+                )
+            )
+            build_unchanged = (
+                not prev_err.get("build_hash")
+                or prev_err.get("build_hash") == src_state["build_hash"]
+            )
+            if tools_unchanged and source_unchanged and build_unchanged:
+                return (
+                    False,
+                    "unchanged failing submission",
+                    prev_err.get("reason", "Verify failed"),
+                )
+            return (True, "retrying previously failing submission", None)
+
+    return (True, "no prior benchmark", None)
+
+
+def merge_hyperfine_json(
+    json_out: Path, tmp_json: Path, active_labels: set[str]
+) -> None:
+    """Merge partial Hyperfine JSON results into existing json_out without losing untouched entries."""
+    new_data = json.loads(tmp_json.read_text(encoding="utf-8"))
+    if not json_out.exists():
+        json_out.write_text(json.dumps(new_data, indent=2) + "\n", encoding="utf-8")
+        return
+
+    old_data = json.loads(json_out.read_text(encoding="utf-8"))
+    by_cmd: dict[str, dict[str, Any]] = {}
+    for res in old_data.get("results", []):
+        cmd = res.get("command", "")
+        if cmd in active_labels:
+            by_cmd[cmd] = res
+    for res in new_data.get("results", []):
+        by_cmd[res["command"]] = res
+
+    merged = {"results": list(by_cmd.values())}
+    json_out.write_text(json.dumps(merged, indent=2) + "\n", encoding="utf-8")
 
 
 _SORT_CALL_RE = re.compile(
@@ -962,7 +1205,8 @@ def write_state_json(
     repo_info: dict[str, dict[str, str]],
     verified_outputs: dict[tuple[int, int, str], str],
     error_entries: dict[tuple[int, int, str], str],
-    benchmarked_keys: set[tuple[int, int]] | None = None,
+    benchmarked_entries: set[tuple[int, int, str]] | None = None,
+    entry_source_states: dict[tuple[int, int, str], dict[str, str]] | None = None,
 ) -> dict[str, Any]:
     """Write consolidated results/state.json with best-ever retention & run history."""
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -971,7 +1215,8 @@ def write_state_json(
     cpu = get_cpu_model()
     kernel = platform.release()
     generated_at = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    benchmarked = benchmarked_keys or set()
+    benchmarked = benchmarked_entries or set()
+    src_states = entry_source_states or {}
     history = load_history()
 
     # Index puzzle config metadata
@@ -1036,6 +1281,11 @@ def write_state_json(
                     err_item["complexity"] = str(p["complexity"])
                     if p.get("complexity_note"):
                         err_item["complexity_note"] = str(p["complexity_note"])
+                sstate = src_states.get((day, part, label), {})
+                if sstate.get("source_sig"):
+                    err_item["source_sig"] = sstate["source_sig"]
+                if sstate.get("build_hash"):
+                    err_item["build_hash"] = sstate["build_hash"]
                 errored_items.append(err_item)
             else:
                 hkey = f"{day}:{part}:{contestant}"
@@ -1046,7 +1296,8 @@ def write_state_json(
                         for r in history[hkey]
                         if (r.get("language") or active_lang) == active_lang
                     ]
-                if (day, part) in benchmarked and label in hf_results:
+                sstate = src_states.get((day, part, label))
+                if (day, part, label) in benchmarked and label in hf_results:
                     new_rec = _make_history_record(
                         hf_results[label],
                         verified_outputs,
@@ -1058,6 +1309,7 @@ def write_state_json(
                         generated_at,
                         cpu,
                         runner,
+                        source_state=sstate,
                     )
                     history[hkey] = append_history_run(history.get(hkey, []), new_rec)
                 elif hkey not in history and label in hf_results:
@@ -1072,6 +1324,7 @@ def write_state_json(
                         generated_at,
                         cpu,
                         runner,
+                        source_state=sstate,
                     )
                     history[hkey] = [new_rec]
 
@@ -1107,6 +1360,8 @@ def write_state_json(
                             item_dict["complexity_note"] = comp_note
                     if p.get("notice"):
                         item_dict["notice"] = p["notice"]
+                    if p.get("hall_of_shame"):
+                        item_dict["hall_of_shame"] = p["hall_of_shame"]
                     ranked_items.append(item_dict)
 
         # Include any unexpected commands present in JSON exports
@@ -1194,6 +1449,11 @@ def main() -> int:
         action="store_true",
         help="Record build/verify errors in state.json without exiting non-zero",
     )
+    parser.add_argument(
+        "--changed-only",
+        action="store_true",
+        help="Only build and benchmark submissions whose tracked files or build config changed",
+    )
     args = parser.parse_args()
 
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
@@ -1214,7 +1474,16 @@ def main() -> int:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     verified_outputs = load_verified_outputs()
     error_entries: dict[tuple[int, int, str], str] = {}
-    benchmarked_keys: set[tuple[int, int]] = set()
+    benchmarked_entries: set[tuple[int, int, str]] = set()
+    entry_source_states: dict[tuple[int, int, str], dict[str, str]] = {}
+    existing_history = load_history() if args.changed_only else {}
+    state_file = RESULTS_DIR / "state.json"
+    prev_state = (
+        json.loads(state_file.read_text(encoding="utf-8"))
+        if args.changed_only and state_file.exists()
+        else None
+    )
+    cur_versions = get_tool_versions() if args.changed_only else {}
     any_failure = False
 
     for (day, part) in sorted(grouped.keys()):
@@ -1222,12 +1491,31 @@ def main() -> int:
         print(f"\n=== Day {day} Part {part} ===")
 
         active_entries: list[dict[str, Any]] = []
+        active_labels: set[str] = set()
         for entry in entries:
             if entry.get("disqualified"):
                 reason = entry.get("disqualified_reason", "disqualified")
                 print(f"[skip] {entry['label']}: DISQUALIFIED ({reason})")
                 verified_outputs.pop((day, part, entry["label"]), None)
             else:
+                active_labels.add(entry["label"])
+                src_state = get_entry_source_state(entry, repo_info)
+                entry_source_states[(day, part, entry["label"])] = src_state
+                if args.changed_only:
+                    needed, reason, preserved_err = entry_needs_benchmark(
+                        entry,
+                        repo_info,
+                        existing_history,
+                        prev_state,
+                        cur_versions,
+                        src_state,
+                    )
+                    if not needed:
+                        print(f"[skip] {entry['label']}: {reason}")
+                        if preserved_err:
+                            error_entries[(day, part, entry["label"])] = preserved_err
+                        continue
+                    print(f"[queue] {entry['label']}: {reason}")
                 active_entries.append(entry)
 
         if not active_entries:
@@ -1290,6 +1578,7 @@ def main() -> int:
 
         md_out = RESULTS_DIR / f"day{day}_part{part}.md"
         json_out = RESULTS_DIR / f"day{day}_part{part}.json"
+        tmp_json = CACHE_ROOT / f"hf_tmp_d{day}_p{part}.json"
 
         hf_cmd = [
             "hyperfine",
@@ -1300,7 +1589,7 @@ def main() -> int:
             "--export-markdown",
             str(md_out),
             "--export-json",
-            str(json_out),
+            str(tmp_json),
         ]
 
         if not has_collision:
@@ -1316,13 +1605,20 @@ def main() -> int:
 
         print(f"[bench] Running Hyperfine for Day {day} Part {part}...")
         run_cmd(hf_cmd, cwd=hf_cwd)
-        benchmarked_keys.add((day, part))
+        merge_hyperfine_json(json_out, tmp_json, active_labels)
+        for entry, _, _ in verified_for_puzzle:
+            benchmarked_entries.add((day, part, entry["label"]))
 
     if not args.build_only:
         save_verified_outputs(verified_outputs)
     if not args.build_only and not args.check_only:
         state = write_state_json(
-            config, repo_info, verified_outputs, error_entries, benchmarked_keys
+            config,
+            repo_info,
+            verified_outputs,
+            error_entries,
+            benchmarked_entries,
+            entry_source_states,
         )
         generate_summary(state)
 

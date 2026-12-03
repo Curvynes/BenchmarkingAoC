@@ -294,6 +294,7 @@
       "label": "M3M0KA (x86-64 ASM)",
       "language": "NASM x86-64",
       "notice": "Fully AI-generated",
+      "hall_of_shame": "x86-64 NASM assembly losing to Go (brute-force O(T·N) vector sweep)",
       "complexity": "O(N²)",
       "complexity_note": "For each tree checks (dx, dy) over [-L..L]^2 -> O(T * N) <= O(N^2)",
       "build": {

@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: 'Force benchmark run even if contestant repos have no new commits'
+        description: 'Force rebenchmark ALL submissions even if unchanged'
         required: false
-        default: true
+        default: false
         type: boolean
 
 permissions:
@@ -31,6 +31,7 @@ jobs:
     outputs:
       should_bench: ${{ steps.decide.outputs.should_bench }}
       should_deploy: ${{ steps.decide.outputs.should_deploy }}
+      bench_mode: ${{ steps.decide.outputs.bench_mode }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -73,6 +74,7 @@ jobs:
                   sha_changed = True
 
           bench_config_changed = False
+          toolchain_changed = False
           if event_name == "push":
               has_parent = subprocess.run(
                   ["git", "rev-parse", "--verify", "HEAD~1"],
@@ -87,27 +89,34 @@ jobs:
                       f in ("benchmarks.json", "scripts/bench.py", "scripts/install-toolchains.sh")
                       for f in changed_files
                   )
+                  toolchain_changed = "scripts/install-toolchains.sh" in changed_files
               else:
                   bench_config_changed = True
+                  toolchain_changed = True
 
           if event_name == "schedule":
               should_bench = sha_changed or state_missing
               should_deploy = should_bench
+              bench_mode = "all" if state_missing else "changed"
           elif event_name == "workflow_dispatch":
               should_bench = force_input or sha_changed or state_missing
               should_deploy = True
+              bench_mode = "all" if (force_input or state_missing) else "changed"
           elif event_name == "push":
               should_bench = sha_changed or bench_config_changed or state_missing
               should_deploy = True
+              bench_mode = "all" if (toolchain_changed or state_missing) else "changed"
           else:
               should_bench = True
               should_deploy = True
+              bench_mode = "changed"
 
-          print(f"Decision: should_bench={should_bench}, should_deploy={should_deploy}")
+          print(f"Decision: should_bench={should_bench}, should_deploy={should_deploy}, bench_mode={bench_mode}")
           out_file = os.environ["GITHUB_OUTPUT"]
           with open(out_file, "a", encoding="utf-8") as fh:
               fh.write(f"should_bench={'true' if should_bench else 'false'}\n")
               fh.write(f"should_deploy={'true' if should_deploy else 'false'}\n")
+              fh.write(f"bench_mode={bench_mode}\n")
           PY
 
   benchmark_and_build:
@@ -140,7 +149,11 @@ jobs:
       - name: Run Hyperfine benchmarks
         if: needs.check.outputs.should_bench == 'true'
         run: |
-          python3 scripts/bench.py --update --rebuild --allow-entry-errors --warmup 5 --runs 20
+          if [ "${{ needs.check.outputs.bench_mode }}" = "all" ]; then
+            python3 scripts/bench.py --update --rebuild --allow-entry-errors --warmup 5 --runs 20
+          else
+            python3 scripts/bench.py --update --rebuild --changed-only --allow-entry-errors --warmup 5 --runs 20
+          fi
 
       - name: Commit and push updated benchmark results
         if: needs.check.outputs.should_bench == 'true'
