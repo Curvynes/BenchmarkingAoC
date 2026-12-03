@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Generate a rustdoc-styled static GitHub Pages leaderboard from results/state.json."""
+"""Generate a minimalistic rustdoc-inspired static leaderboard from results/state.json."""
 
 from __future__ import annotations
 
 import html
 import json
 import math
+import re
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -28,6 +29,33 @@ def esc(value: Any) -> str:
     return html.escape(str(value), quote=True)
 
 
+def repo_web_url(repo_url: str) -> str:
+    base = repo_url.rstrip("/")
+    if base.endswith(".git"):
+        base = base[:-4]
+    return base
+
+
+def repo_slug(repo_url: str) -> str:
+    web = repo_web_url(repo_url)
+    m = re.match(r"^https?://[^/]+/(.+)$", web)
+    return m.group(1) if m else web
+
+
+def repo_commit_url(repo_url: str, full_sha: str) -> str:
+    return f"{repo_web_url(repo_url)}/commit/{full_sha}"
+
+
+def contestant_display_name(
+    entry: dict[str, Any], repos: dict[str, dict[str, Any]]
+) -> str:
+    ckey = entry.get("contestant", "")
+    if ckey in repos and repos[ckey].get("name"):
+        return repos[ckey]["name"]
+    label = entry.get("label", ckey)
+    return re.sub(r"\s*\([^)]*\)\s*$", "", label).strip() or ckey
+
+
 def compute_standings(state: dict[str, Any]) -> list[dict[str, Any]]:
     repos = state.get("repos", {})
     puzzles = state.get("puzzles", [])
@@ -39,13 +67,10 @@ def compute_standings(state: dict[str, Any]) -> list[dict[str, Any]]:
             "name": info["name"],
             "wins": 0,
             "ranked": 0,
-            "disqualified": 0,
-            "errors": 0,
             "ratios": [],
             "url": info["url"],
             "sha": info["sha"],
             "full_sha": info.get("full_sha", info["sha"]),
-            "commit_date": info.get("commit_date", ""),
         }
 
     for puzzle in puzzles:
@@ -54,261 +79,67 @@ def compute_standings(state: dict[str, Any]) -> list[dict[str, Any]]:
             if ckey not in stats:
                 stats[ckey] = {
                     "key": ckey,
-                    "name": ckey,
+                    "name": contestant_display_name(entry, repos),
                     "wins": 0,
                     "ranked": 0,
-                    "disqualified": 0,
-                    "errors": 0,
                     "ratios": [],
                     "url": "",
                     "sha": "",
                     "full_sha": "",
-                    "commit_date": "",
                 }
-            st = stats[ckey]
-            status = entry.get("status")
-            if status == "ranked":
-                st["ranked"] += 1
+            if entry.get("status") == "ranked":
+                stats[ckey]["ranked"] += 1
                 if entry.get("rank") == 1:
-                    st["wins"] += 1
+                    stats[ckey]["wins"] += 1
                 rel = entry.get("relative", 1.0)
                 if rel and rel > 0:
-                    st["ratios"].append(rel)
-            elif status == "disqualified":
-                st["disqualified"] += 1
-            elif status == "error":
-                st["errors"] += 1
+                    stats[ckey]["ratios"].append(rel)
 
     rows = list(stats.values())
     for row in rows:
         ratios = row["ratios"]
-        if ratios:
-            geo = math.exp(sum(math.log(r) for r in ratios) / len(ratios))
-            row["geo_mean"] = geo
-        else:
-            row["geo_mean"] = float("inf")
+        row["geo_mean"] = (
+            math.exp(sum(math.log(r) for r in ratios) / len(ratios))
+            if ratios
+            else float("inf")
+        )
 
-    rows.sort(key=lambda r: (-r["wins"], -r["ranked"], r["geo_mean"], r["name"].lower()))
+    rows.sort(
+        key=lambda r: (-r["wins"], -r["ranked"], r["geo_mean"], r["name"].lower())
+    )
     return rows
 
 
-def repo_commit_url(repo_url: str, full_sha: str) -> str:
-    base = repo_url.rstrip("/")
-    if base.endswith(".git"):
-        base = base[:-4]
-    return f"{base}/commit/{full_sha}"
-
-
-def repo_web_url(repo_url: str) -> str:
-    base = repo_url.rstrip("/")
-    if base.endswith(".git"):
-        base = base[:-4]
-    return base
-
-
-def lang_badge_class(language: str) -> str:
-    low = language.lower()
-    if "rust" in low:
-        return "badge-rust"
-    if "holyphp" in low or "hphp" in low:
-        return "badge-hphp"
-    if "holyc" in low:
-        return "badge-holyc"
-    if "php" in low:
-        return "badge-php"
-    if "go" in low:
-        return "badge-go"
-    if "lua" in low:
-        return "badge-lua"
-    if "python" in low:
-        return "badge-python"
-    if "ruby" in low:
-        return "badge-ruby"
-    if "lolcat" in low or "lolcode" in low:
-        return "badge-lolcat"
-    if "c++" in low or "cpp" in low:
-        return "badge-cpp"
-    if "c#" in low or "csharp" in low or ".net" in low:
-        return "badge-csharp"
-    if low.strip() == "c" or low.startswith("c "):
-        return "badge-c"
-    if "typescript" in low or low.strip() == "ts":
-        return "badge-ts"
-    if "javascript" in low or low.strip() == "js":
-        return "badge-js"
-    if "lisp" in low or "sbcl" in low:
-        return "badge-lisp"
-    if "elixir" in low:
-        return "badge-elixir"
-    if "crystal" in low:
-        return "badge-crystal"
-    if "zig" in low:
-        return "badge-zig"
-    if "kotlin" in low:
-        return "badge-kotlin"
-    if "asm" in low or "nasm" in low:
-        return "badge-asm"
-    return "badge-default"
-
-
 def render_css() -> str:
-    return """/* ==========================================================================
-   aoc2026_bench — Authentic Rustdoc-Inspired Stylesheet
-   Themes: Light (default), Dark, Ayu
-   ========================================================================== */
-
-:root,
+    return """:root,
 html[data-theme="light"] {
-  --main-bg: #ffffff;
-  --main-color: #000000;
-  --muted-color: #555555;
-  --sidebar-bg: #f5f5f5;
-  --sidebar-bg-hover: #e5e5e5;
-  --sidebar-active-bg: #ffffff;
-  --border-color: #e0e0e0;
-  --code-bg: #f5f5f5;
-  --decl-bg: #f8f8f8;
-  --decl-border: #d8d8d8;
-  --link-color: #3873ad;
-  --link-hover: #255585;
-  --search-bg: #ffffff;
-  --search-border: #cccccc;
-  --search-focus: #66afe9;
-  --table-stripe: #fafafa;
-  --kbd-bg: #f3f3f3;
-  --kbd-border: #cccccc;
-  --bar-track: #eceef0;
-  --bar-fill: #3873ad;
-  --bar-fastest: #2a7b4c;
-  --pitfall-bg: #fff6f5;
-  --pitfall-border: #c93b2b;
-  --pitfall-text: #a5281b;
-  --note-bg: #f2f7fc;
-  --note-border: #3873ad;
-
-  --badge-rust: #b35900;
-  --badge-hphp: #6d4c9c;
-  --badge-holyc: #9c6b00;
-  --badge-php: #4f5b93;
-  --badge-go: #266b8c;
-  --badge-lua: #3873ad;
-  --badge-python: #2a7b4c;
-  --badge-ruby: #a5281b;
-  --badge-lolcat: #0d7a6f;
-  --badge-c: #525252;
-  --badge-cpp: #1f5c99;
-  --badge-js: #9e7400;
-  --badge-ts: #255585;
-  --badge-lisp: #7d3c98;
-  --badge-elixir: #6d4c9c;
-  --badge-crystal: #3c3c3c;
-  --badge-zig: #b86000;
-  --badge-kotlin: #7f52ff;
-  --badge-csharp: #2a7b4c;
-  --badge-asm: #525252;
-  --badge-default: #525252;
+  --bg: #ffffff;
+  --fg: #111111;
+  --muted: #666666;
+  --sidebar-bg: #f7f7f7;
+  --border: #e5e5e5;
+  --link: #3873ad;
+  --code-bg: #f4f4f4;
 }
 
 html[data-theme="dark"] {
-  --main-bg: #353535;
-  --main-color: #dddddd;
-  --muted-color: #b0b0b0;
-  --sidebar-bg: #505050;
-  --sidebar-bg-hover: #444444;
-  --sidebar-active-bg: #353535;
-  --border-color: #606060;
+  --bg: #1e1e1e;
+  --fg: #dcdcdc;
+  --muted: #8e8e8e;
+  --sidebar-bg: #252525;
+  --border: #333333;
+  --link: #d2991d;
   --code-bg: #2a2a2a;
-  --decl-bg: #2c2c2c;
-  --decl-border: #555555;
-  --link-color: #d2991d;
-  --link-hover: #f0b840;
-  --search-bg: #2b2b2b;
-  --search-border: #686868;
-  --search-focus: #d2991d;
-  --table-stripe: #3b3b3b;
-  --kbd-bg: #454545;
-  --kbd-border: #666666;
-  --bar-track: #2a2a2a;
-  --bar-fill: #d2991d;
-  --bar-fastest: #2bab63;
-  --pitfall-bg: #412b2b;
-  --pitfall-border: #ff6b6b;
-  --pitfall-text: #ff9c9c;
-  --note-bg: #2d3844;
-  --note-border: #59c2ff;
-
-  --badge-rust: #fdaa5d;
-  --badge-hphp: #c69ae8;
-  --badge-holyc: #e0af68;
-  --badge-php: #8f9be0;
-  --badge-go: #4cc2d9;
-  --badge-lua: #59c2ff;
-  --badge-python: #2bab63;
-  --badge-ruby: #ff7b72;
-  --badge-lolcat: #5ecfb1;
-  --badge-c: #b8b8b8;
-  --badge-cpp: #79b8ff;
-  --badge-js: #e0af68;
-  --badge-ts: #59c2ff;
-  --badge-lisp: #c594c5;
-  --badge-elixir: #c69ae8;
-  --badge-crystal: #dddddd;
-  --badge-zig: #fdaa5d;
-  --badge-kotlin: #b392f0;
-  --badge-csharp: #76c976;
-  --badge-asm: #b8b8b8;
-  --badge-default: #b8b8b8;
 }
 
 html[data-theme="ayu"] {
-  --main-bg: #0f1419;
-  --main-color: #c5c5c5;
-  --muted-color: #8a94a0;
+  --bg: #0f1419;
+  --fg: #c5c5c5;
+  --muted: #6e7781;
   --sidebar-bg: #14191f;
-  --sidebar-bg-hover: #1d242c;
-  --sidebar-active-bg: #0f1419;
-  --border-color: #27303a;
-  --code-bg: #191f26;
-  --decl-bg: #151b22;
-  --decl-border: #29323d;
-  --link-color: #39bae6;
-  --link-hover: #5ccfe6;
-  --search-bg: #14191f;
-  --search-border: #2d3640;
-  --search-focus: #ffb454;
-  --table-stripe: #131920;
-  --kbd-bg: #1c2229;
-  --kbd-border: #323c47;
-  --bar-track: #191f26;
-  --bar-fill: #39bae6;
-  --bar-fastest: #aad94c;
-  --pitfall-bg: #261619;
-  --pitfall-border: #f07178;
-  --pitfall-text: #f07178;
-  --note-bg: #13202c;
-  --note-border: #39bae6;
-
-  --badge-rust: #ff8f40;
-  --badge-hphp: #d2a6ff;
-  --badge-holyc: #ffb454;
-  --badge-php: #8f9be0;
-  --badge-go: #95e6cb;
-  --badge-lua: #59c2ff;
-  --badge-python: #aad94c;
-  --badge-ruby: #f07178;
-  --badge-lolcat: #95e6cb;
-  --badge-c: #9da5b4;
-  --badge-cpp: #59c2ff;
-  --badge-js: #ffee99;
-  --badge-ts: #39bae6;
-  --badge-lisp: #d2a6ff;
-  --badge-elixir: #d2a6ff;
-  --badge-crystal: #c5c5c5;
-  --badge-zig: #ff8f40;
-  --badge-kotlin: #d2a6ff;
-  --badge-csharp: #aad94c;
-  --badge-asm: #9da5b4;
-  --badge-default: #9da5b4;
+  --border: #222a33;
+  --link: #39bae6;
+  --code-bg: #171d24;
 }
 
 *,
@@ -318,632 +149,319 @@ html[data-theme="ayu"] {
 }
 
 html {
-  font-size: 16px;
+  font-size: 15px;
   scroll-behavior: smooth;
-  scroll-padding-top: 64px;
 }
 
 body {
   margin: 0;
-  padding: 0;
-  background: var(--main-bg);
-  color: var(--main-color);
-  font-family: "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
-  line-height: 1.58;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
   display: flex;
   min-height: 100vh;
 }
 
 code,
-pre,
-kbd,
 .mono,
-.search-input,
-.theme-select,
-.sidebar-crate,
-.lang-badge,
-.status-badge,
-.rank-cell,
-.num-cell,
-.section-toggle {
-  font-family: "Source Code Pro", "JetBrains Mono", Consolas, "Liberation Mono", Menlo, monospace;
+.num {
+  font-family: "Source Code Pro", "JetBrains Mono", Consolas, Menlo, monospace;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
 }
 
 a {
-  color: var(--link-color);
+  color: var(--link);
   text-decoration: none;
 }
 
 a:hover {
-  color: var(--link-hover);
   text-decoration: underline;
 }
 
 /* Sidebar */
 .sidebar {
-  width: 230px;
-  min-width: 230px;
+  width: 196px;
+  flex-shrink: 0;
   background: var(--sidebar-bg);
-  border-right: 1px solid var(--border-color);
+  border-right: 1px solid var(--border);
   position: sticky;
   top: 0;
   height: 100vh;
   overflow-y: auto;
-  padding: 18px 14px 28px;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
   font-size: 0.9rem;
 }
 
-.sidebar-logo {
-  display: block;
-  margin-bottom: 18px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.sidebar-crate {
-  display: block;
-  font-size: 1.15rem;
+.sidebar-title {
   font-weight: 700;
-  color: var(--main-color);
-  letter-spacing: -0.02em;
+  font-size: 1rem;
+  color: var(--fg);
 }
 
 .sidebar-sub {
-  display: block;
-  font-size: 0.78rem;
-  color: var(--muted-color);
-  margin-top: 2px;
-}
-
-.sidebar-heading {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted-color);
-  margin: 16px 0 6px;
-  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 18px;
 }
 
 .sidebar-nav {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.sidebar-nav li {
-  margin: 2px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
 }
 
 .sidebar-nav a {
-  display: block;
-  padding: 4px 8px;
-  border-radius: 3px;
-  color: var(--main-color);
-  font-size: 0.87rem;
+  color: var(--fg);
+  padding: 2px 0;
 }
 
 .sidebar-nav a:hover {
-  background: var(--sidebar-bg-hover);
-  text-decoration: none;
+  color: var(--link);
 }
 
-.sidebar-day-group {
-  margin-top: 8px;
+.nav-group {
+  margin-top: 10px;
 }
 
-.sidebar-day-title {
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--main-color);
-  padding: 3px 8px 1px;
+.nav-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 2px;
 }
 
-.sidebar-subnav {
-  list-style: none;
-  margin: 0;
-  padding: 0 0 0 12px;
-}
-
-.sidebar-subnav a {
-  font-size: 0.83rem;
-  color: var(--link-color);
-  padding: 2px 8px;
-}
-
-/* Main Content */
-.main-wrap {
-  flex: 1;
-  min-width: 0;
+.nav-sub {
   display: flex;
   flex-direction: column;
+  padding-left: 10px;
+  gap: 2px;
 }
 
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: var(--main-bg);
-  border-bottom: 1px solid var(--border-color);
-  padding: 10px 28px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-
-.menu-btn {
-  display: none;
-  background: var(--decl-bg);
-  border: 1px solid var(--border-color);
-  color: var(--main-color);
-  border-radius: 3px;
-  padding: 4px 9px;
-  cursor: pointer;
-  font-size: 0.9rem;
-}
-
-.breadcrumb {
-  font-size: 0.9rem;
-  color: var(--muted-color);
-  white-space: nowrap;
-}
-
-.breadcrumb strong {
-  color: var(--main-color);
-  font-weight: 600;
-}
-
-.topbar-spacer {
-  flex: 1;
-}
-
-.search-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.search-input {
-  width: 240px;
-  padding: 5px 30px 5px 10px;
-  font-size: 0.84rem;
-  background: var(--search-bg);
-  color: var(--main-color);
-  border: 1px solid var(--search-border);
-  border-radius: 3px;
-  outline: none;
-}
-
-.search-input:focus {
-  border-color: var(--search-focus);
-}
-
-.search-kbd {
-  position: absolute;
-  right: 7px;
-  font-size: 0.72rem;
-  padding: 0 5px;
-  border: 1px solid var(--kbd-border);
-  background: var(--kbd-bg);
-  color: var(--muted-color);
-  border-radius: 3px;
-  pointer-events: none;
-}
-
-.theme-select {
-  padding: 5px 8px;
-  font-size: 0.82rem;
-  background: var(--decl-bg);
-  color: var(--main-color);
-  border: 1px solid var(--border-color);
-  border-radius: 3px;
-  cursor: pointer;
-}
-
-main.content {
-  max-width: 1040px;
-  width: 100%;
-  padding: 24px 32px 56px;
-}
-
-/* Rustdoc Title & Item Declaration */
-.page-header {
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 14px;
-  margin-bottom: 22px;
-}
-
-.page-header h1 {
-  margin: 0 0 6px;
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.crate-tag {
-  font-family: "Source Code Pro", monospace;
-  color: var(--badge-rust);
-  font-weight: 600;
-}
-
-.meta-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  font-size: 0.88rem;
-  color: var(--muted-color);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-
-.item-decl {
-  background: var(--decl-bg);
-  border: 1px solid var(--decl-border);
-  border-radius: 3px;
-  padding: 10px 14px;
+.nav-sub a {
   font-size: 0.86rem;
-  margin: 14px 0 24px;
-  overflow-x: auto;
+  color: var(--link);
 }
 
-.doc-section {
-  margin-bottom: 30px;
+.theme-switch {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--muted);
 }
 
-.section-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 5px;
-  margin: 0 0 12px;
-}
-
-.section-header h2 {
-  margin: 0;
-  font-size: 1.28rem;
-  font-weight: 600;
-}
-
-.anchor {
-  color: var(--muted-color);
-  font-size: 0.9rem;
-  margin-left: 6px;
-  opacity: 0.65;
-}
-
-.anchor:hover {
-  opacity: 1;
-}
-
-.section-toggle {
-  background: transparent;
-  border: 1px solid var(--border-color);
-  color: var(--muted-color);
-  border-radius: 3px;
-  padding: 1px 7px;
-  font-size: 0.78rem;
+.theme-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--muted);
   cursor: pointer;
 }
 
-.section-toggle:hover {
-  color: var(--main-color);
+.theme-btn:hover,
+.theme-btn.active {
+  color: var(--fg);
+  text-decoration: underline;
 }
 
-.puzzle-card.collapsed .section-body {
-  display: none;
+/* Main Document */
+main {
+  flex: 1;
+  min-width: 0;
+  max-width: 860px;
+  padding: 32px 40px 56px;
 }
 
-/* Tables */
+h1 {
+  margin: 0 0 4px;
+  font-size: 1.55rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.meta-line {
+  margin: 0 0 28px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+section {
+  margin-bottom: 34px;
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border);
+}
+
+h3 {
+  margin: 18px 0 8px;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
 .table-wrap {
   overflow-x: auto;
 }
 
-table.bench-table {
+table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.9rem;
-  margin-bottom: 6px;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-table.bench-table th,
-table.bench-table td {
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--border-color);
+th,
+td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
   text-align: left;
-  vertical-align: middle;
+  vertical-align: baseline;
 }
 
-table.bench-table thead th {
+th {
   font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted-color);
   font-weight: 600;
-  background: var(--decl-bg);
+  color: var(--muted);
 }
 
-table.bench-table tbody tr:nth-child(even) {
-  background: var(--table-stripe);
+th.num {
+  text-align: right;
 }
 
-.num-cell,
-.rank-cell {
-  white-space: nowrap;
-  font-size: 0.85rem;
+td.rank {
+  width: 36px;
+  color: var(--muted);
 }
 
-.rank-cell {
-  width: 44px;
-  color: var(--muted-color);
-}
-
-.rank-1 {
-  color: var(--bar-fastest);
-  font-weight: 700;
-}
-
-.lang-badge {
-  font-size: 0.82rem;
+td.fastest {
   font-weight: 600;
 }
 
-.badge-rust { color: var(--badge-rust); }
-.badge-hphp { color: var(--badge-hphp); }
-.badge-holyc { color: var(--badge-holyc); }
-.badge-php { color: var(--badge-php); }
-.badge-go { color: var(--badge-go); }
-.badge-lua { color: var(--badge-lua); }
-.badge-python { color: var(--badge-python); }
-.badge-ruby { color: var(--badge-ruby); }
-.badge-lolcat { color: var(--badge-lolcat); }
-.badge-c { color: var(--badge-c); }
-.badge-cpp { color: var(--badge-cpp); }
-.badge-js { color: var(--badge-js); }
-.badge-ts { color: var(--badge-ts); }
-.badge-lisp { color: var(--badge-lisp); }
-.badge-elixir { color: var(--badge-elixir); }
-.badge-crystal { color: var(--badge-crystal); }
-.badge-zig { color: var(--badge-zig); }
-.badge-kotlin { color: var(--badge-kotlin); }
-.badge-csharp { color: var(--badge-csharp); }
-.badge-asm { color: var(--badge-asm); }
-.badge-default { color: var(--badge-default); }
-
-/* Relative Speed Bar */
-.rel-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 155px;
-}
-
-.rel-text {
-  font-size: 0.83rem;
-  min-width: 68px;
-}
-
-.rel-bar-track {
-  flex: 1;
-  height: 7px;
-  background: var(--bar-track);
-  border-radius: 2px;
-  overflow: hidden;
-  min-width: 60px;
-}
-
-.rel-bar-fill {
-  height: 100%;
-  background: var(--bar-fill);
-  border-radius: 2px;
-}
-
-.rel-bar-fill.fastest {
-  background: var(--bar-fastest);
-}
-
-.out-code {
+code {
   background: var(--code-bg);
-  padding: 2px 6px;
-  border-radius: 3px;
-  font-size: 0.82rem;
+  padding: 1px 5px;
+  border-radius: 2px;
+  font-size: 0.85em;
 }
 
-/* Disqualified & Error Rows */
-tr.row-disqualified {
-  background: var(--pitfall-bg) !important;
+tr.dq td {
+  color: var(--muted);
 }
 
-tr.row-disqualified .contestant-name {
+tr.dq td.name {
   text-decoration: line-through;
-  color: var(--muted-color);
 }
 
-.status-badge {
-  display: inline-block;
-  font-size: 0.78rem;
-  padding: 2px 7px;
-  border-radius: 3px;
-  border: 1px solid var(--pitfall-border);
-  color: var(--pitfall-text);
-  background: var(--pitfall-bg);
+tr.dq td.note {
+  font-style: italic;
+}
+
+details summary {
+  cursor: pointer;
+  font-size: 0.95rem;
   font-weight: 600;
+  color: var(--fg);
+  padding: 6px 0;
 }
 
-.env-list {
-  list-style: none;
-  padding: 0;
-  margin: 8px 0 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 6px 16px;
-  font-size: 0.86rem;
+details table {
+  margin-top: 8px;
 }
 
-.env-list li {
-  background: var(--decl-bg);
-  border: 1px solid var(--decl-border);
-  border-radius: 3px;
-  padding: 6px 10px;
-}
-
-.site-footer {
-  margin-top: 32px;
+footer {
+  margin-top: 40px;
   padding-top: 14px;
-  border-top: 1px solid var(--border-color);
-  font-size: 0.84rem;
-  color: var(--muted-color);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--muted);
 }
 
-.hidden-by-filter {
-  display: none !important;
-}
-
-@media (max-width: 860px) {
+@media (max-width: 780px) {
+  body {
+    flex-direction: column;
+  }
   .sidebar {
-    position: fixed;
-    left: -250px;
-    z-index: 40;
-    transition: left 0.16s ease;
+    width: 100%;
+    height: auto;
+    position: static;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
   }
-  .sidebar.open {
-    left: 0;
+  .sidebar-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px 14px;
   }
-  .menu-btn {
-    display: inline-block;
+  .nav-group {
+    margin-top: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
   }
-  .topbar {
-    padding: 10px 14px;
+  .nav-sub {
+    flex-direction: row;
+    padding-left: 0;
+    gap: 8px;
   }
-  .search-input {
-    width: 150px;
+  .theme-switch {
+    margin-top: 10px;
+    padding-top: 8px;
   }
-  main.content {
-    padding: 18px 14px 42px;
+  main {
+    padding: 20px 16px 40px;
   }
 }
 """
 
 
 def render_js() -> str:
-    return """/* aoc2026_bench — Rustdoc theme switcher, filter, collapse & local timestamps */
-(function () {
-  var THEME_KEY = "aoc2026_bench_theme";
-  var htmlEl = document.documentElement;
-  var themeSelect = document.getElementById("theme-select");
+    return """(function () {
+  var KEY = "aoc2026_theme";
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll(".theme-btn");
 
-  function applyTheme(theme) {
-    if (theme !== "light" && theme !== "dark" && theme !== "ayu") {
-      theme = "light";
-    }
-    htmlEl.setAttribute("data-theme", theme);
-    if (themeSelect) {
-      themeSelect.value = theme;
-    }
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch (_) {}
+  function setTheme(theme) {
+    if (theme !== "light" && theme !== "dark" && theme !== "ayu") theme = "light";
+    root.setAttribute("data-theme", theme);
+    buttons.forEach(function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-theme") === theme);
+    });
+    try { localStorage.setItem(KEY, theme); } catch (_) {}
   }
 
   try {
-    var saved = localStorage.getItem(THEME_KEY);
-    if (saved) applyTheme(saved);
-  } catch (_) {}
-
-  if (themeSelect) {
-    themeSelect.addEventListener("change", function (e) {
-      applyTheme(e.target.value);
-    });
+    setTheme(localStorage.getItem(KEY) || "light");
+  } catch (_) {
+    setTheme("light");
   }
 
-  // Mobile sidebar drawer
-  var menuBtn = document.getElementById("menu-btn");
-  var sidebar = document.getElementById("sidebar");
-  if (menuBtn && sidebar) {
-    menuBtn.addEventListener("click", function () {
-      sidebar.classList.toggle("open");
-    });
-    sidebar.addEventListener("click", function (e) {
-      if (e.target.tagName === "A") {
-        sidebar.classList.remove("open");
-      }
-    });
-  }
-
-  // Collapsible puzzle sections
-  document.querySelectorAll(".section-toggle").forEach(function (btn) {
+  buttons.forEach(function (btn) {
     btn.addEventListener("click", function () {
-      var card = btn.closest(".puzzle-card");
-      if (!card) return;
-      var collapsed = card.classList.toggle("collapsed");
-      btn.textContent = collapsed ? "[+]" : "[-]";
-      btn.setAttribute("aria-expanded", String(!collapsed));
+      setTheme(btn.getAttribute("data-theme"));
     });
   });
 
-  // Live filter (press '/' to focus)
-  var searchInput = document.getElementById("filter-input");
-  if (searchInput) {
-    document.addEventListener("keydown", function (e) {
-      if (
-        e.key === "/" &&
-        document.activeElement !== searchInput &&
-        !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)
-      ) {
-        e.preventDefault();
-        searchInput.focus();
-      } else if (e.key === "Escape" && document.activeElement === searchInput) {
-        searchInput.value = "";
-        searchInput.dispatchEvent(new Event("input"));
-        searchInput.blur();
-      }
-    });
-
-    searchInput.addEventListener("input", function () {
-      var q = searchInput.value.trim().toLowerCase();
-      document.querySelectorAll(".puzzle-card").forEach(function (card) {
-        var cardText = (card.getAttribute("data-search") || "").toLowerCase();
-        var rows = card.querySelectorAll("tbody tr");
-        var anyVisible = false;
-
-        if (!q || cardText.indexOf(q) !== -1) {
-          rows.forEach(function (tr) {
-            tr.classList.remove("hidden-by-filter");
-          });
-          anyVisible = true;
-        } else {
-          rows.forEach(function (tr) {
-            var rText = tr.textContent.toLowerCase();
-            if (rText.indexOf(q) !== -1) {
-              tr.classList.remove("hidden-by-filter");
-              anyVisible = true;
-            } else {
-              tr.classList.add("hidden-by-filter");
-            }
-          });
-        }
-
-        if (anyVisible) {
-          card.classList.remove("hidden-by-filter");
-        } else {
-          card.classList.add("hidden-by-filter");
-        }
-      });
-    });
-  }
-
-  // Format UTC timestamp in user's local timezone
-  var timeEl = document.getElementById("generated-at");
-  if (timeEl) {
-    var iso = timeEl.getAttribute("data-iso");
-    if (iso) {
-      var d = new Date(iso);
-      if (!isNaN(d.getTime())) {
-        timeEl.title = "Local: " + d.toLocaleString();
-        timeEl.textContent = iso + " (" + d.toLocaleString() + ")";
-      }
+  var ts = document.getElementById("generated-at");
+  if (ts) {
+    var iso = ts.getAttribute("data-iso");
+    var d = iso ? new Date(iso) : null;
+    if (d && !isNaN(d.getTime())) {
+      ts.textContent = d.toLocaleString();
+      ts.title = iso;
     }
   }
 })();
@@ -956,280 +474,257 @@ def render_html(state: dict[str, Any]) -> str:
     repos = state.get("repos", {})
     puzzles = state.get("puzzles", [])
     standings = compute_standings(state)
+    toolchains = env.get("toolchains", {})
+    hf_ver = toolchains.get("hyperfine", "hyperfine")
 
-    # Group puzzles by day for sidebar navigation
-    days_nav: dict[int, list[int]] = defaultdict(list)
+    by_day: dict[int, list[dict[str, Any]]] = defaultdict(list)
     for p in puzzles:
-        days_nav[p["day"]].append(p["part"])
+        by_day[p["day"]].append(p)
 
-    sidebar_days_html: list[str] = []
-    for day in sorted(days_nav.keys()):
-        parts_links = "".join(
-            f'<li><a href="#day-{day}-part-{part}">Part {part}</a></li>'
-            for part in sorted(days_nav[day])
+    # Sidebar day links
+    sidebar_days: list[str] = []
+    for day in sorted(by_day.keys()):
+        part_links = "".join(
+            f'<a href="#day-{day}-part-{p["part"]}">Part {p["part"]}</a>'
+            for p in sorted(by_day[day], key=lambda x: x["part"])
         )
-        sidebar_days_html.append(
-            f'<div class="sidebar-day-group">'
-            f'<div class="sidebar-day-title">Day {day}</div>'
-            f'<ul class="sidebar-subnav">{parts_links}</ul>'
+        sidebar_days.append(
+            f'<div class="nav-group">'
+            f'<div class="nav-label">Day {day}</div>'
+            f'<div class="nav-sub">{part_links}</div>'
             f"</div>"
         )
 
-    standings_rows_html: list[str] = []
+    # Standings table rows
+    standings_rows: list[str] = []
     for idx, row in enumerate(standings, start=1):
-        geo_str = f"{row['geo_mean']:.2f}x" if row["geo_mean"] != float("inf") else "—"
-        commit_link = (
+        geo_str = f"{row['geo_mean']:.2f}&times;" if row["geo_mean"] != float("inf") else "&mdash;"
+        commit_cell = (
             f'<a class="mono" href="{esc(repo_commit_url(row["url"], row["full_sha"]))}" '
             f'target="_blank" rel="noopener">{esc(row["sha"])}</a>'
             if row["url"]
-            else "—"
+            else "&mdash;"
         )
-        standings_rows_html.append(
+        standings_rows.append(
             f"<tr>"
-            f'<td class="rank-cell {"rank-1" if idx == 1 else ""}">#{idx}</td>'
-            f"<td><strong>{esc(row['name'])}</strong></td>"
-            f'<td class="num-cell">{row["wins"]}</td>'
-            f'<td class="num-cell">{row["ranked"]}</td>'
-            f'<td class="num-cell">{row["disqualified"]}</td>'
-            f'<td class="num-cell">{esc(geo_str)}</td>'
-            f"<td>{commit_link}</td>"
+            f'<td class="rank mono">{idx}</td>'
+            f"<td>{esc(row['name'])}</td>"
+            f'<td class="num">{row["wins"]}</td>'
+            f'<td class="num">{row["ranked"]}</td>'
+            f'<td class="num">{geo_str}</td>'
+            f"<td>{commit_cell}</td>"
             f"</tr>"
         )
 
-    puzzles_html: list[str] = []
-    for p in puzzles:
-        day = p["day"]
-        part = p["part"]
-        sec_id = f"day-{day}-part-{part}"
-        entries = p.get("entries", [])
-        ranked = [e for e in entries if e.get("status") == "ranked"]
-        max_rel = max((e.get("relative", 1.0) for e in ranked), default=1.0)
+    # Puzzles grouped by day
+    days_html: list[str] = []
+    for day in sorted(by_day.keys()):
+        parts_html: list[str] = []
+        for p in sorted(by_day[day], key=lambda x: x["part"]):
+            part = p["part"]
+            sec_id = f"day-{day}-part-{part}"
+            rows: list[str] = []
+            for e in p.get("entries", []):
+                name = contestant_display_name(e, repos)
+                lang = e.get("language", "")
+                status = e.get("status")
+                if status == "ranked":
+                    rank = e.get("rank", 0)
+                    rel = e.get("relative", 1.0)
+                    rel_str = "1.00&times;" if rel == 1.0 else f"{rel:.2f}&times;"
+                    rel_cls = "num fastest" if rank == 1 else "num"
+                    range_str = f"{fmt_time(e['min'])} &hellip; {fmt_time(e['max'])}"
+                    out_str = e.get("output", "")
+                    if len(out_str) > 36:
+                        out_str = out_str[:33] + "..."
+                    out_cell = f"<code>{esc(out_str)}</code>" if out_str else "&mdash;"
+                    rows.append(
+                        f"<tr>"
+                        f'<td class="rank mono">{rank}</td>'
+                        f"<td>{esc(name)}</td>"
+                        f"<td>{esc(lang)}</td>"
+                        f'<td class="num">{esc(fmt_time(e["mean"]))}</td>'
+                        f'<td class="num">{esc(fmt_time(e.get("stddev", 0.0)))}</td>'
+                        f'<td class="num">{esc(range_str)}</td>'
+                        f'<td class="{rel_cls}">{rel_str}</td>'
+                        f'<td class="num">{out_cell}</td>'
+                        f"</tr>"
+                    )
+                elif status == "disqualified":
+                    reason = e.get("reason", "disqualified")
+                    rows.append(
+                        f'<tr class="dq">'
+                        f'<td class="rank mono">DQ</td>'
+                        f'<td class="name">{esc(name)}</td>'
+                        f"<td>{esc(lang)}</td>"
+                        f'<td class="num">&mdash;</td>'
+                        f'<td class="num">&mdash;</td>'
+                        f'<td class="num">&mdash;</td>'
+                        f'<td class="num note">disqualified ({esc(reason)})</td>'
+                        f'<td class="num">&mdash;</td>'
+                        f"</tr>"
+                    )
+                else:
+                    reason = e.get("reason", "failed")
+                    rows.append(
+                        f'<tr class="dq">'
+                        f'<td class="rank mono">ERR</td>'
+                        f'<td class="name">{esc(name)}</td>'
+                        f"<td>{esc(lang)}</td>"
+                        f'<td class="num">&mdash;</td>'
+                        f'<td class="num">&mdash;</td>'
+                        f'<td class="num">&mdash;</td>'
+                        f'<td class="num note">error ({esc(reason)})</td>'
+                        f'<td class="num">&mdash;</td>'
+                        f"</tr>"
+                    )
 
-        rows_html: list[str] = []
-        for e in entries:
-            status = e.get("status")
-            label = e.get("label", "")
-            lang = e.get("language", "")
-            badge_cls = lang_badge_class(lang)
+            parts_html.append(
+                f'<h3 id="{sec_id}">Part {part}</h3>'
+                f'<div class="table-wrap"><table>'
+                f"<thead><tr>"
+                f"<th>#</th><th>Contestant</th><th>Language</th>"
+                f'<th class="num">Mean</th><th class="num">&plusmn; &sigma;</th>'
+                f'<th class="num">Min &hellip; Max</th><th class="num">Relative</th>'
+                f'<th class="num">Output</th>'
+                f"</tr></thead>"
+                f"<tbody>{''.join(rows)}</tbody>"
+                f"</table></div>"
+            )
 
-            if status == "ranked":
-                rank = e.get("rank", 0)
-                rel = e.get("relative", 1.0)
-                mean_s = fmt_time(e["mean"])
-                std_s = fmt_time(e.get("stddev", 0.0))
-                min_s = fmt_time(e["min"])
-                max_s = fmt_time(e["max"])
-                rel_label = "1.00x" if rel == 1.0 else f"{rel:.2f}x"
-                # Width proportional to relative speed (fastest = 100%, slower = smaller bar on log/inverse scale)
-                bar_pct = max(6.0, min(100.0, (1.0 / rel) * 100.0)) if rel > 0 else 100.0
-                fastest_cls = " fastest" if rank == 1 else ""
-                out_str = e.get("output", "")
-                if len(out_str) > 36:
-                    out_str = out_str[:33] + "..."
-                rows_html.append(
-                    f"<tr>"
-                    f'<td class="rank-cell {"rank-1" if rank == 1 else ""}">#{rank}</td>'
-                    f'<td class="contestant-name"><strong>{esc(label)}</strong></td>'
-                    f'<td><span class="lang-badge {badge_cls}">{esc(lang)}</span></td>'
-                    f'<td class="num-cell">{esc(mean_s)} &plusmn; {esc(std_s)}</td>'
-                    f'<td class="num-cell">{esc(min_s)}</td>'
-                    f'<td class="num-cell">{esc(max_s)}</td>'
-                    f'<td><div class="rel-wrap"><span class="rel-text num-cell">{esc(rel_label)}</span>'
-                    f'<div class="rel-bar-track"><div class="rel-bar-fill{fastest_cls}" style="width:{bar_pct:.1f}%"></div></div>'
-                    f"</div></td>"
-                    f'<td><code class="out-code">{esc(out_str) if out_str else "—"}</code></td>'
-                    f"</tr>"
-                )
-            elif status == "disqualified":
-                reason = e.get("reason", "Disqualified")
-                rows_html.append(
-                    f'<tr class="row-disqualified">'
-                    f'<td class="rank-cell">DQ</td>'
-                    f'<td class="contestant-name">{esc(label)}</td>'
-                    f'<td><span class="lang-badge {badge_cls}">{esc(lang)}</span></td>'
-                    f'<td class="num-cell">—</td>'
-                    f'<td class="num-cell">—</td>'
-                    f'<td class="num-cell">—</td>'
-                    f'<td><span class="status-badge">Disqualified ({esc(reason)})</span></td>'
-                    f'<td><span class="mono">—</span></td>'
-                    f"</tr>"
-                )
-            else:
-                reason = e.get("reason", "Failed")
-                rows_html.append(
-                    f'<tr class="row-disqualified">'
-                    f'<td class="rank-cell">ERR</td>'
-                    f'<td class="contestant-name">{esc(label)}</td>'
-                    f'<td><span class="lang-badge {badge_cls}">{esc(lang)}</span></td>'
-                    f'<td class="num-cell">—</td>'
-                    f'<td class="num-cell">—</td>'
-                    f'<td class="num-cell">—</td>'
-                    f'<td><span class="status-badge">Error ({esc(reason)})</span></td>'
-                    f'<td><span class="mono">—</span></td>'
-                    f"</tr>"
-                )
-
-        puzzles_html.append(
-            f'<section id="{sec_id}" class="doc-section puzzle-card" data-search="day {day} part {part} d{day}p{part}">'
-            f'<div class="section-header">'
-            f'<h2>Day {day} &mdash; Part {part}<a class="anchor" href="#{sec_id}">&sect;</a></h2>'
-            f'<button type="button" class="section-toggle" aria-expanded="true">[-]</button>'
-            f"</div>"
-            f'<div class="section-body table-wrap">'
-            f'<table class="bench-table">'
-            f"<thead><tr>"
-            f"<th>Rank</th><th>Contestant</th><th>Language</th><th>Mean &plusmn; &sigma;</th>"
-            f"<th>Min</th><th>Max</th><th>Relative</th><th>Output</th>"
-            f"</tr></thead>"
-            f"<tbody>{''.join(rows_html)}</tbody>"
-            f"</table>"
-            f"</div>"
+        days_html.append(
+            f'<section id="day-{day}">'
+            f"<h2>Day {day}</h2>"
+            f"{''.join(parts_html)}"
             f"</section>"
         )
 
-    repo_rows_html: list[str] = []
-    for key, info in repos.items():
-        web_url = repo_web_url(info["url"])
-        commit_url = repo_commit_url(info["url"], info.get("full_sha", info["sha"]))
-        repo_rows_html.append(
+    # Repositories table
+    repo_rows: list[str] = []
+    for info in repos.values():
+        web = repo_web_url(info["url"])
+        slug = repo_slug(info["url"])
+        c_url = repo_commit_url(info["url"], info.get("full_sha", info["sha"]))
+        repo_rows.append(
             f"<tr>"
-            f"<td><strong>{esc(info['name'])}</strong></td>"
-            f'<td><a class="mono" href="{esc(web_url)}" target="_blank" rel="noopener">{esc(web_url)}</a></td>'
-            f'<td><a class="mono" href="{esc(commit_url)}" target="_blank" rel="noopener">{esc(info["sha"])}</a></td>'
-            f'<td class="num-cell">{esc(info.get("commit_date", ""))}</td>'
+            f"<td>{esc(info['name'])}</td>"
+            f'<td><a class="mono" href="{esc(web)}" target="_blank" rel="noopener">{esc(slug)}</a></td>'
+            f'<td><a class="mono" href="{esc(c_url)}" target="_blank" rel="noopener">{esc(info["sha"])}</a></td>'
+            f'<td class="mono">{esc(info.get("commit_date", ""))}</td>'
             f"<td>{esc(info.get('commit_message', ''))}</td>"
             f"</tr>"
         )
 
-    toolchains = env.get("toolchains", {})
-    toolchain_items = "".join(
-        f'<li><code class="mono">{esc(k)}</code>: {esc(v)}</li>'
-        for k, v in toolchains.items()
-    )
+    # Runner & toolchains disclosure rows
+    tool_rows: list[str] = [
+        f'<tr><td class="mono">cpu</td><td class="mono">{esc(env.get("cpu", "unknown"))}</td></tr>',
+        f'<tr><td class="mono">kernel</td><td class="mono">{esc(env.get("os", ""))} {esc(env.get("kernel", ""))}</td></tr>',
+    ]
+    for k, v in toolchains.items():
+        tool_rows.append(
+            f'<tr><td class="mono">{esc(k)}</td><td class="mono">{esc(v)}</td></tr>'
+        )
 
     return f"""<!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>aoc2026_bench — Hyperfine Leaderboard</title>
+  <title>Advent of Code 2026 — Benchmarks</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;600;700&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="rustdoc.css" />
 </head>
 <body>
-  <aside id="sidebar" class="sidebar">
-    <a class="sidebar-logo" href="#overview">
-      <span class="sidebar-crate">aoc2026_bench</span>
-      <span class="sidebar-sub">AoC 2026 &middot; Hyperfine</span>
-    </a>
-    <div class="sidebar-heading">Sections</div>
-    <ul class="sidebar-nav">
-      <li><a href="#overview">Overview</a></li>
-      <li><a href="#standings">Overall Standings</a></li>
-      <li><a href="#repositories">Repositories</a></li>
-      <li><a href="#environment">Environment</a></li>
-    </ul>
-    <div class="sidebar-heading">Puzzles</div>
-    {''.join(sidebar_days_html)}
+  <aside class="sidebar">
+    <a class="sidebar-title" href="#top">AoC 2026</a>
+    <div class="sidebar-sub">hyperfine</div>
+    <nav class="sidebar-nav" aria-label="Navigation">
+      <a href="#standings">Standings</a>
+      {''.join(sidebar_days)}
+      <div class="nav-group">
+        <div class="nav-label">Info</div>
+        <div class="nav-sub">
+          <a href="#repositories">Repositories</a>
+          <a href="#runner">Runner</a>
+        </div>
+      </div>
+    </nav>
+    <div class="theme-switch" aria-label="Theme">
+      <button type="button" class="theme-btn active" data-theme="light">light</button>
+      &middot;
+      <button type="button" class="theme-btn" data-theme="dark">dark</button>
+      &middot;
+      <button type="button" class="theme-btn" data-theme="ayu">ayu</button>
+    </div>
   </aside>
 
-  <div class="main-wrap">
-    <header class="topbar">
-      <button id="menu-btn" class="menu-btn" type="button" aria-label="Toggle navigation">&#9776;</button>
-      <div class="breadcrumb"><strong>aoc2026_bench</strong> :: leaderboard</div>
-      <div class="topbar-spacer"></div>
-      <div class="search-wrap">
-        <input id="filter-input" class="search-input" type="search" placeholder="Filter day, name, lang..." aria-label="Filter benchmarks" />
-        <span class="search-kbd">/</span>
+  <main id="top">
+    <h1>Advent of Code 2026</h1>
+    <p class="meta-line">
+      Updated <span id="generated-at" class="mono" data-iso="{esc(generated_at)}">{esc(generated_at)}</span>
+      &middot; {esc(env.get("cpu", "unknown"))}
+      &middot; {esc(hf_ver)}
+    </p>
+
+    <section id="standings">
+      <h2>Standings</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Contestant</th>
+              <th class="num">Wins</th>
+              <th class="num">Ranked</th>
+              <th class="num">Geo. Mean</th>
+              <th>Commit</th>
+            </tr>
+          </thead>
+          <tbody>{''.join(standings_rows)}</tbody>
+        </table>
       </div>
-      <select id="theme-select" class="theme-select" aria-label="Color theme">
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-        <option value="ayu">Ayu</option>
-      </select>
-    </header>
+    </section>
 
-    <main class="content">
-      <header id="overview" class="page-header">
-        <h1>Benchmark Leaderboard <span class="crate-tag">aoc2026_bench</span></h1>
-        <div class="meta-strip">
-          <span><strong>Updated:</strong> <span id="generated-at" class="mono" data-iso="{esc(generated_at)}">{esc(generated_at)}</span></span>
-          <span><strong>Puzzles:</strong> {len(puzzles)}</span>
-          <span><strong>Contestants:</strong> {len(repos)}</span>
-          <span><strong>Schedule:</strong> every 30 min on new commits</span>
-        </div>
-      </header>
+    {''.join(days_html)}
 
-      <div class="item-decl">
-        hyperfine --warmup 5 --min-runs 20 &nbsp;//&nbsp; CPU: {esc(env.get("cpu", "unknown"))} &nbsp;|&nbsp; {esc(env.get("os", "Linux"))} ({esc(env.get("kernel", ""))})
+    <section id="repositories">
+      <h2>Repositories</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Contestant</th>
+              <th>Repo</th>
+              <th>Commit</th>
+              <th>Date</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+          <tbody>{''.join(repo_rows)}</tbody>
+        </table>
       </div>
+    </section>
 
-      <section id="standings" class="doc-section">
-        <div class="section-header">
-          <h2>Overall Standings<a class="anchor" href="#standings">&sect;</a></h2>
-        </div>
+    <section id="runner">
+      <details>
+        <summary>Runner &amp; toolchains ({len(toolchains)})</summary>
         <div class="table-wrap">
-          <table class="bench-table">
+          <table>
             <thead>
-              <tr>
-                <th>#</th>
-                <th>Contestant</th>
-                <th>1st Places</th>
-                <th>Puzzles Ranked</th>
-                <th>Disqualified</th>
-                <th>Avg Relative Speed</th>
-                <th>Latest Commit</th>
-              </tr>
+              <tr><th>Tool</th><th>Version</th></tr>
             </thead>
-            <tbody>
-              {''.join(standings_rows_html)}
-            </tbody>
+            <tbody>{''.join(tool_rows)}</tbody>
           </table>
         </div>
-      </section>
+      </details>
+    </section>
 
-      {''.join(puzzles_html)}
-
-      <section id="repositories" class="doc-section">
-        <div class="section-header">
-          <h2>Repositories<a class="anchor" href="#repositories">&sect;</a></h2>
-        </div>
-        <div class="table-wrap">
-          <table class="bench-table">
-            <thead>
-              <tr>
-                <th>Contestant</th>
-                <th>Repository</th>
-                <th>Commit</th>
-                <th>Date</th>
-                <th>Last Commit Message</th>
-              </tr>
-            </thead>
-            <tbody>
-              {''.join(repo_rows_html)}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="environment" class="doc-section">
-        <div class="section-header">
-          <h2>Environment &amp; Toolchains<a class="anchor" href="#environment">&sect;</a></h2>
-        </div>
-        <ul class="env-list">
-          <li><code class="mono">cpu</code>: {esc(env.get("cpu", "unknown"))}</li>
-          <li><code class="mono">kernel</code>: {esc(env.get("os", ""))} {esc(env.get("kernel", ""))}</li>
-          {toolchain_items}
-        </ul>
-      </section>
-
-      <footer class="site-footer">
-        Built with Hyperfine &amp; Python &middot; Raw data: <a href="data.json" class="mono">data.json</a> &middot; Checked every 30 minutes via GitHub Actions.
-      </footer>
-    </main>
-  </div>
+    <footer>
+      Updated every 30 min on new commits &middot; <a href="data.json" class="mono">data.json</a>
+    </footer>
+  </main>
 
   <script src="rustdoc.js"></script>
 </body>
@@ -1252,7 +747,7 @@ def main() -> int:
     )
     (DIST_DIR / ".nojekyll").write_text("", encoding="utf-8")
 
-    print(f"[site] Generated static rustdoc leaderboard in {DIST_DIR}")
+    print(f"[site] Generated minimalistic rustdoc leaderboard in {DIST_DIR}")
     return 0
 
 
