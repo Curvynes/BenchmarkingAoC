@@ -76,13 +76,14 @@
       "day": 1,
       "part": 1,
       "contestant": "gtx555",
-      "label": "GTX555 (Python)",
-      "language": "Python 3",
-      "complexity": "O(N)",
-      "complexity_note": "Counter over N items + most_common(3) fixed size-3 heap",
+      "label": "GTX555 (Java)",
+      "language": "Java",
+      "complexity": "O(N log N)",
+      "complexity_note": "groupingBy frequency map + full stream sorted() over unique entries",
       "build": {
-        "type": "python_copy",
-        "source": "01/p1.py",
+        "type": "java_build",
+        "source": "02/src/main/java/org/example/Main.java",
+        "main_class": "org.example.Main",
         "cwd_files": [
           { "repo": "m3m0ka", "src": "src/d1/p1/input.txt", "dst": "input.txt" }
         ]

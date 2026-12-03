@@ -1039,6 +1039,13 @@ def write_state_json(
                 errored_items.append(err_item)
             else:
                 hkey = f"{day}:{part}:{contestant}"
+                active_lang = p["language"]
+                if hkey in history:
+                    history[hkey] = [
+                        r
+                        for r in history[hkey]
+                        if (r.get("language") or active_lang) == active_lang
+                    ]
                 if (day, part) in benchmarked and label in hf_results:
                     new_rec = _make_history_record(
                         hf_results[label],
