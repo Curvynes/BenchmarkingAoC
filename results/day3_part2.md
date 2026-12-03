@@ -1,3 +1,3 @@
 | Command | Mean [ms] | Min [ms] | Max [ms] | Relative |
 |:---|---:|---:|---:|---:|
-| `Curvynes (Go)` | 9.2 ± 0.5 | 8.4 | 13.3 | 1.00 |
+| `Curvynes (Go)` | 13.4 ± 0.3 | 13.0 | 15.9 | 1.00 |
