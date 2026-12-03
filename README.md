@@ -16,7 +16,27 @@ Run the setup script from PowerShell in `C:\BenchmarkingAoC`:
 .\setup-wsl.ps1
 ```
 
-This installs `hyperfine`, `python3`, `golang-go`, `rustc`, `cargo`, `lua5.4`, `nasm`, `binutils`, `gcc`, `git`, `curl`, and **HolyPHP (`hphp` v1.1.0)** inside the `Debian` WSL2 distribution.
+This invokes [`scripts/install-toolchains.sh`](scripts/install-toolchains.sh) inside the `Debian` WSL2 distribution to install `hyperfine` and all supported language toolchains:
+
+- **Python** (`python3`)
+- **Ruby** (`ruby`)
+- **LOLCAT / LOLCODE** (`lci`, built from source)
+- **C** (`gcc`)
+- **C++** (`g++`)
+- **PHP** (`php`)
+- **HolyPHP** (`hphp` v1.1.0)
+- **Lua** (`lua5.4`)
+- **HolyC** (`hcc`, built from `Jamesbarford/holyc-lang`)
+- **ASM** (`nasm` + `ld`)
+- **Go** (`go`)
+- **JavaScript / TypeScript** (`node` + `bun`)
+- **Lisp** (`sbcl`)
+- **Elixir** (`elixir`)
+- **Crystal** (`crystal`)
+- **Rust** (`rustc` / `cargo`)
+- **Zig** (`zig`)
+- **Kotlin** (`kotlinc` + `java`)
+- **C#** (`dotnet` LTS SDK)
 
 ## 2. Running Benchmarks
 
@@ -60,9 +80,24 @@ python .\scripts\build_site.py
 Add entries to [`benchmarks.json`](benchmarks.json) under `"puzzles"`. Supported `"build.type"` values:
 
 - `python_copy`: Copies a `.py` file and stages inputs, rewriting hardcoded `C:\AdventOfCode26\...` paths automatically.
+- `ruby_copy`: Stages a `.rb` file for `ruby`.
+- `lolcode_copy`: Stages a `.lol` file for `lci`.
+- `php_copy`: Stages a `.php` file for `php`.
 - `lua_copy`: Stages a `.lua` file for `lua5.4`.
-- `go_build`: Compiles a Go source file with `go build` and passes `arg_file` on the command line.
-- `cargo_release`: Compiles a Cargo project with `cargo build --release` (target dir cached on Linux ext4) and copies `cwd_files` into the run directory.
+- `js_copy` / `ts_copy`: Stages a `.js` or `.ts` file (defaults to `node` for JS and `bun` for TS; override with `"runtime"`).
+- `lisp_copy`: Stages a `.lisp` file for `sbcl --script`.
+- `elixir_copy`: Stages a `.exs` file for `elixir`.
+- `c_build`: Compiles a C source file with `gcc -O3 -march=native ... -lm`.
+- `cpp_build`: Compiles a C++ source file with `g++ -O3 -std=c++23 -march=native ...`.
+- `holyc_build`: Compiles a HolyC `.HC` file with `hcc -O`.
+- `go_build`: Compiles a Go source file with `go build`.
+- `crystal_build`: Compiles a Crystal `.cr` file with `crystal build --release`.
+- `cargo_release`: Compiles a Cargo project with `cargo build --release` (target dir cached on Linux ext4).
+- `zig_build`: Compiles a Zig `.zig` file with `zig build-exe -OReleaseFast`.
+- `kotlin_build`: Compiles a Kotlin `.kt` file with `kotlinc -include-runtime` and runs via `java -jar`.
+- `dotnet_release`: Builds a C# `.csproj` with `dotnet build -c Release` and runs via `dotnet`.
 - `nasm_elf64`: Assembles and links a Linux x86-64 NASM file via `nasm -f elf64` + `ld`.
-- `hphp_wrapper`: Generates a non-interactive wrapper calling `import_name` / `call`, compiles a native binary via `hphp build`, and stages `cwd_files`.
-- `custom`: Runs arbitrary shell build `commands` and executes `run_cmd` (useful for Ruby, C, Zig, Elixir, etc.).
+- `hphp_wrapper`: Generates a non-interactive wrapper calling `import_name` / `call`, compiles a native binary via `hphp build`.
+- `custom`: Runs arbitrary shell build `commands` and executes `run_cmd`.
+
+All build types accept optional `"cwd_files"`, `"arg_file"`, and `"args"`.

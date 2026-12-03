@@ -110,14 +110,42 @@ def lang_badge_class(language: str) -> str:
     low = language.lower()
     if "rust" in low:
         return "badge-rust"
-    if "holyphp" in low or "php" in low:
+    if "holyphp" in low or "hphp" in low:
         return "badge-hphp"
+    if "holyc" in low:
+        return "badge-holyc"
+    if "php" in low:
+        return "badge-php"
     if "go" in low:
         return "badge-go"
     if "lua" in low:
         return "badge-lua"
     if "python" in low:
         return "badge-python"
+    if "ruby" in low:
+        return "badge-ruby"
+    if "lolcat" in low or "lolcode" in low:
+        return "badge-lolcat"
+    if "c++" in low or "cpp" in low:
+        return "badge-cpp"
+    if "c#" in low or "csharp" in low or ".net" in low:
+        return "badge-csharp"
+    if low.strip() == "c" or low.startswith("c "):
+        return "badge-c"
+    if "typescript" in low or low.strip() == "ts":
+        return "badge-ts"
+    if "javascript" in low or low.strip() == "js":
+        return "badge-js"
+    if "lisp" in low or "sbcl" in low:
+        return "badge-lisp"
+    if "elixir" in low:
+        return "badge-elixir"
+    if "crystal" in low:
+        return "badge-crystal"
+    if "zig" in low:
+        return "badge-zig"
+    if "kotlin" in low:
+        return "badge-kotlin"
     if "asm" in low or "nasm" in low:
         return "badge-asm"
     return "badge-default"
@@ -160,9 +188,23 @@ html[data-theme="light"] {
 
   --badge-rust: #b35900;
   --badge-hphp: #6d4c9c;
+  --badge-holyc: #9c6b00;
+  --badge-php: #4f5b93;
   --badge-go: #266b8c;
   --badge-lua: #3873ad;
   --badge-python: #2a7b4c;
+  --badge-ruby: #a5281b;
+  --badge-lolcat: #0d7a6f;
+  --badge-c: #525252;
+  --badge-cpp: #1f5c99;
+  --badge-js: #9e7400;
+  --badge-ts: #255585;
+  --badge-lisp: #7d3c98;
+  --badge-elixir: #6d4c9c;
+  --badge-crystal: #3c3c3c;
+  --badge-zig: #b86000;
+  --badge-kotlin: #7f52ff;
+  --badge-csharp: #2a7b4c;
   --badge-asm: #525252;
   --badge-default: #525252;
 }
@@ -197,9 +239,23 @@ html[data-theme="dark"] {
 
   --badge-rust: #fdaa5d;
   --badge-hphp: #c69ae8;
+  --badge-holyc: #e0af68;
+  --badge-php: #8f9be0;
   --badge-go: #4cc2d9;
   --badge-lua: #59c2ff;
   --badge-python: #2bab63;
+  --badge-ruby: #ff7b72;
+  --badge-lolcat: #5ecfb1;
+  --badge-c: #b8b8b8;
+  --badge-cpp: #79b8ff;
+  --badge-js: #e0af68;
+  --badge-ts: #59c2ff;
+  --badge-lisp: #c594c5;
+  --badge-elixir: #c69ae8;
+  --badge-crystal: #dddddd;
+  --badge-zig: #fdaa5d;
+  --badge-kotlin: #b392f0;
+  --badge-csharp: #76c976;
   --badge-asm: #b8b8b8;
   --badge-default: #b8b8b8;
 }
@@ -234,9 +290,23 @@ html[data-theme="ayu"] {
 
   --badge-rust: #ff8f40;
   --badge-hphp: #d2a6ff;
+  --badge-holyc: #ffb454;
+  --badge-php: #8f9be0;
   --badge-go: #95e6cb;
   --badge-lua: #59c2ff;
   --badge-python: #aad94c;
+  --badge-ruby: #f07178;
+  --badge-lolcat: #95e6cb;
+  --badge-c: #9da5b4;
+  --badge-cpp: #59c2ff;
+  --badge-js: #ffee99;
+  --badge-ts: #39bae6;
+  --badge-lisp: #d2a6ff;
+  --badge-elixir: #d2a6ff;
+  --badge-crystal: #c5c5c5;
+  --badge-zig: #ff8f40;
+  --badge-kotlin: #d2a6ff;
+  --badge-csharp: #aad94c;
   --badge-asm: #9da5b4;
   --badge-default: #9da5b4;
 }
@@ -621,9 +691,23 @@ table.bench-table tbody tr:nth-child(even) {
 
 .badge-rust { color: var(--badge-rust); }
 .badge-hphp { color: var(--badge-hphp); }
+.badge-holyc { color: var(--badge-holyc); }
+.badge-php { color: var(--badge-php); }
 .badge-go { color: var(--badge-go); }
 .badge-lua { color: var(--badge-lua); }
 .badge-python { color: var(--badge-python); }
+.badge-ruby { color: var(--badge-ruby); }
+.badge-lolcat { color: var(--badge-lolcat); }
+.badge-c { color: var(--badge-c); }
+.badge-cpp { color: var(--badge-cpp); }
+.badge-js { color: var(--badge-js); }
+.badge-ts { color: var(--badge-ts); }
+.badge-lisp { color: var(--badge-lisp); }
+.badge-elixir { color: var(--badge-elixir); }
+.badge-crystal { color: var(--badge-crystal); }
+.badge-zig { color: var(--badge-zig); }
+.badge-kotlin { color: var(--badge-kotlin); }
+.badge-csharp { color: var(--badge-csharp); }
 .badge-asm { color: var(--badge-asm); }
 .badge-default { color: var(--badge-default); }
 

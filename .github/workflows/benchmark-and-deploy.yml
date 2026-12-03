@@ -84,7 +84,7 @@ jobs:
                       ["git", "diff", "--name-only", "HEAD~1", "HEAD"], text=True
                   ).splitlines()
                   bench_config_changed = any(
-                      f in ("benchmarks.json", "scripts/bench.py")
+                      f in ("benchmarks.json", "scripts/bench.py", "scripts/install-toolchains.sh")
                       for f in changed_files
                   )
               else:
@@ -118,30 +118,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Prepare custom toolchain cache directory
+        if: needs.check.outputs.should_bench == 'true'
+        run: |
+          sudo mkdir -p /opt/aoc-toolchains
+          sudo chown -R "$(id -u):$(id -g)" /opt/aoc-toolchains
+
+      - name: Cache custom toolchains
+        if: needs.check.outputs.should_bench == 'true'
+        uses: actions/cache@v4
+        with:
+          path: /opt/aoc-toolchains
+          key: aoc-toolchains-v1-${{ runner.os }}-${{ hashFiles('scripts/install-toolchains.sh') }}
+
       - name: Install benchmark toolchains
         if: needs.check.outputs.should_bench == 'true'
         run: |
-          sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
-            hyperfine lua5.4 nasm binutils gcc
-
-          # Ensure Rust >= 1.85 for edition = "2024"
-          RUST_VER="$(rustc --version | awk '{print $2}')"
-          echo "Current rustc: $RUST_VER"
-          if [ "$(printf '%s\n' '1.85.0' "$RUST_VER" | sort -V | head -n1)" != "1.85.0" ]; then
-            rustup update stable
-          fi
-          rustc --version
-          go version
-
-          # Install HolyPHP v1.1.0 with CRLF fix for upstream .deb scripts
-          curl -fsSL https://github.com/Elifoxcoder/holyphp/releases/download/v1.1.0/holyphp_1.1.0_amd64.deb -o /tmp/holyphp.deb
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y /tmp/holyphp.deb || {
-            sudo sed -i 's/\r$//' /var/lib/dpkg/info/holyphp.postinst /var/lib/dpkg/info/holyphp.prerm /usr/lib/holyphp/*.sh 2>/dev/null || true
-            sudo dpkg --configure -a
-          }
-          rm -f /tmp/holyphp.deb
-          hphp version || hphp --version || true
+          sudo bash scripts/install-toolchains.sh
+          sudo chown -R "$(id -u):$(id -g)" /opt/aoc-toolchains
 
       - name: Run Hyperfine benchmarks
         if: needs.check.outputs.should_bench == 'true'

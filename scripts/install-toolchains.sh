@@ -1,0 +1,209 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+FORCE_HPHP="${FORCE_HPHP:-0}"
+OPT_ROOT="/opt/aoc-toolchains"
+export DEBIAN_FRONTEND=noninteractive
+
+mkdir -p "$OPT_ROOT" /usr/local/bin /usr/local/lib /usr/local/include
+
+echo "[1/5] Fixing any pending dpkg state and installing apt toolchains..."
+if dpkg -l holyphp 2>/dev/null | grep -q '^iF'; then
+  sed -i 's/\r$//' /var/lib/dpkg/info/holyphp.postinst /var/lib/dpkg/info/holyphp.prerm /usr/lib/holyphp/*.sh 2>/dev/null || true
+  dpkg --configure -a
+fi
+
+apt-get update -qq
+apt-get install -y \
+  hyperfine \
+  python3 \
+  ruby \
+  gcc \
+  g++ \
+  php-cli \
+  lua5.4 \
+  nasm \
+  binutils \
+  sbcl \
+  elixir \
+  default-jdk-headless \
+  nodejs \
+  cmake \
+  make \
+  git \
+  curl \
+  unzip \
+  xz-utils \
+  ca-certificates \
+  pkg-config \
+  libgc-dev \
+  libpcre2-dev \
+  libevent-dev \
+  libyaml-dev \
+  libssl-dev \
+  libreadline-dev
+
+if ! command -v go >/dev/null 2>&1; then
+  apt-get install -y golang-go
+fi
+
+if ! command -v rustc >/dev/null 2>&1 || ! command -v cargo >/dev/null 2>&1; then
+  apt-get install -y rustc cargo
+fi
+
+RUST_VER="$(rustc --version | awk '{print $2}')"
+if [ "$(printf '%s\n' '1.85.0' "$RUST_VER" | sort -V | head -n1)" != "1.85.0" ]; then
+  if command -v rustup >/dev/null 2>&1; then
+    rustup update stable
+  fi
+fi
+
+echo "[2/5] Installing HolyPHP (hphp v1.1.0)..."
+if ! command -v hphp >/dev/null 2>&1 || [ "$FORCE_HPHP" = "1" ]; then
+  DEB_URL="https://github.com/Elifoxcoder/holyphp/releases/download/v1.1.0/holyphp_1.1.0_amd64.deb"
+  DEB_PATH="/tmp/holyphp_1.1.0_amd64.deb"
+  curl -fsSL "$DEB_URL" -o "$DEB_PATH"
+  if ! apt-get install -y "$DEB_PATH"; then
+    sed -i 's/\r$//' /var/lib/dpkg/info/holyphp.postinst /var/lib/dpkg/info/holyphp.prerm /usr/lib/holyphp/*.sh 2>/dev/null || true
+    dpkg --configure -a
+  fi
+  rm -f "$DEB_PATH"
+fi
+
+echo "[3/5] Installing custom toolchains into $OPT_ROOT..."
+
+# Zig 0.17.1
+if [ ! -x "$OPT_ROOT/zig/zig" ]; then
+  echo "  -> Installing Zig 0.17.1..."
+  rm -rf "$OPT_ROOT/zig" /tmp/zig.tar.xz /tmp/zig-extract
+  curl -fsSL "https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz" -o /tmp/zig.tar.xz
+  mkdir -p /tmp/zig-extract
+  tar -xf /tmp/zig.tar.xz -C /tmp/zig-extract
+  mv /tmp/zig-extract/zig-* "$OPT_ROOT/zig"
+  rm -rf /tmp/zig.tar.xz /tmp/zig-extract
+fi
+
+# Crystal 1.22.3
+if [ ! -x "$OPT_ROOT/crystal/bin/crystal" ]; then
+  echo "  -> Installing Crystal 1.22.3..."
+  rm -rf "$OPT_ROOT/crystal" /tmp/crystal.tar.gz /tmp/crystal-extract
+  curl -fsSL "https://github.com/crystal-lang/crystal/releases/download/1.22.3/crystal-1.22.3-1-linux-x86_64.tar.gz" -o /tmp/crystal.tar.gz
+  mkdir -p /tmp/crystal-extract
+  tar -xzf /tmp/crystal.tar.gz -C /tmp/crystal-extract
+  mv /tmp/crystal-extract/crystal-* "$OPT_ROOT/crystal"
+  rm -rf /tmp/crystal.tar.gz /tmp/crystal-extract
+fi
+
+# Kotlin 2.5.0
+if [ ! -x "$OPT_ROOT/kotlinc/bin/kotlinc" ]; then
+  echo "  -> Installing Kotlin 2.5.0..."
+  rm -rf "$OPT_ROOT/kotlinc" /tmp/kotlin.zip /tmp/kotlin-extract
+  curl -fsSL "https://github.com/JetBrains/kotlin/releases/download/v2.5.0/kotlin-compiler-2.5.0.zip" -o /tmp/kotlin.zip
+  mkdir -p /tmp/kotlin-extract
+  unzip -q /tmp/kotlin.zip -d /tmp/kotlin-extract
+  mv /tmp/kotlin-extract/kotlinc "$OPT_ROOT/kotlinc"
+  rm -rf /tmp/kotlin.zip /tmp/kotlin-extract
+fi
+
+# Bun 1.4.5 (TypeScript & fast JS runtime)
+if [ ! -x "$OPT_ROOT/bun/bun" ]; then
+  echo "  -> Installing Bun 1.4.5..."
+  rm -rf "$OPT_ROOT/bun" /tmp/bun.zip /tmp/bun-extract
+  curl -fsSL "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64.zip" -o /tmp/bun.zip
+  mkdir -p /tmp/bun-extract "$OPT_ROOT/bun"
+  unzip -q /tmp/bun.zip -d /tmp/bun-extract
+  mv /tmp/bun-extract/bun-linux-x64/bun "$OPT_ROOT/bun/bun"
+  chmod +x "$OPT_ROOT/bun/bun"
+  rm -rf /tmp/bun.zip /tmp/bun-extract
+fi
+
+# LOLCODE (lci)
+if [ ! -x "$OPT_ROOT/lci/bin/lci" ]; then
+  echo "  -> Building LOLCODE interpreter (lci)..."
+  rm -rf "$OPT_ROOT/lci" /tmp/lci-src
+  git clone --depth 1 https://github.com/justinmeza/lci.git /tmp/lci-src
+  cmake -S /tmp/lci-src -B /tmp/lci-src/build -DCMAKE_BUILD_TYPE=Release
+  cmake --build /tmp/lci-src/build -j"$(nproc)"
+  mkdir -p "$OPT_ROOT/lci/bin"
+  cp /tmp/lci-src/build/lci "$OPT_ROOT/lci/bin/lci"
+  chmod +x "$OPT_ROOT/lci/bin/lci"
+  rm -rf /tmp/lci-src
+fi
+
+# HolyC (hcc from Jamesbarford/holyc-lang)
+if [ ! -x "$OPT_ROOT/holyc/bin/hcc" ] || [ ! -f "$OPT_ROOT/holyc/lib/libtos.a" ]; then
+  echo "  -> Building HolyC compiler (hcc)..."
+  rm -rf "$OPT_ROOT/holyc" /tmp/holyc-src
+  git clone --depth 1 https://github.com/Jamesbarford/holyc-lang.git /tmp/holyc-src
+  mkdir -p "$OPT_ROOT/holyc/include" "$OPT_ROOT/holyc/lib" "$OPT_ROOT/holyc/bin"
+  make -C /tmp/holyc-src -j"$(nproc)" INSTALL_PREFIX="$OPT_ROOT/holyc"
+  make -C /tmp/holyc-src INSTALL_PREFIX="$OPT_ROOT/holyc" install
+  if [ ! -f "$OPT_ROOT/holyc/lib/libtos.a" ]; then
+    cp /tmp/holyc-src/src/holyc-lib/tos.HH "$OPT_ROOT/holyc/include/"
+    (cd /tmp/holyc-src/src/holyc-lib && "$OPT_ROOT/holyc/bin/hcc" -fPIC -lib tos --install-dir="$OPT_ROOT/holyc" ./all.HC)
+  fi
+  rm -rf /tmp/holyc-src
+fi
+
+# Ensure symlinks exist (critical on CI cache restore)
+ln -sf "$OPT_ROOT/zig/zig" /usr/local/bin/zig
+ln -sf "$OPT_ROOT/crystal/bin/crystal" /usr/local/bin/crystal
+ln -sf "$OPT_ROOT/crystal/bin/shards" /usr/local/bin/shards
+ln -sf "$OPT_ROOT/kotlinc/bin/kotlinc" /usr/local/bin/kotlinc
+ln -sf "$OPT_ROOT/kotlinc/bin/kotlin" /usr/local/bin/kotlin
+ln -sf "$OPT_ROOT/bun/bun" /usr/local/bin/bun
+ln -sf "$OPT_ROOT/lci/bin/lci" /usr/local/bin/lci
+ln -sf "$OPT_ROOT/holyc/bin/hcc" /usr/local/bin/hcc
+if [ -f "$OPT_ROOT/holyc/lib/libtos.a" ]; then
+  ln -sf "$OPT_ROOT/holyc/lib/libtos.a" /usr/local/lib/libtos.a
+fi
+if [ -f "$OPT_ROOT/holyc/include/tos.HH" ]; then
+  ln -sf "$OPT_ROOT/holyc/include/tos.HH" /usr/local/include/tos.HH
+fi
+ldconfig 2>/dev/null || true
+
+echo "[4/5] Checking C# / .NET SDK (dotnet)..."
+if ! command -v dotnet >/dev/null 2>&1; then
+  if [ ! -x "$OPT_ROOT/dotnet/dotnet" ]; then
+    echo "  -> Installing .NET LTS SDK..."
+    curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
+    bash /tmp/dotnet-install.sh --channel LTS --install-dir "$OPT_ROOT/dotnet"
+    rm -f /tmp/dotnet-install.sh
+  fi
+  ln -sf "$OPT_ROOT/dotnet/dotnet" /usr/local/bin/dotnet
+fi
+
+echo "[5/5] Verifying installed toolchain versions..."
+for pair in \
+  "hyperfine|hyperfine --version" \
+  "python3|python3 --version" \
+  "ruby|ruby -v" \
+  "lci|lci -v" \
+  "gcc|gcc --version" \
+  "g++|g++ --version" \
+  "php|php -v" \
+  "hphp|hphp version" \
+  "lua5.4|lua5.4 -v" \
+  "hcc|hcc --version" \
+  "nasm|nasm -v" \
+  "go|go version" \
+  "node|node -v" \
+  "bun|bun --version" \
+  "sbcl|sbcl --version" \
+  "elixir|elixir --version" \
+  "crystal|crystal -v" \
+  "rustc|rustc --version" \
+  "zig|zig version" \
+  "kotlinc|kotlinc -version" \
+  "dotnet|dotnet --version"
+do
+  name="${pair%%|*}"
+  cmd="${pair#*|}"
+  raw="$(bash -lc "$cmd" 2>&1 || true)"
+  if [ "$name" = "elixir" ]; then
+    ver="$(printf '%s\n' "$raw" | grep -E '^Elixir' | head -n 1 || printf '%s\n' "$raw" | head -n 1)"
+  else
+    ver="$(printf '%s\n' "$raw" | head -n 1)"
+  fi
+  printf "  %-10s : %s\n" "$name" "$ver"
+done

@@ -153,6 +153,32 @@ def rewrite_windows_paths(
     return pattern.sub(_repl, source_text)
 
 
+def _stage_extra_args(
+    build: dict[str, Any], repo_path: Path, contestant: str, entry_run_dir: Path
+) -> list[str]:
+    extra: list[str] = []
+    if "arg_file" in build:
+        arg_src = repo_path / build["arg_file"]
+        if not arg_src.exists():
+            raise FileNotFoundError(f"Missing arg_file: {arg_src}")
+        arg_dst = entry_run_dir / f"{contestant}_{Path(build['arg_file']).name}"
+        copy_file(arg_src, arg_dst)
+        extra.append(str(arg_dst))
+    for a in build.get("args", []):
+        extra.append(str(a))
+    return extra
+
+
+_INTERPRETED_SPECS: dict[str, tuple[list[str], str]] = {
+    "lua_copy": (["lua5.4"], ".lua"),
+    "ruby_copy": (["ruby"], ".rb"),
+    "lolcode_copy": (["lci"], ".lol"),
+    "php_copy": (["php"], ".php"),
+    "lisp_copy": (["sbcl", "--script"], ".lisp"),
+    "elixir_copy": (["elixir"], ".exs"),
+}
+
+
 def build_and_stage_entry(
     entry: dict[str, Any],
     repo_info: dict[str, Any],
@@ -174,6 +200,7 @@ def build_and_stage_entry(
 
     # Always stage required CWD files
     stage_cwd_files(build.get("cwd_files", []), repo_path, entry_run_dir)
+    extra_args = _stage_extra_args(build, repo_path, contestant, entry_run_dir)
 
     if btype == "python_copy":
         src = repo_path / build["source"]
@@ -192,15 +219,27 @@ def build_and_stage_entry(
         if "rewrite_win_prefix" in build:
             text = rewrite_windows_paths(text, build["rewrite_win_prefix"], data_dir)
         py_dst.write_text(text, encoding="utf-8")
-        return ["python3", str(py_dst)]
+        return ["python3", str(py_dst), *extra_args]
 
-    if btype == "lua_copy":
+    if btype in _INTERPRETED_SPECS:
+        runner_cmd, default_ext = _INTERPRETED_SPECS[btype]
         src = repo_path / build["source"]
         if not src.exists():
-            raise FileNotFoundError(f"Missing Lua source: {src}")
-        lua_dst = entry_run_dir / f"{contestant}_d{day}_p{part}.lua"
-        copy_file(src, lua_dst)
-        return ["lua5.4", str(lua_dst)]
+            raise FileNotFoundError(f"Missing source for {btype}: {src}")
+        ext = src.suffix or default_ext
+        dst = entry_run_dir / f"{contestant}_d{day}_p{part}{ext}"
+        copy_file(src, dst)
+        return [*runner_cmd, str(dst), *extra_args]
+
+    if btype in ("js_copy", "ts_copy"):
+        src = repo_path / build["source"]
+        if not src.exists():
+            raise FileNotFoundError(f"Missing source for {btype}: {src}")
+        default_runtime = "node" if btype == "js_copy" else "bun"
+        runtime = build.get("runtime", default_runtime)
+        dst = entry_run_dir / f"{contestant}_d{day}_p{part}{src.suffix}"
+        copy_file(src, dst)
+        return [runtime, str(dst), *extra_args]
 
     if btype == "go_build":
         src = repo_path / build["source"]
@@ -210,16 +249,94 @@ def build_and_stage_entry(
         if not skip_build and (rebuild or not bin_path.exists()):
             print(f"[build] Go: {entry['label']} (Day {day} Part {part})")
             run_cmd(["go", "build", "-o", str(bin_path), str(src)], cwd=src.parent)
+        return [str(bin_path), *extra_args]
 
-        argv = [str(bin_path)]
-        if "arg_file" in build:
-            arg_src = repo_path / build["arg_file"]
-            if not arg_src.exists():
-                raise FileNotFoundError(f"Missing Go arg_file: {arg_src}")
-            arg_dst = entry_run_dir / f"{contestant}_{Path(build['arg_file']).name}"
-            copy_file(arg_src, arg_dst)
-            argv.append(str(arg_dst))
-        return argv
+    if btype == "c_build":
+        src = repo_path / build["source"]
+        if not src.exists():
+            raise FileNotFoundError(f"Missing C source: {src}")
+        bin_path = bin_dir / f"{contestant}_c"
+        if not skip_build and (rebuild or not bin_path.exists()):
+            print(f"[build] C: {entry['label']} (Day {day} Part {part})")
+            flags = build.get("flags", [])
+            run_cmd(["gcc", "-O3", "-march=native", *flags, str(src), "-o", str(bin_path), "-lm"])
+            bin_path.chmod(0o755)
+        return [str(bin_path), *extra_args]
+
+    if btype == "cpp_build":
+        src = repo_path / build["source"]
+        if not src.exists():
+            raise FileNotFoundError(f"Missing C++ source: {src}")
+        bin_path = bin_dir / f"{contestant}_cpp"
+        if not skip_build and (rebuild or not bin_path.exists()):
+            print(f"[build] C++: {entry['label']} (Day {day} Part {part})")
+            flags = build.get("flags", [])
+            run_cmd(["g++", "-O3", "-std=c++23", "-march=native", *flags, str(src), "-o", str(bin_path)])
+            bin_path.chmod(0o755)
+        return [str(bin_path), *extra_args]
+
+    if btype == "holyc_build":
+        src = repo_path / build["source"]
+        if not src.exists():
+            raise FileNotFoundError(f"Missing HolyC source: {src}")
+        bin_path = bin_dir / f"{contestant}_holyc"
+        if not skip_build and (rebuild or not bin_path.exists()):
+            print(f"[build] HolyC: {entry['label']} (Day {day} Part {part})")
+            flags = build.get("flags", [])
+            run_cmd(["hcc", "-O", *flags, str(src), "-o", str(bin_path)], cwd=src.parent)
+            bin_path.chmod(0o755)
+        return [str(bin_path), *extra_args]
+
+    if btype == "crystal_build":
+        src = repo_path / build["source"]
+        if not src.exists():
+            raise FileNotFoundError(f"Missing Crystal source: {src}")
+        bin_path = bin_dir / f"{contestant}_crystal"
+        if not skip_build and (rebuild or not bin_path.exists()):
+            print(f"[build] Crystal: {entry['label']} (Day {day} Part {part})")
+            flags = build.get("flags", [])
+            run_cmd(["crystal", "build", "--release", *flags, "-o", str(bin_path), str(src)], cwd=src.parent)
+            bin_path.chmod(0o755)
+        return [str(bin_path), *extra_args]
+
+    if btype == "zig_build":
+        src = repo_path / build["source"]
+        if not src.exists():
+            raise FileNotFoundError(f"Missing Zig source: {src}")
+        bin_path = bin_dir / f"{contestant}_zig"
+        if not skip_build and (rebuild or not bin_path.exists()):
+            print(f"[build] Zig: {entry['label']} (Day {day} Part {part})")
+            flags = build.get("flags", [])
+            run_cmd(["zig", "build-exe", "-OReleaseFast", *flags, f"-femit-bin={bin_path}", str(src)], cwd=src.parent)
+            bin_path.chmod(0o755)
+        return [str(bin_path), *extra_args]
+
+    if btype == "kotlin_build":
+        src = repo_path / build["source"]
+        if not src.exists():
+            raise FileNotFoundError(f"Missing Kotlin source: {src}")
+        jar_path = bin_dir / f"{contestant}_kotlin.jar"
+        if not skip_build and (rebuild or not jar_path.exists()):
+            print(f"[build] Kotlin: {entry['label']} (Day {day} Part {part})")
+            run_cmd(["kotlinc", str(src), "-include-runtime", "-d", str(jar_path)], cwd=src.parent)
+        return ["java", "-jar", str(jar_path), *extra_args]
+
+    if btype == "dotnet_release":
+        proj = repo_path / build["project"]
+        if not proj.exists():
+            raise FileNotFoundError(f"Missing .NET project/dir: {proj}")
+        out_dir = bin_dir / f"{contestant}_dotnet"
+        dll_name = build.get("assembly_name")
+        if not dll_name:
+            csproj = proj if proj.is_file() else next(proj.glob("*.csproj"), None)
+            if csproj is None:
+                raise FileNotFoundError(f"No .csproj found in {proj}")
+            dll_name = csproj.stem
+        dll_path = out_dir / f"{dll_name}.dll"
+        if not skip_build and (rebuild or not dll_path.exists()):
+            print(f"[build] C# (.NET): {entry['label']} (Day {day} Part {part})")
+            run_cmd(["dotnet", "build", str(proj), "-c", "Release", "-o", str(out_dir)])
+        return ["dotnet", str(dll_path), *extra_args]
 
     if btype == "cargo_release":
         manifest_dir = repo_path / build["manifest_dir"]
@@ -244,7 +361,7 @@ def build_and_stage_entry(
             )
             copy_file(built_bin, bin_path)
             bin_path.chmod(0o755)
-        return [str(bin_path)]
+        return [str(bin_path), *extra_args]
 
     if btype == "nasm_elf64":
         src = repo_path / build["source"]
@@ -259,7 +376,7 @@ def build_and_stage_entry(
             run_cmd(["nasm", "-f", "elf64", str(src), "-o", str(obj_path)])
             run_cmd(["ld", str(obj_path), "-o", str(bin_path)])
             bin_path.chmod(0o755)
-        return [str(bin_path)]
+        return [str(bin_path), *extra_args]
 
     if btype == "hphp_wrapper":
         proj_src = repo_path / build.get("project_dir", ".")
@@ -285,7 +402,7 @@ def build_and_stage_entry(
                 cwd=proj_stage,
             )
             bin_path.chmod(0o755)
-        return [str(bin_path)]
+        return [str(bin_path), *extra_args]
 
     if btype == "custom":
         work_stage = CACHE_ROOT / "custom-build" / f"{contestant}_d{day}_p{part}"
@@ -332,18 +449,37 @@ def get_tool_versions() -> dict[str, str]:
     checks = {
         "hyperfine": ["hyperfine", "--version"],
         "python3": ["python3", "--version"],
-        "go": ["go", "version"],
-        "rustc": ["rustc", "--version"],
-        "lua5.4": ["lua5.4", "-v"],
-        "nasm": ["nasm", "-v"],
+        "ruby": ["ruby", "-v"],
+        "lci": ["lci", "-v"],
+        "gcc": ["gcc", "--version"],
+        "g++": ["g++", "--version"],
+        "php": ["php", "-v"],
         "hphp": ["hphp", "version"],
+        "lua5.4": ["lua5.4", "-v"],
+        "hcc": ["hcc", "--version"],
+        "nasm": ["nasm", "-v"],
+        "go": ["go", "version"],
+        "node": ["node", "-v"],
+        "bun": ["bun", "--version"],
+        "sbcl": ["sbcl", "--version"],
+        "elixir": ["elixir", "--version"],
+        "crystal": ["crystal", "-v"],
+        "rustc": ["rustc", "--version"],
+        "zig": ["zig", "version"],
+        "kotlinc": ["kotlinc", "-version"],
+        "dotnet": ["dotnet", "--version"],
     }
     versions: dict[str, str] = {}
     for name, cmd in checks.items():
         try:
             res = run_cmd(cmd, capture=True, check=False)
-            out = (res.stdout or res.stderr or "").strip().splitlines()
-            versions[name] = out[0] if out else "unknown"
+            raw = (res.stdout or res.stderr or "").strip().splitlines()
+            if name == "elixir":
+                # elixir --version outputs Erlang/OTP on line 1 and Elixir x.y.z on line 3
+                elx = [ln.strip() for ln in raw if ln.strip().startswith("Elixir")]
+                versions[name] = elx[0] if elx else (raw[0] if raw else "unknown")
+            else:
+                versions[name] = raw[0] if raw else "unknown"
         except FileNotFoundError:
             versions[name] = "not installed"
     return versions
