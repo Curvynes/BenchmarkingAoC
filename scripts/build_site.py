@@ -211,7 +211,7 @@ def build_puzzle_table_md(
             rank_cell = (
                 f'<span class="rank-{rank}">#{rank}</span>'
                 if rank in (1, 2, 3)
-                else str(rank)
+                else f"#{rank}"
             )
             rel = e.get("relative", 1.0)
             rel_str = (

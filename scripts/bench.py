@@ -111,10 +111,11 @@ def detect_cwd_collisions(entries: list[dict[str, Any]], repo_info: dict[str, An
     seen: dict[str, str] = {}
     for entry in entries:
         build = entry["build"]
-        repo_path = Path(repo_info[entry["contestant"]]["path"])
+        default_repo = Path(repo_info[entry["contestant"]]["path"])
         for cf in build.get("cwd_files", []):
             dst_rel = Path(cf["dst"]).as_posix()
-            src_path = repo_path / cf["src"]
+            src_repo = Path(repo_info[cf["repo"]]["path"]) if "repo" in cf else default_repo
+            src_path = src_repo / cf["src"]
             if not src_path.exists():
                 continue
             digest = file_sha256(src_path)
@@ -125,10 +126,18 @@ def detect_cwd_collisions(entries: list[dict[str, Any]], repo_info: dict[str, An
 
 
 def stage_cwd_files(
-    cwd_files: list[dict[str, str]], repo_path: Path, target_dir: Path
+    cwd_files: list[dict[str, str]],
+    repo_path: Path,
+    target_dir: Path,
+    repo_info: dict[str, Any] | None = None,
 ) -> None:
     for cf in cwd_files:
-        src = repo_path / cf["src"]
+        src_repo = (
+            Path(repo_info[cf["repo"]]["path"])
+            if repo_info and "repo" in cf
+            else repo_path
+        )
+        src = src_repo / cf["src"]
         if not src.exists():
             raise FileNotFoundError(f"Missing input file: {src}")
         dst = target_dir / cf["dst"]
@@ -199,7 +208,7 @@ def build_and_stage_entry(
     bin_dir.mkdir(parents=True, exist_ok=True)
 
     # Always stage required CWD files
-    stage_cwd_files(build.get("cwd_files", []), repo_path, entry_run_dir)
+    stage_cwd_files(build.get("cwd_files", []), repo_path, entry_run_dir, repo_info)
     extra_args = _stage_extra_args(build, repo_path, contestant, entry_run_dir)
 
     if btype == "python_copy":

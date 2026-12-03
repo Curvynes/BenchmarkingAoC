@@ -14,6 +14,11 @@
       "name": "Elifoxcoder",
       "url": "https://github.com/Elifoxcoder/advent-of-code.git",
       "dir": "elifoxcoder"
+    },
+    "gtx555": {
+      "name": "GTX555",
+      "url": "https://github.com/GTX555/adventofcode.git",
+      "dir": "gtx555"
     }
   },
   "puzzles": [
@@ -63,6 +68,20 @@
     },
     {
       "day": 1,
+      "part": 1,
+      "contestant": "gtx555",
+      "label": "GTX555 (Python)",
+      "language": "Python 3",
+      "build": {
+        "type": "python_copy",
+        "source": "01/p1.py",
+        "cwd_files": [
+          { "repo": "m3m0ka", "src": "src/d1/p1/input.txt", "dst": "input.txt" }
+        ]
+      }
+    },
+    {
+      "day": 1,
       "part": 2,
       "contestant": "curvynes",
       "label": "Curvynes (Python)",
@@ -102,6 +121,20 @@
         "call": "day1(\"2\")",
         "cwd_files": [
           { "src": "src/day1.txt", "dst": "src/day1.txt" }
+        ]
+      }
+    },
+    {
+      "day": 1,
+      "part": 2,
+      "contestant": "gtx555",
+      "label": "GTX555 (Python)",
+      "language": "Python 3",
+      "build": {
+        "type": "python_copy",
+        "source": "01/p2.py",
+        "cwd_files": [
+          { "repo": "m3m0ka", "src": "src/d1/p2/input.txt", "dst": "input.txt" }
         ]
       }
     },

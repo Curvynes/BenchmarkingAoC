@@ -1,12 +1,13 @@
 # Advent of Code 2026 — Hyperfine Benchmarking Harness
 
-Benchmarks AoC 2026 submissions from **Curvynes**, **M3M0KA**, and **Elifoxcoder** side-by-side using [Hyperfine](https://github.com/sharkdp/hyperfine) inside WSL2 (Debian 13), ensuring native Linux ELF64 support (including x86-64 NASM assembly) and minimal filesystem/process overhead.
+Benchmarks AoC 2026 submissions from **Curvynes**, **M3M0KA**, **Elifoxcoder**, and **GTX555** side-by-side using [Hyperfine](https://github.com/sharkdp/hyperfine) inside WSL2 (Debian 13), ensuring native Linux ELF64 support (including x86-64 NASM assembly) and minimal filesystem/process overhead.
 
 ## Repositories Benchmarked
 
 - **Curvynes:** https://github.com/Curvynes/AdventOfCode26
 - **M3M0KA:** https://github.com/M3M0KA/AdventOfCode
 - **Elifoxcoder:** https://github.com/Elifoxcoder/advent-of-code (HolyPHP / `hphp.ch`)
+- **GTX555:** https://github.com/GTX555/adventofcode
 
 ## 1. One-Time Setup
 
@@ -24,7 +25,7 @@ This invokes [`scripts/install-toolchains.sh`](scripts/install-toolchains.sh) in
 - **C** (`gcc`)
 - **C++** (`g++`)
 - **PHP** (`php`)
-- **HolyPHP** (`hphp` v1.1.0)
+- **HolyPHP** (`hphp` v1.1.2)
 - **Lua** (`lua5.4`)
 - **HolyC** (`hcc`, built from `Jamesbarford/holyc-lang`)
 - **ASM** (`nasm` + `ld`)
@@ -45,7 +46,7 @@ This invokes [`scripts/install-toolchains.sh`](scripts/install-toolchains.sh) in
 # Clone/build/verify and benchmark all configured days & parts
 .\bench.ps1
 
-# Pull latest commits from all 3 GitHub repos and re-benchmark
+# Pull latest commits from all configured GitHub repos and re-benchmark
 .\bench.ps1 -Update -Rebuild
 
 # Benchmark only Day 1 (both parts) or a specific day & part
@@ -68,7 +69,7 @@ This invokes [`scripts/install-toolchains.sh`](scripts/install-toolchains.sh) in
 ## 4. GitHub Pages Leaderboard & Auto-Updates
 
 - **Live Leaderboard:** https://curvynes.github.io/BenchmarkingAoC/ (rendered from Markdown via standalone `rustdoc index.md` by [`scripts/build_site.py`](scripts/build_site.py) into `dist/`).
-- **Automated 30-Minute Schedule:** [`.github/workflows/benchmark-and-deploy.yml`](.github/workflows/benchmark-and-deploy.yml) runs every 30 minutes (`*/30 * * * *`), checks `git ls-remote` on all three contestant repositories, re-runs Hyperfine when any commit SHA changes, commits/pushes updated `results/` back to `main`, and deploys `dist/` to GitHub Pages.
+- **Automated 30-Minute Schedule:** [`.github/workflows/benchmark-and-deploy.yml`](.github/workflows/benchmark-and-deploy.yml) runs every 30 minutes (`*/30 * * * *`), checks `git ls-remote` on all configured contestant repositories, re-runs Hyperfine when any commit SHA changes, commits/pushes updated `results/` back to `main`, and deploys `dist/` to GitHub Pages.
 
 To preview the generated leaderboard locally:
 
@@ -102,4 +103,4 @@ Add entries to [`benchmarks.json`](benchmarks.json) under `"puzzles"`. Supported
 - `hphp_wrapper`: Generates a non-interactive wrapper calling `import_name` / `call`, compiles a native binary via `hphp build`.
 - `custom`: Runs arbitrary shell build `commands` and executes `run_cmd`.
 
-All build types accept optional `"cwd_files"`, `"arg_file"`, and `"args"`.
+All build types accept optional `"cwd_files"` (each entry may also specify `"repo"` to stage an input from another configured repo), `"arg_file"`, and `"args"`.
