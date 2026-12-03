@@ -70,36 +70,55 @@ try:
     )
     data = json.loads(urllib.request.urlopen(req, timeout=10).read().decode("utf-8"))
     tag = str(data.get("tag_name", "")).lstrip("v")
+    updated_at = ""
     deb_url = ""
     for a in data.get("assets", []):
         if a.get("name", "").endswith("_amd64.deb"):
             deb_url = a.get("browser_download_url", "")
+            updated_at = str(a.get("updated_at", ""))
             break
     if tag and deb_url:
-        print(f"{tag}|{deb_url}")
+        print(f"{tag}|{updated_at}|{deb_url}")
 except Exception:
     pass
 PY
 )"
 if [ -n "$HPHP_META" ]; then
   HPHP_TARGET_VER="${HPHP_META%%|*}"
-  HPHP_DEB_URL="${HPHP_META#*|}"
+  HPHP_REST="${HPHP_META#*|}"
+  HPHP_ASSET_UPDATED="${HPHP_REST%%|*}"
+  HPHP_DEB_URL="${HPHP_REST#*|}"
 else
   HPHP_TARGET_VER="$HPHP_FALLBACK_VER"
+  HPHP_ASSET_UPDATED=""
   HPHP_DEB_URL="$HPHP_FALLBACK_URL"
 fi
 HPHP_INSTALLED_VER="$(dpkg-query -W -f='${Version}' holyphp 2>/dev/null || true)"
-if ! command -v hphp >/dev/null 2>&1 || [ "$HPHP_INSTALLED_VER" != "$HPHP_TARGET_VER" ] || [ "$FORCE_HPHP" = "1" ]; then
-  echo "  -> Installing HolyPHP v$HPHP_TARGET_VER (installed: ${HPHP_INSTALLED_VER:-none})..."
+HPHP_RUNTIME_VER="$(hphp version 2>/dev/null | head -n 1 || true)"
+HPHP_STAMP_FILE="$OPT_ROOT/.hphp-updated-at"
+HPHP_RECORDED_UPDATED="$(cat "$HPHP_STAMP_FILE" 2>/dev/null || true)"
+HPHP_NEEDS_INSTALL=0
+if ! command -v hphp >/dev/null 2>&1 || \
+   [ "$HPHP_INSTALLED_VER" != "$HPHP_TARGET_VER" ] || \
+   [[ "$HPHP_RUNTIME_VER" != *"$HPHP_TARGET_VER"* ]] || \
+   { [ -n "$HPHP_ASSET_UPDATED" ] && [ "$HPHP_RECORDED_UPDATED" != "$HPHP_ASSET_UPDATED" ]; } || \
+   [ "$FORCE_HPHP" = "1" ]; then
+  HPHP_NEEDS_INSTALL=1
+fi
+if [ "$HPHP_NEEDS_INSTALL" = "1" ]; then
+  echo "  -> Installing HolyPHP v$HPHP_TARGET_VER (dpkg: ${HPHP_INSTALLED_VER:-none}, runtime: ${HPHP_RUNTIME_VER:-none})..."
   DEB_PATH="/tmp/holyphp_${HPHP_TARGET_VER}_amd64.deb"
   curl -fsSL "$HPHP_DEB_URL" -o "$DEB_PATH"
-  if ! apt-get install -y "$DEB_PATH"; then
+  if ! apt-get install -y --reinstall "$DEB_PATH"; then
     sed -i 's/\r$//' /var/lib/dpkg/info/holyphp.postinst /var/lib/dpkg/info/holyphp.prerm /usr/lib/holyphp/*.sh 2>/dev/null || true
     dpkg --configure -a
   fi
   rm -f "$DEB_PATH"
+  if [ -n "$HPHP_ASSET_UPDATED" ]; then
+    printf '%s\n' "$HPHP_ASSET_UPDATED" > "$HPHP_STAMP_FILE"
+  fi
 else
-  echo "  -> HolyPHP v$HPHP_TARGET_VER already installed."
+  echo "  -> HolyPHP v$HPHP_TARGET_VER already installed (updated_at: ${HPHP_ASSET_UPDATED:-unknown})."
 fi
 
 echo "[3/5] Installing custom toolchains into $OPT_ROOT..."
