@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-03T16:12:32Z",
+  "generated_at": "2026-12-03T16:17:30Z",
   "environment": {
     "runner": "GitHub Actions",
     "os": "Ubuntu 26.04.1 LTS",
     "kernel": "7.0.0-1020-azure",
-    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
     "cores": 4,
     "memory": "15.6 GiB",
     "toolchains": {
@@ -61,10 +61,10 @@
     "gtx555": {
       "name": "GTX555",
       "url": "https://github.com/GTX555/adventofcode.git",
-      "sha": "eded152",
-      "full_sha": "eded1520779416a0c88abdc50e6a7a541fcfa214",
+      "sha": "5c22167",
+      "full_sha": "5c22167e2f7b06c502f33d385b757a8100a98099",
       "commit_date": "2026-12-03",
-      "commit_message": "tag 1 part 1 v2 optimize"
+      "commit_message": "tag 1 part 1 v2 optimize2"
     }
   },
   "puzzles": [
@@ -1205,7 +1205,9 @@
           "label": "Elifoxcoder (HolyPHP)",
           "language": "HolyPHP",
           "status": "error",
-          "reason": "Verify failed: empty stdout"
+          "reason": "Verify failed: empty stdout",
+          "source_sig": "f09965b2a52deb86",
+          "build_hash": "fbacb7c884acfb49"
         }
       ]
     },
@@ -2034,6 +2036,7 @@
           "complexity": "O(N\u00b2)",
           "complexity_note": "For each tree checks (dx, dy) over [-L..L]^2 -> O(T * N) <= O(N^2)",
           "notice": "Fully AI-generated",
+          "hall_of_shame": "x86-64 NASM assembly losing to Go (brute-force O(T\u00b7N) vector sweep)",
           "rank": 2,
           "relative": 12.351448202427175
         }
