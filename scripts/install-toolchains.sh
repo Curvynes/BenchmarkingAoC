@@ -122,7 +122,7 @@ if [ ! -x "$OPT_ROOT/lci/bin/lci" ]; then
   echo "  -> Building LOLCODE interpreter (lci)..."
   rm -rf "$OPT_ROOT/lci" /tmp/lci-src
   git clone --depth 1 https://github.com/justinmeza/lci.git /tmp/lci-src
-  cmake -S /tmp/lci-src -B /tmp/lci-src/build -DCMAKE_BUILD_TYPE=Release
+  cmake -S /tmp/lci-src -B /tmp/lci-src/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
   cmake --build /tmp/lci-src/build -j"$(nproc)"
   mkdir -p "$OPT_ROOT/lci/bin"
   cp /tmp/lci-src/build/lci "$OPT_ROOT/lci/bin/lci"
