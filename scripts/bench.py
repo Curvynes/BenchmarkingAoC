@@ -311,6 +311,40 @@ def build_and_stage_entry(
             bin_path.chmod(0o755)
         return [str(bin_path), *extra_args]
 
+    if btype == "java_build":
+        classes_dir = bin_dir / f"{contestant}_java"
+        if "source_dir" in build:
+            src_dir = repo_path / build["source_dir"]
+            if not src_dir.exists():
+                raise FileNotFoundError(f"Missing Java source_dir: {src_dir}")
+            sources = sorted(src_dir.rglob("*.java"))
+            if not sources:
+                raise FileNotFoundError(f"No .java files found in {src_dir}")
+            default_main = "Main"
+            compile_cwd = src_dir
+        else:
+            src = repo_path / build["source"]
+            if not src.exists():
+                raise FileNotFoundError(f"Missing Java source: {src}")
+            sources = [src]
+            default_main = src.stem
+            compile_cwd = src.parent
+
+        main_class = build.get("main_class", default_main)
+        marker = classes_dir / ".built"
+        if not skip_build and (rebuild or not marker.exists()):
+            print(f"[build] Java: {entry['label']} (Day {day} Part {part})")
+            if classes_dir.exists():
+                shutil.rmtree(classes_dir)
+            classes_dir.mkdir(parents=True, exist_ok=True)
+            flags = build.get("flags", [])
+            run_cmd(
+                ["javac", *flags, "-d", str(classes_dir), *(str(s) for s in sources)],
+                cwd=compile_cwd,
+            )
+            marker.write_text("ok\n", encoding="utf-8")
+        return ["java", "-cp", str(classes_dir), main_class, *extra_args]
+
     if btype == "kotlin_build":
         src = repo_path / build["source"]
         if not src.exists():
@@ -466,6 +500,8 @@ def get_tool_versions() -> dict[str, str]:
         "crystal": ["crystal", "-v"],
         "rustc": ["rustc", "--version"],
         "zig": ["zig", "version"],
+        "java": ["java", "-version"],
+        "javac": ["javac", "-version"],
         "kotlinc": ["kotlinc", "-version"],
         "dotnet": ["dotnet", "--version"],
     }

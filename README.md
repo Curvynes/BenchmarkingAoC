@@ -35,6 +35,7 @@ This invokes [`scripts/install-toolchains.sh`](scripts/install-toolchains.sh) in
 - **Crystal** (`crystal`)
 - **Rust** (`rustc` / `cargo`)
 - **Zig** (`zig`)
+- **Java** (`javac` / `java`)
 - **Kotlin** (`kotlinc` + `java`)
 - **C#** (`dotnet` LTS SDK)
 
@@ -94,6 +95,7 @@ Add entries to [`benchmarks.json`](benchmarks.json) under `"puzzles"`. Supported
 - `crystal_build`: Compiles a Crystal `.cr` file with `crystal build --release`.
 - `cargo_release`: Compiles a Cargo project with `cargo build --release` (target dir cached on Linux ext4).
 - `zig_build`: Compiles a Zig `.zig` file with `zig build-exe -OReleaseFast`.
+- `java_build`: Compiles Java source(s) (`"source"` or `"source_dir"`) with `javac` and runs via `java -cp ... <main_class>`.
 - `kotlin_build`: Compiles a Kotlin `.kt` file with `kotlinc -include-runtime` and runs via `java -jar`.
 - `dotnet_release`: Builds a C# `.csproj` with `dotnet build -c Release` and runs via `dotnet`.
 - `nasm_elf64`: Assembles and links a Linux x86-64 NASM file via `nasm -f elf64` + `ld`.

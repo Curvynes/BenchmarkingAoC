@@ -177,6 +177,8 @@ def lang_icon_html(language: str) -> str:
         invert_dark = True
     elif "zig" in low:
         url = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/zig/zig-original.svg"
+    elif "java" in low and "javascript" not in low:
+        url = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg"
     elif "kotlin" in low:
         url = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kotlin/kotlin-original.svg"
     elif "asm" in low or "nasm" in low:

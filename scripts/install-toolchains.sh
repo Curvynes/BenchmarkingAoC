@@ -194,6 +194,8 @@ for pair in \
   "crystal|crystal -v" \
   "rustc|rustc --version" \
   "zig|zig version" \
+  "java|java -version" \
+  "javac|javac -version" \
   "kotlinc|kotlinc -version" \
   "dotnet|dotnet --version"
 do
