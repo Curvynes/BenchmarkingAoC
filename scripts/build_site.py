@@ -194,18 +194,126 @@ def lang_icon_html(language: str) -> str:
     return f'<span class="lang-chip"><img class="{cls}" src="{url}" width="{width_attr}" height="16" alt="" loading="lazy" /><span>{html.escape(language)}</span></span>'
 
 
-def build_puzzle_table_md(
+def short_utc_ts(iso: str) -> str:
+    """Format an ISO-8601 UTC timestamp concisely as YYYY-MM-DD HH:MM UTC."""
+    if not iso:
+        return "—"
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})", iso)
+    return f"{m.group(1)} {m.group(2)} UTC" if m else iso
+
+
+def short_cpu_name(cpu: str) -> str:
+    """Compact CPU model strings for narrow history sub-tables."""
+    if not cpu:
+        return "—"
+    cleaned = cpu.replace("(R)", "").replace("(TM)", "")
+    cleaned = re.sub(r"\s+Processor$", "", cleaned).strip()
+    return re.sub(r"\s{2,}", " ", cleaned)
+
+
+def _slugify(value: str) -> str:
+    return re.sub(r"[^a-z0-9_-]+", "-", value.lower()).strip("-") or "entry"
+
+
+def _build_history_subtable_html(
+    history: list[dict[str, Any]],
+    contestant: str,
+    fallback_lang: str,
+    best_mean: float,
+    repos: dict[str, dict[str, Any]],
+) -> str:
+    repo_url = repos.get(contestant, {}).get("url", "")
+    total = len(history)
+    rows_html: list[str] = []
+
+    for idx, run in enumerate(history):
+        is_best = bool(run.get("is_best"))
+        if is_best:
+            badge = '<span class="fastest-pill">best</span>'
+        elif idx == 0:
+            badge = '<span class="latest-tag">latest</span>'
+        else:
+            badge = f'<span class="run-idx">#{total - idx}</span>'
+
+        iso = run.get("timestamp", "")
+        date_cell = (
+            f'<span class="run-ts mono" data-iso="{html.escape(iso, quote=True)}" '
+            f'title="{html.escape(iso, quote=True)}">{html.escape(short_utc_ts(iso))}</span>'
+            if iso
+            else "—"
+        )
+
+        sha = run.get("commit", "")
+        full_sha = run.get("full_sha", sha)
+        if repo_url and full_sha:
+            c_url = repo_commit_url(repo_url, full_sha)
+            commit_cell = f'<a class="mono" href="{html.escape(c_url, quote=True)}"><code>{html.escape(sha or full_sha[:7])}</code></a>'
+        elif sha:
+            commit_cell = f"<code>{html.escape(sha)}</code>"
+        else:
+            commit_cell = "—"
+
+        lang_str = run.get("language") or fallback_lang
+        lang_cell = lang_icon_html(lang_str) if lang_str else "—"
+
+        run_mean = run["mean"]
+        mean_std = f"{fmt_time(run_mean)} &plusmn; {fmt_time(run.get('stddev', 0.0))}"
+        rng = f"{fmt_time(run['min'])} &hellip; {fmt_time(run['max'])}"
+
+        if is_best:
+            delta_cell = '<span class="best-delta">&mdash;</span>'
+        elif best_mean > 0:
+            pct = ((run_mean / best_mean) - 1.0) * 100.0
+            delta_cell = f"+{pct:.1f}%"
+        else:
+            delta_cell = "&mdash;"
+
+        full_cpu = run.get("cpu", "")
+        cpu_disp = short_cpu_name(full_cpu)
+        cpu_cell = f'<span class="cpu-label" title="{html.escape(full_cpu, quote=True)}">{html.escape(cpu_disp)}</span>'
+
+        row_cls = ' class="history-best-row"' if is_best else ""
+        rows_html.append(
+            f"<tr{row_cls}>"
+            f"<td>{badge}</td>"
+            f"<td>{date_cell}</td>"
+            f"<td>{commit_cell}</td>"
+            f"<td>{lang_cell}</td>"
+            f'<td class="num">{mean_std}</td>'
+            f'<td class="num">{delta_cell}</td>'
+            f'<td class="num">{rng}</td>'
+            f"<td>{cpu_cell}</td>"
+            f"</tr>"
+        )
+
+    return (
+        '<div class="history-panel">'
+        '<table class="history-table">'
+        "<thead><tr>"
+        "<th>Run</th><th>Date</th><th>Commit</th><th>Language</th>"
+        '<th class="num">Mean &plusmn; &sigma;</th><th class="num">vs Best</th>'
+        '<th class="num">Min &hellip; Max</th><th>CPU</th>'
+        "</tr></thead>"
+        f"<tbody>{''.join(rows_html)}</tbody>"
+        "</table>"
+        "</div>"
+    )
+
+
+def build_puzzle_table_html(
     puzzle: dict[str, Any], repos: dict[str, dict[str, Any]]
-) -> list[str]:
-    md = [
-        "| # | Contestant | Language | Mean ± σ | Min … Max | Relative | Output |",
-        "|---:|---|---|---:|---:|---:|---:|",
-    ]
+) -> str:
+    """Render a puzzle table as contiguous HTML (no blank lines) with expandable run history."""
+    day = puzzle["day"]
+    part = puzzle["part"]
+    rows_html: list[str] = []
+
     for e in puzzle.get("entries", []):
         name = html.escape(contestant_display_name(e, repos))
         lang_raw = e.get("language", "")
-        lang_cell = lang_icon_html(lang_raw) if lang_raw else "—"
+        lang_cell = lang_icon_html(lang_raw) if lang_raw else "&mdash;"
         status = e.get("status")
+
         if status == "ranked":
             rank = e.get("rank", 0)
             rank_cell = (
@@ -215,36 +323,114 @@ def build_puzzle_table_md(
             )
             rel = e.get("relative", 1.0)
             rel_str = (
-                '<span class="fastest-pill">1.00×</span>'
+                '<span class="fastest-pill">1.00&times;</span>'
                 if rank == 1
-                else f"{rel:.2f}×"
+                else f"{rel:.2f}&times;"
             )
-            mean_std = f"{fmt_time(e['mean'])} ± {fmt_time(e.get('stddev', 0.0))}"
-            rng = f"{fmt_time(e['min'])} … {fmt_time(e['max'])}"
+            mean_std = f"{fmt_time(e['mean'])} &plusmn; {fmt_time(e.get('stddev', 0.0))}"
+            rng = f"{fmt_time(e['min'])} &hellip; {fmt_time(e['max'])}"
             out_raw = e.get("output", "")
             if len(out_raw) > 36:
                 out_raw = out_raw[:33] + "..."
-            out_cell = f"`{md_escape(out_raw)}`" if out_raw else "—"
+            out_cell = f"<code>{html.escape(out_raw)}</code>" if out_raw else "&mdash;"
+
             notice = e.get("notice")
-            name_cell = (
-                f'**{name}** <span class="notice-tag">{html.escape(notice)}</span>'
+            notice_html = (
+                f' <span class="notice-tag">{html.escape(notice)}</span>'
                 if notice
-                else f"**{name}**"
+                else ""
             )
-            md.append(
-                f"| {rank_cell} | {name_cell} | {lang_cell} | {mean_std} | {rng} | {rel_str} | {out_cell} |"
-            )
+
+            history = e.get("history", [])
+            has_history = len(history) > 1
+            if has_history:
+                slug = _slugify(e.get("contestant") or e.get("label", "entry"))
+                hist_id = f"hist-d{day}-p{part}-{slug}"
+                caret = '<span class="expand-caret" aria-hidden="true">&#9656;</span>'
+                count_badge = f' <span class="run-count">{len(history)} runs</span>'
+                name_cell = f"{caret}<strong>{name}</strong>{notice_html}{count_badge}"
+                rows_html.append(
+                    f'<tr class="bench-row has-history" tabindex="0" role="button" '
+                    f'aria-expanded="false" aria-controls="{hist_id}" '
+                    f'data-target="{hist_id}" '
+                    f'title="Click to expand {len(history)} benchmark runs">'
+                    f'<td class="num">{rank_cell}</td>'
+                    f"<td>{name_cell}</td>"
+                    f"<td>{lang_cell}</td>"
+                    f'<td class="num">{mean_std}</td>'
+                    f'<td class="num">{rng}</td>'
+                    f'<td class="num">{rel_str}</td>'
+                    f'<td class="num">{out_cell}</td>'
+                    f"</tr>"
+                )
+                subtable = _build_history_subtable_html(
+                    history,
+                    e.get("contestant", ""),
+                    lang_raw,
+                    e["mean"],
+                    repos,
+                )
+                rows_html.append(
+                    f'<tr class="history-row" id="{hist_id}" hidden>'
+                    f'<td colspan="7">{subtable}</td>'
+                    f"</tr>"
+                )
+            else:
+                name_cell = f"<strong>{name}</strong>{notice_html}"
+                rows_html.append(
+                    f'<tr class="bench-row">'
+                    f'<td class="num">{rank_cell}</td>'
+                    f"<td>{name_cell}</td>"
+                    f"<td>{lang_cell}</td>"
+                    f'<td class="num">{mean_std}</td>'
+                    f'<td class="num">{rng}</td>'
+                    f'<td class="num">{rel_str}</td>'
+                    f'<td class="num">{out_cell}</td>'
+                    f"</tr>"
+                )
         elif status == "disqualified":
-            reason = md_escape(e.get("reason", "disqualified"))
-            md.append(
-                f'| <span class="dq-note">DQ</span> | ~~{name}~~ | {lang_cell} | — | — | <span class="dq-note">disqualified ({reason})</span> | — |'
+            reason = html.escape(e.get("reason", "disqualified"))
+            rows_html.append(
+                f'<tr class="bench-row">'
+                f'<td class="num"><span class="dq-note">DQ</span></td>'
+                f"<td><del>{name}</del></td>"
+                f"<td>{lang_cell}</td>"
+                f'<td class="num">&mdash;</td>'
+                f'<td class="num">&mdash;</td>'
+                f'<td class="num"><span class="dq-note">disqualified ({reason})</span></td>'
+                f'<td class="num">&mdash;</td>'
+                f"</tr>"
             )
         else:
-            reason = md_escape(e.get("reason", "failed"))
-            md.append(
-                f'| <span class="dq-note">ERR</span> | {name} | {lang_cell} | — | — | <span class="dq-note">error ({reason})</span> | — |'
+            reason = html.escape(e.get("reason", "failed"))
+            rows_html.append(
+                f'<tr class="bench-row">'
+                f'<td class="num"><span class="dq-note">ERR</span></td>'
+                f"<td>{name}</td>"
+                f"<td>{lang_cell}</td>"
+                f'<td class="num">&mdash;</td>'
+                f'<td class="num">&mdash;</td>'
+                f'<td class="num"><span class="dq-note">error ({reason})</span></td>'
+                f'<td class="num">&mdash;</td>'
+                f"</tr>"
             )
-    return md
+
+    return (
+        '<div class="table-wrap">'
+        '<table class="bench-table">'
+        "<thead><tr>"
+        '<th class="num">#</th>'
+        "<th>Contestant</th>"
+        "<th>Language</th>"
+        '<th class="num">Mean &plusmn; &sigma;</th>'
+        '<th class="num">Min &hellip; Max</th>'
+        '<th class="num">Relative</th>'
+        '<th class="num">Output</th>'
+        "</tr></thead>"
+        f"<tbody>{''.join(rows_html)}</tbody>"
+        "</table>"
+        "</div>"
+    )
 
 
 def generate_markdown(state: dict[str, Any]) -> str:
@@ -292,7 +478,7 @@ def generate_markdown(state: dict[str, Any]) -> str:
         rank_cell = (
             f'<span class="rank-{idx}">#{idx}</span>'
             if idx in (1, 2, 3)
-            else str(idx)
+            else f"#{idx}"
         )
         geo = f"{row['geo_mean']:.2f}×" if row["geo_mean"] != float("inf") else "—"
         commit_cell = (
@@ -313,7 +499,7 @@ def generate_markdown(state: dict[str, Any]) -> str:
                     "",
                     f"## Part {part}",
                     "",
-                    *build_puzzle_table_md(p, repos),
+                    build_puzzle_table_html(p, repos),
                 ]
             )
 
@@ -582,7 +768,8 @@ nav#rustdoc a:hover {
 }
 
 /* Tables */
-body.rustdoc div:has(> table) {
+body.rustdoc div:has(> table),
+.table-wrap {
   overflow-x: auto;
 }
 
@@ -598,6 +785,7 @@ td {
   padding: 9px 12px;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
+  text-align: left;
 }
 
 thead th {
@@ -610,12 +798,134 @@ thead th {
   letter-spacing: 0.04em;
 }
 
+.num,
+.bench-table td:nth-child(n+4) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bench-table td:first-child,
+.bench-table th:first-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 tbody tr:hover {
   background: var(--row-hover);
 }
 
-td:nth-child(n+4) {
-  font-variant-numeric: tabular-nums;
+.bench-row.has-history {
+  cursor: pointer;
+}
+
+.bench-row.has-history:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+
+.bench-row.has-history.is-expanded {
+  background: var(--row-hover);
+}
+
+.expand-caret {
+  display: inline-block;
+  width: 1em;
+  margin-right: 4px;
+  color: var(--muted);
+  transition: transform 0.14s ease, color 0.14s ease;
+}
+
+.bench-row.has-history:hover .expand-caret,
+.bench-row.has-history.is-expanded .expand-caret {
+  color: var(--heading);
+}
+
+.bench-row.has-history.is-expanded .expand-caret {
+  transform: rotate(90deg);
+}
+
+.run-count {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.history-row[hidden] {
+  display: none;
+}
+
+.history-row:hover {
+  background: transparent;
+}
+
+.history-row > td {
+  padding: 0;
+  background: var(--sidebar-bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.history-panel {
+  padding: 10px 14px 12px 26px;
+  overflow-x: auto;
+}
+
+.history-table {
+  width: 100%;
+  margin: 0;
+  font-size: 0.83rem;
+}
+
+.history-table thead th {
+  background: transparent;
+  border-top: 0;
+  padding: 5px 8px;
+  font-size: 0.72rem;
+}
+
+.history-table tbody td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.history-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.history-best-row {
+  background: var(--fastest-bg);
+}
+
+.history-best-row:hover {
+  background: var(--fastest-bg);
+}
+
+.latest-tag,
+.run-idx {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.78em;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+}
+
+.best-delta {
+  color: var(--fastest-fg);
+  font-weight: 600;
+}
+
+.cpu-label {
+  color: var(--muted);
+  font-size: 0.82em;
 }
 
 /* Language icons & subtle accents */
@@ -788,6 +1098,45 @@ def render_footer_html() -> str:
       ts.title = iso;
     }
   }
+
+  document.querySelectorAll(".run-ts[data-iso]").forEach(function (el) {
+    var iso = el.getAttribute("data-iso");
+    var d = iso ? new Date(iso) : null;
+    if (d && !isNaN(d.getTime())) {
+      el.textContent = d.toLocaleString(undefined, {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      el.title = iso;
+    }
+  });
+
+  function toggleRow(row) {
+    var targetId = row.getAttribute("data-target");
+    if (!targetId) return;
+    var panelRow = document.getElementById(targetId);
+    if (!panelRow) return;
+    var expanded = row.getAttribute("aria-expanded") === "true";
+    var next = !expanded;
+    row.setAttribute("aria-expanded", next ? "true" : "false");
+    row.classList.toggle("is-expanded", next);
+    panelRow.hidden = !next;
+  }
+
+  document.querySelectorAll(".bench-row.has-history").forEach(function (row) {
+    row.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest("a")) return;
+      toggleRow(row);
+    });
+    row.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        toggleRow(row);
+      }
+    });
+  });
 })();
 </script>
 """

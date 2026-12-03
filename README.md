@@ -62,8 +62,9 @@ This invokes [`scripts/install-toolchains.sh`](scripts/install-toolchains.sh) in
 
 ## 3. Results
 
-- [`results/SUMMARY.md`](results/SUMMARY.md): Consolidated report with hardware/toolchain metadata, repository commit SHAs, verified outputs, and sorted comparison tables.
-- [`results/state.json`](results/state.json): Consolidated JSON state consumed by the static leaderboard generator.
+- [`results/SUMMARY.md`](results/SUMMARY.md): Consolidated report with hardware/toolchain metadata, repository commit SHAs, verified outputs, and sorted best-ever comparison tables.
+- [`results/history.json`](results/history.json): Persistent per-entry benchmark run history used to retain each contestant's fastest recorded mean across rebenchmarks.
+- [`results/state.json`](results/state.json): Consolidated JSON state consumed by the static leaderboard generator (including best-ever entries and expandable run history).
 - `results/day<D>_part<P>.md` & `results/day<D>_part<P>.json`: Raw Hyperfine Markdown and JSON exports per puzzle.
 
 ## 4. GitHub Pages Leaderboard & Auto-Updates

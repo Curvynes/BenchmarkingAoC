@@ -22,6 +22,8 @@ WORKSPACE = Path(__file__).resolve().parent.parent
 CONFIG_PATH = WORKSPACE / "benchmarks.json"
 REPOS_DIR = WORKSPACE / "repos"
 RESULTS_DIR = WORKSPACE / "results"
+HISTORY_PATH = RESULTS_DIR / "history.json"
+MAX_HISTORY_PER_ENTRY = 50
 CACHE_ROOT = Path.home() / ".cache" / "aoc2026-bench"
 
 
@@ -599,32 +601,132 @@ def save_verified_outputs(verified_outputs: dict[tuple[int, int, str], str]) -> 
     outputs_path.write_text(json.dumps(serialized, indent=2) + "\n", encoding="utf-8")
 
 
-def generate_summary(
-    config: dict[str, Any],
-    repo_info: dict[str, dict[str, str]],
-    verified_outputs: dict[tuple[int, int, str], str],
-) -> None:
-    """Build results/SUMMARY.md from all per-puzzle Hyperfine JSON exports."""
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    versions = get_tool_versions()
-    runner = get_runner_name()
-    os_name = get_os_pretty_name()
-    cpu = get_cpu_model()
-    cores = os.cpu_count() or 0
-    memory = get_memory_gib()
-    kernel = platform.release()
-    now_str = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+def load_history() -> dict[str, list[dict[str, Any]]]:
+    """Load per-entry run history, bootstrapping from results/state.json if needed."""
+    if HISTORY_PATH.exists():
+        return json.loads(HISTORY_PATH.read_text(encoding="utf-8"))
 
-    # Map (day, part, label) -> language/notice and collect disqualified entries per puzzle
-    lang_map: dict[tuple[int, int, str], str] = {}
-    notice_map: dict[tuple[int, int, str], str] = {}
-    disqualified_map: dict[tuple[int, int], list[dict[str, Any]]] = defaultdict(list)
-    for p in config["puzzles"]:
-        lang_map[(p["day"], p["part"], p["label"])] = p["language"]
-        if p.get("notice"):
-            notice_map[(p["day"], p["part"], p["label"])] = p["notice"]
-        if p.get("disqualified"):
-            disqualified_map[(p["day"], p["part"])].append(p)
+    state_file = RESULTS_DIR / "state.json"
+    if not state_file.exists():
+        return {}
+
+    old_state = json.loads(state_file.read_text(encoding="utf-8"))
+    env = old_state.get("environment", {})
+    repos = old_state.get("repos", {})
+    default_ts = old_state.get("generated_at", "")
+    default_cpu = env.get("cpu", "")
+    default_runner = env.get("runner", "")
+
+    bootstrapped: dict[str, list[dict[str, Any]]] = {}
+    for p in old_state.get("puzzles", []):
+        day = p["day"]
+        part = p["part"]
+        for entry in p.get("entries", []):
+            if entry.get("status") != "ranked":
+                continue
+            contestant = entry["contestant"]
+            hkey = f"{day}:{part}:{contestant}"
+            if entry.get("history"):
+                bootstrapped[hkey] = [
+                    {k: v for k, v in run.items() if k != "is_best"}
+                    for run in reversed(entry["history"])
+                ]
+            else:
+                rinfo = repos.get(contestant, {})
+                bootstrapped[hkey] = [
+                    {
+                        "timestamp": default_ts,
+                        "mean": entry["mean"],
+                        "stddev": entry.get("stddev", 0.0),
+                        "min": entry["min"],
+                        "max": entry["max"],
+                        "runs": entry.get("runs", 0),
+                        "output": entry.get("output", ""),
+                        "language": entry.get("language", ""),
+                        "label": entry.get("label", ""),
+                        "commit": rinfo.get("sha", ""),
+                        "full_sha": rinfo.get("full_sha", ""),
+                        "cpu": default_cpu,
+                        "runner": default_runner,
+                    }
+                ]
+    return bootstrapped
+
+
+def save_history(history: dict[str, list[dict[str, Any]]]) -> None:
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    HISTORY_PATH.write_text(json.dumps(history, indent=2) + "\n", encoding="utf-8")
+
+
+def append_history_run(
+    runs: list[dict[str, Any]], new_rec: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """Append a run record, deduping by (timestamp, commit) and always retaining the fastest run."""
+    ts = new_rec.get("timestamp", "")
+    commit = new_rec.get("full_sha") or new_rec.get("commit", "")
+    for existing in runs:
+        ex_commit = existing.get("full_sha") or existing.get("commit", "")
+        if existing.get("timestamp", "") == ts and ex_commit == commit:
+            return list(runs)
+
+    updated = [*runs, new_rec]
+    if len(updated) <= MAX_HISTORY_PER_ENTRY:
+        return updated
+
+    best_idx = min(range(len(updated)), key=lambda i: updated[i]["mean"])
+    cutoff = len(updated) - MAX_HISTORY_PER_ENTRY
+    if best_idx >= cutoff:
+        return updated[cutoff:]
+
+    best_rec = updated[best_idx]
+    tail = updated[cutoff + 1 :]
+    return [best_rec, *tail]
+
+
+def _make_history_record(
+    hf_res: dict[str, Any],
+    verified_outputs: dict[tuple[int, int, str], str],
+    day: int,
+    part: int,
+    label: str,
+    language: str,
+    repo_entry: dict[str, str],
+    timestamp: str,
+    cpu: str,
+    runner: str,
+) -> dict[str, Any]:
+    out_raw = verified_outputs.get((day, part, label), "")
+    out_last = strip_ansi(out_raw.splitlines()[-1]).strip() if out_raw else ""
+    return {
+        "timestamp": timestamp,
+        "mean": hf_res["mean"],
+        "stddev": hf_res.get("stddev") or 0.0,
+        "min": hf_res["min"],
+        "max": hf_res["max"],
+        "runs": len(hf_res.get("times", [])),
+        "output": out_last,
+        "language": language,
+        "label": label,
+        "commit": repo_entry.get("sha", ""),
+        "full_sha": repo_entry.get("full_sha", ""),
+        "cpu": cpu,
+        "runner": runner,
+    }
+
+
+def generate_summary(state: dict[str, Any]) -> None:
+    """Build results/SUMMARY.md directly from the consolidated state dict."""
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    env = state.get("environment", {})
+    repos = state.get("repos", {})
+    versions = env.get("toolchains", {})
+    now_str = state.get("generated_at", "")
+    runner = env.get("runner", "unknown")
+    os_name = env.get("os", "unknown")
+    kernel = env.get("kernel", "unknown")
+    cpu = env.get("cpu", "unknown")
+    cores = env.get("cores", 0)
+    memory = env.get("memory", "unknown")
 
     lines: list[str] = [
         "# Advent of Code 2026 — Hyperfine Benchmark Summary",
@@ -643,34 +745,20 @@ def generate_summary(
         "|---|---|---|---|",
     ]
 
-    for key, info in repo_info.items():
+    for info in repos.values():
         lines.append(
-            f"| {info['name']} | {info['url']} | `{info['sha']}` | {info['commit_date']} |"
+            f"| {info['name']} | {info['url']} | `{info['sha']}` | {info.get('commit_date', '')} |"
         )
 
     lines.append("")
 
-    json_files = sorted(
-        RESULTS_DIR.glob("day*_part*.json"),
-        key=lambda p: tuple(int(x) for x in re.findall(r"\d+", p.stem)),
-    )
-
-    if not json_files:
+    puzzles = state.get("puzzles", [])
+    if not puzzles:
         lines.append("_No benchmark results found yet._")
     else:
-        for jf in json_files:
-            m = re.match(r"day(\d+)_part(\d+)", jf.stem)
-            if not m:
-                continue
-            day, part = int(m.group(1)), int(m.group(2))
-            data = json.loads(jf.read_text(encoding="utf-8"))
-            results = data.get("results", [])
-            if not results:
-                continue
-
-            results_sorted = sorted(results, key=lambda r: r["mean"])
-            fastest_mean = results_sorted[0]["mean"]
-
+        for puzzle in puzzles:
+            day = puzzle["day"]
+            part = puzzle["part"]
             lines.extend(
                 [
                     f"## Day {day} — Part {part}",
@@ -680,30 +768,38 @@ def generate_summary(
                 ]
             )
 
-            for r in results_sorted:
-                label = r["command"]
-                lang = lang_map.get((day, part, label), "")
-                notice = notice_map.get((day, part, label))
-                label_display = f"{label} *({notice})*" if notice else label
-                mean_s = fmt_time(r["mean"])
-                stddev_s = fmt_time(r["stddev"]) if r.get("stddev") is not None else "0.0 µs"
-                min_s = fmt_time(r["min"])
-                max_s = fmt_time(r["max"])
-                ratio = r["mean"] / fastest_mean if fastest_mean > 0 else 1.0
-                rel_str = "1.00x (fastest)" if ratio == 1.0 else f"{ratio:.2f}x"
-                out_val = verified_outputs.get((day, part, label), "—")
-                out_display = strip_ansi(out_val.splitlines()[-1]).strip() if out_val != "—" else "—"
-                if len(out_display) > 40:
-                    out_display = out_display[:37] + "..."
-                lines.append(
-                    f"| {label_display} | {lang} | {mean_s} ± {stddev_s} | {min_s} | {max_s} | {rel_str} | `{out_display}` |"
-                )
-
-            for dq in disqualified_map.get((day, part), []):
-                reason = dq.get("disqualified_reason", "Disqualified")
-                lines.append(
-                    f"| ~~{dq['label']}~~ | {dq['language']} | — | — | — | **Disqualified** ({reason}) | — |"
-                )
+            for entry in puzzle.get("entries", []):
+                label = entry["label"]
+                lang = entry.get("language", "")
+                status = entry.get("status")
+                if status == "ranked":
+                    notice = entry.get("notice")
+                    history = entry.get("history", [])
+                    suffix = f" *(best of {len(history)})*" if len(history) > 1 else ""
+                    notice_str = f" *({notice})*" if notice else ""
+                    label_display = f"{label}{notice_str}{suffix}"
+                    mean_s = fmt_time(entry["mean"])
+                    stddev_s = fmt_time(entry.get("stddev", 0.0))
+                    min_s = fmt_time(entry["min"])
+                    max_s = fmt_time(entry["max"])
+                    ratio = entry.get("relative", 1.0)
+                    rel_str = "1.00x (fastest)" if entry.get("rank") == 1 else f"{ratio:.2f}x"
+                    out_display = entry.get("output") or "—"
+                    if len(out_display) > 40:
+                        out_display = out_display[:37] + "..."
+                    lines.append(
+                        f"| {label_display} | {lang} | {mean_s} ± {stddev_s} | {min_s} | {max_s} | {rel_str} | `{out_display}` |"
+                    )
+                elif status == "disqualified":
+                    reason = entry.get("reason", "Disqualified")
+                    lines.append(
+                        f"| ~~{label}~~ | {lang} | — | — | — | **Disqualified** ({reason}) | — |"
+                    )
+                else:
+                    reason = entry.get("reason", "failed")
+                    lines.append(
+                        f"| {label} | {lang} | — | — | — | **Error** ({reason}) | — |"
+                    )
 
             lines.append("")
 
@@ -717,21 +813,23 @@ def write_state_json(
     repo_info: dict[str, dict[str, str]],
     verified_outputs: dict[tuple[int, int, str], str],
     error_entries: dict[tuple[int, int, str], str],
-) -> None:
-    """Write consolidated results/state.json for the GitHub Pages leaderboard."""
+    benchmarked_keys: set[tuple[int, int]] | None = None,
+) -> dict[str, Any]:
+    """Write consolidated results/state.json with best-ever retention & run history."""
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     versions = get_tool_versions()
+    runner = get_runner_name()
     cpu = get_cpu_model()
     kernel = platform.release()
     generated_at = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    benchmarked = benchmarked_keys or set()
+    history = load_history()
 
     # Index puzzle config metadata
     puzzle_meta: dict[tuple[int, int], list[dict[str, Any]]] = defaultdict(list)
-    meta_by_label: dict[tuple[int, int, str], dict[str, Any]] = {}
     for p in config["puzzles"]:
         key = (p["day"], p["part"])
         puzzle_meta[key].append(p)
-        meta_by_label[(p["day"], p["part"], p["label"])] = p
 
     # Load all existing hyperfine JSON exports keyed by (day, part)
     hf_by_puzzle: dict[tuple[int, int], dict[str, dict[str, Any]]] = {}
@@ -760,11 +858,12 @@ def write_state_json(
         seen_labels: set[str] = set()
         for p in cfgs:
             label = p["label"]
+            contestant = p["contestant"]
             seen_labels.add(label)
             if p.get("disqualified"):
                 disqualified_items.append(
                     {
-                        "contestant": p["contestant"],
+                        "contestant": contestant,
                         "label": label,
                         "language": p["language"],
                         "status": "disqualified",
@@ -774,32 +873,72 @@ def write_state_json(
             elif (day, part, label) in error_entries:
                 errored_items.append(
                     {
-                        "contestant": p["contestant"],
+                        "contestant": contestant,
                         "label": label,
                         "language": p["language"],
                         "status": "error",
                         "reason": error_entries[(day, part, label)],
                     }
                 )
-            elif label in hf_results:
-                r = hf_results[label]
-                out_raw = verified_outputs.get((day, part, label), "")
-                out_last = strip_ansi(out_raw.splitlines()[-1]).strip() if out_raw else ""
-                item_dict: dict[str, Any] = {
-                    "contestant": p["contestant"],
-                    "label": label,
-                    "language": p["language"],
-                    "status": "ranked",
-                    "mean": r["mean"],
-                    "stddev": r.get("stddev") or 0.0,
-                    "min": r["min"],
-                    "max": r["max"],
-                    "runs": len(r.get("times", [])),
-                    "output": out_last,
-                }
-                if p.get("notice"):
-                    item_dict["notice"] = p["notice"]
-                ranked_items.append(item_dict)
+            else:
+                hkey = f"{day}:{part}:{contestant}"
+                if (day, part) in benchmarked and label in hf_results:
+                    new_rec = _make_history_record(
+                        hf_results[label],
+                        verified_outputs,
+                        day,
+                        part,
+                        label,
+                        p["language"],
+                        repo_info.get(contestant, {}),
+                        generated_at,
+                        cpu,
+                        runner,
+                    )
+                    history[hkey] = append_history_run(history.get(hkey, []), new_rec)
+                elif hkey not in history and label in hf_results:
+                    new_rec = _make_history_record(
+                        hf_results[label],
+                        verified_outputs,
+                        day,
+                        part,
+                        label,
+                        p["language"],
+                        repo_info.get(contestant, {}),
+                        generated_at,
+                        cpu,
+                        runner,
+                    )
+                    history[hkey] = [new_rec]
+
+                runs = history.get(hkey, [])
+                if runs:
+                    best_idx = min(range(len(runs)), key=lambda i: runs[i]["mean"])
+                    best = runs[best_idx]
+                    history_out = [
+                        {**runs[orig_idx], "is_best": (orig_idx == best_idx)}
+                        for orig_idx in range(len(runs) - 1, -1, -1)
+                    ]
+                    item_dict: dict[str, Any] = {
+                        "contestant": contestant,
+                        "label": label,
+                        "language": best.get("language") or p["language"],
+                        "status": "ranked",
+                        "mean": best["mean"],
+                        "stddev": best.get("stddev") or 0.0,
+                        "min": best["min"],
+                        "max": best["max"],
+                        "runs": best.get("runs", 0),
+                        "output": best.get("output", ""),
+                        "best_timestamp": best.get("timestamp", generated_at),
+                        "best_commit": best.get("commit", ""),
+                        "best_full_sha": best.get("full_sha", ""),
+                        "best_cpu": best.get("cpu", ""),
+                        "history": history_out,
+                    }
+                    if p.get("notice"):
+                        item_dict["notice"] = p["notice"]
+                    ranked_items.append(item_dict)
 
         # Include any unexpected commands present in JSON exports
         for label, r in hf_results.items():
@@ -835,6 +974,8 @@ def write_state_json(
         if combined:
             puzzles_out.append({"day": day, "part": part, "entries": combined})
 
+    save_history(history)
+
     repos_out = {
         k: {
             "name": v["name"],
@@ -850,7 +991,7 @@ def write_state_json(
     state = {
         "generated_at": generated_at,
         "environment": {
-            "runner": get_runner_name(),
+            "runner": runner,
             "os": get_os_pretty_name(),
             "kernel": kernel,
             "cpu": cpu,
@@ -865,6 +1006,7 @@ def write_state_json(
     state_path = RESULTS_DIR / "state.json"
     state_path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
     print(f"[state] Wrote {state_path}")
+    return state
 
 
 def main() -> int:
@@ -903,6 +1045,7 @@ def main() -> int:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     verified_outputs = load_verified_outputs()
     error_entries: dict[tuple[int, int, str], str] = {}
+    benchmarked_keys: set[tuple[int, int]] = set()
     any_failure = False
 
     for (day, part) in sorted(grouped.keys()):
@@ -1004,12 +1147,15 @@ def main() -> int:
 
         print(f"[bench] Running Hyperfine for Day {day} Part {part}...")
         run_cmd(hf_cmd, cwd=hf_cwd)
+        benchmarked_keys.add((day, part))
 
     if not args.build_only:
         save_verified_outputs(verified_outputs)
     if not args.build_only and not args.check_only:
-        generate_summary(config, repo_info, verified_outputs)
-        write_state_json(config, repo_info, verified_outputs, error_entries)
+        state = write_state_json(
+            config, repo_info, verified_outputs, error_entries, benchmarked_keys
+        )
+        generate_summary(state)
 
     if any_failure and not args.allow_entry_errors:
         return 1
