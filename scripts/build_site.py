@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the AoC 2026 benchmark leaderboard using the real `rustdoc` tool."""
+"""Generate the AoC 2026 benchmark leaderboard using standalone `rustdoc` Markdown mode."""
 
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
 from collections import defaultdict
 from pathlib import Path
@@ -54,38 +53,14 @@ def repo_commit_url(repo_url: str, full_sha: str) -> str:
     return f"{repo_web_url(repo_url)}/commit/{full_sha}"
 
 
-def to_pascal_case(raw: str) -> str:
-    parts = re.findall(r"[A-Za-z0-9]+", raw)
-    if not parts:
-        return "Contestant"
-    out = "".join(p[0].upper() + p[1:].lower() for p in parts)
-    if out[0].isdigit():
-        out = "C" + out
-    return out
-
-
-def to_upper_snake(raw: str) -> str:
-    parts = re.findall(r"[A-Za-z0-9]+", raw)
-    if not parts:
-        return "ITEM"
-    out = "_".join(p.upper() for p in parts)
-    if out[0].isdigit():
-        out = "C_" + out
-    return out
-
-
 def md_escape(value: Any) -> str:
-    """Escape text for safe inclusion inside rustdoc Markdown table cells."""
+    """Escape text for safe inclusion inside Markdown table cells."""
     text = str(value).replace("\r", " ").replace("\n", " ").strip()
     text = text.replace("\\", "\\\\")
     text = text.replace("|", "\\|")
     text = text.replace("[", "\\[").replace("]", "\\]")
     text = text.replace("`", "'")
     return text
-
-
-def rust_str(value: Any) -> str:
-    return json.dumps(str(value), ensure_ascii=False)
 
 
 def contestant_display_name(
@@ -107,7 +82,6 @@ def compute_standings(state: dict[str, Any]) -> list[dict[str, Any]]:
         stats[key] = {
             "key": key,
             "name": info["name"],
-            "struct_name": to_pascal_case(info["name"]),
             "wins": 0,
             "ranked": 0,
             "disqualified": 0,
@@ -115,19 +89,15 @@ def compute_standings(state: dict[str, Any]) -> list[dict[str, Any]]:
             "url": info["url"],
             "sha": info["sha"],
             "full_sha": info.get("full_sha", info["sha"]),
-            "commit_date": info.get("commit_date", ""),
-            "commit_message": info.get("commit_message", ""),
         }
 
     for puzzle in puzzles:
         for entry in puzzle.get("entries", []):
             ckey = entry.get("contestant", "")
             if ckey not in stats:
-                disp = contestant_display_name(entry, repos)
                 stats[ckey] = {
                     "key": ckey,
-                    "name": disp,
-                    "struct_name": to_pascal_case(disp),
+                    "name": contestant_display_name(entry, repos),
                     "wins": 0,
                     "ranked": 0,
                     "disqualified": 0,
@@ -135,8 +105,6 @@ def compute_standings(state: dict[str, Any]) -> list[dict[str, Any]]:
                     "url": "",
                     "sha": "",
                     "full_sha": "",
-                    "commit_date": "",
-                    "commit_message": "",
                 }
             status = entry.get("status")
             if status == "ranked":
@@ -162,10 +130,6 @@ def compute_standings(state: dict[str, Any]) -> list[dict[str, Any]]:
         key=lambda r: (-r["wins"], -r["ranked"], r["geo_mean"], r["name"].lower())
     )
     return rows
-
-
-def emit_doc_block(prefix: str, lines: list[str]) -> list[str]:
-    return [f"{prefix} {ln}" if ln else prefix for ln in lines]
 
 
 def lang_icon_html(language: str) -> str:
@@ -217,215 +181,6 @@ def lang_icon_html(language: str) -> str:
     return f'<span class="lang-chip">{svg}<span>{html.escape(language)}</span></span>'
 
 
-def render_header_html() -> str:
-    return """<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-<style>
-  /* Softened contrast & modern typography overrides for official rustdoc */
-  html:root,
-  html:root[data-theme="light"] {
-    --main-background-color: #f8f9fb;
-    --main-color: #2c3440;
-    --sidebar-background-color: #f0f2f6;
-    --sidebar-background-color-hover: #e5e9f0;
-    --code-block-background-color: #eff2f6;
-    --table-alt-row-background-color: #f2f4f8;
-    --headings-border-bottom-color: #e2e6ee;
-    --border-color: #e2e6ee;
-    --link-color: #2f6db0;
-    --sidebar-link-color: #2f6db0;
-    --mod-link-color: #2f6db0;
-    --type-link-color: #1f7a5c;
-    --assoc-item-link-color: #8c5a14;
-    --right-side-color: #6b7687;
-    --toggles-color: #6b7687;
-    --accent-fastest-fg: #1b7a52;
-    --accent-fastest-bg: rgba(27, 122, 82, 0.10);
-    --rank-gold: #b87c14;
-    --rank-silver: #6d7988;
-    --rank-bronze: #a36238;
-    --dq-color: #8b6870;
-  }
-
-  html:root[data-theme="dark"] {
-    --main-background-color: #1c2028;
-    --main-color: #cbd2dc;
-    --sidebar-background-color: #161a21;
-    --sidebar-background-color-hover: #212733;
-    --code-block-background-color: #232833;
-    --table-alt-row-background-color: #20252f;
-    --headings-border-bottom-color: #2c3340;
-    --border-color: #2c3340;
-    --button-background-color: #252b36;
-    --link-color: #7ab0f5;
-    --sidebar-link-color: #7ab0f5;
-    --mod-link-color: #7ab0f5;
-    --type-link-color: #64c4a2;
-    --assoc-item-link-color: #e2b05e;
-    --right-side-color: #8590a2;
-    --toggles-color: #8590a2;
-    --accent-fastest-fg: #66d19e;
-    --accent-fastest-bg: rgba(102, 209, 158, 0.13);
-    --rank-gold: #e3b341;
-    --rank-silver: #9aa5b4;
-    --rank-bronze: #d08c5c;
-    --dq-color: #9e7d85;
-  }
-
-  html:root[data-theme="ayu"] {
-    --main-background-color: #131820;
-    --main-color: #c2cad4;
-    --sidebar-background-color: #10141b;
-    --sidebar-background-color-hover: #1a212c;
-    --code-block-background-color: #19202b;
-    --table-alt-row-background-color: #171d27;
-    --headings-border-bottom-color: #252e3a;
-    --border-color: #252e3a;
-    --button-background-color: #19202b;
-    --link-color: #59b6d9;
-    --sidebar-link-color: #59b6d9;
-    --mod-link-color: #59b6d9;
-    --type-link-color: #67c9a6;
-    --assoc-item-link-color: #e6b450;
-    --right-side-color: #788496;
-    --toggles-color: #788496;
-    --accent-fastest-fg: #7fd69a;
-    --accent-fastest-bg: rgba(127, 214, 154, 0.13);
-    --rank-gold: #e6b450;
-    --rank-silver: #98a4b5;
-    --rank-bronze: #d48c5e;
-    --dq-color: #9a7c86;
-  }
-
-  html:root[data-theme="ayu"] h1,
-  html:root[data-theme="ayu"] h2,
-  html:root[data-theme="ayu"] h3,
-  html:root[data-theme="ayu"] h4 {
-    color: #dce3ec;
-  }
-
-  body,
-  p,
-  li,
-  td,
-  th,
-  .docblock,
-  #crate-search,
-  h1, h2, h3, h4, h5, h6,
-  .sidebar,
-  .mobile-topbar,
-  .search-input,
-  .search-results .result-name,
-  .item-name > a,
-  .out-of-band,
-  .sub-heading,
-  span.since,
-  a.src,
-  rustdoc-toolbar,
-  summary.hideme,
-  .rustdoc-breadcrumbs,
-  ul.all-items {
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  }
-
-  body {
-    font-size: 0.96rem;
-    line-height: 1.62;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  code,
-  pre,
-  .mono,
-  .code-header,
-  .item-decl {
-    font-family: "JetBrains Mono", "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
-  }
-
-  /* Clean tables with soft borders */
-  .docblock table {
-    border-collapse: collapse;
-    width: 100%;
-    margin: 0.9rem 0 1.4rem;
-    font-size: 0.9rem;
-    border: 0;
-  }
-
-  .docblock table th,
-  .docblock table td {
-    border: 0;
-    border-bottom: 1px solid var(--border-color);
-    padding: 9px 12px;
-    vertical-align: middle;
-  }
-
-  .docblock table thead th {
-    background: var(--table-alt-row-background-color);
-    color: var(--right-side-color);
-    font-size: 0.78rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    border-top: 1px solid var(--border-color);
-  }
-
-  .docblock table tbody tr:nth-child(even) {
-    background: transparent;
-  }
-
-  .docblock table tbody tr:hover {
-    background: var(--table-alt-row-background-color);
-  }
-
-  .docblock td code {
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-size: 0.85em;
-  }
-
-  .docblock table td:nth-child(n+4) {
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Language chips & icons */
-  .lang-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-
-  .lang-icon {
-    flex-shrink: 0;
-    display: inline-block;
-    vertical-align: middle;
-  }
-
-  /* Subtle rank & fastest accents */
-  .rank-1 { color: var(--rank-gold); font-weight: 700; }
-  .rank-2 { color: var(--rank-silver); font-weight: 600; }
-  .rank-3 { color: var(--rank-bronze); font-weight: 600; }
-
-  .fastest-pill {
-    display: inline-block;
-    padding: 1px 7px;
-    border-radius: 999px;
-    background: var(--accent-fastest-bg);
-    color: var(--accent-fastest-fg);
-    font-weight: 600;
-    font-size: 0.86em;
-  }
-
-  .dq-note {
-    color: var(--dq-color);
-    font-style: italic;
-  }
-</style>
-"""
-
-
 def build_puzzle_table_md(
     puzzle: dict[str, Any], repos: dict[str, dict[str, Any]]
 ) -> list[str]:
@@ -434,8 +189,7 @@ def build_puzzle_table_md(
         "|---:|---|---|---:|---:|---:|---:|",
     ]
     for e in puzzle.get("entries", []):
-        name = contestant_display_name(e, repos)
-        struct_name = to_pascal_case(name)
+        name = html.escape(contestant_display_name(e, repos))
         lang_raw = e.get("language", "")
         lang_cell = lang_icon_html(lang_raw) if lang_raw else "—"
         status = e.get("status")
@@ -459,22 +213,22 @@ def build_puzzle_table_md(
                 out_raw = out_raw[:33] + "..."
             out_cell = f"`{md_escape(out_raw)}`" if out_raw else "—"
             md.append(
-                f"| {rank_cell} | [`{name}`](crate::contestants::{struct_name}) | {lang_cell} | {mean_std} | {rng} | {rel_str} | {out_cell} |"
+                f"| {rank_cell} | **{name}** | {lang_cell} | {mean_std} | {rng} | {rel_str} | {out_cell} |"
             )
         elif status == "disqualified":
             reason = md_escape(e.get("reason", "disqualified"))
             md.append(
-                f'| <span class="dq-note">DQ</span> | ~~[`{name}`](crate::contestants::{struct_name})~~ | {lang_cell} | — | — | <span class="dq-note">disqualified ({reason})</span> | — |'
+                f'| <span class="dq-note">DQ</span> | ~~{name}~~ | {lang_cell} | — | — | <span class="dq-note">disqualified ({reason})</span> | — |'
             )
         else:
             reason = md_escape(e.get("reason", "failed"))
             md.append(
-                f'| <span class="dq-note">ERR</span> | [`{name}`](crate::contestants::{struct_name}) | {lang_cell} | — | — | <span class="dq-note">error ({reason})</span> | — |'
+                f'| <span class="dq-note">ERR</span> | {name} | {lang_cell} | — | — | <span class="dq-note">error ({reason})</span> | — |'
             )
     return md
 
 
-def generate_lib_rs(state: dict[str, Any]) -> str:
+def generate_markdown(state: dict[str, Any]) -> str:
     generated_at = state.get("generated_at", "")
     env = state.get("environment", {})
     repos = state.get("repos", {})
@@ -486,7 +240,6 @@ def generate_lib_rs(state: dict[str, Any]) -> str:
     for p in puzzles:
         by_day[p["day"]].append(p)
 
-    # Crate root module docs
     cpu_str = env.get("cpu", "unknown")
     spec_bits: list[str] = []
     if env.get("cores"):
@@ -495,80 +248,60 @@ def generate_lib_rs(state: dict[str, Any]) -> str:
         spec_bits.append(str(env["memory"]))
     cpu_display = f"{cpu_str} ({', '.join(spec_bits)})" if spec_bits else cpu_str
 
-    meta_bits = [f"Updated `{generated_at}`"]
+    meta_parts = [
+        f'Updated <span id="generated-at" class="mono" data-iso="{html.escape(generated_at, quote=True)}">{html.escape(generated_at)}</span>'
+    ]
     if env.get("runner"):
-        meta_bits.append(md_escape(env["runner"]))
-    meta_bits.append(md_escape(cpu_display))
+        meta_parts.append(html.escape(env["runner"]))
+    meta_parts.append(html.escape(cpu_display))
     if env.get("os"):
-        meta_bits.append(md_escape(env["os"]))
-    meta_bits.append("[`data.json`](../data.json)")
+        meta_parts.append(html.escape(env["os"]))
+    meta_parts.append('<a href="data.json" class="mono">data.json</a>')
 
-    crate_doc: list[str] = [
-        "# Advent of Code 2026",
+    lines: list[str] = [
+        "% Advent of Code 2026 — Benchmarks",
         "",
-        " · ".join(meta_bits),
+        f'<p class="meta-line">{" · ".join(meta_parts)}</p>',
         "",
-        "Automated [Hyperfine](https://github.com/sharkdp/hyperfine) benchmarks, refreshed every 30 minutes on new commits.",
-        "",
-        "## Overall Standings",
+        "# Standings",
         "",
         "| # | Contestant | Wins | Ranked | DQ | Geo. Mean | Commit |",
         "|---:|---|---:|---:|---:|---:|---|",
     ]
 
     for idx, row in enumerate(standings, start=1):
+        rank_cell = (
+            f'<span class="rank-{idx}">#{idx}</span>'
+            if idx in (1, 2, 3)
+            else str(idx)
+        )
         geo = f"{row['geo_mean']:.2f}×" if row["geo_mean"] != float("inf") else "—"
         commit_cell = (
             f"[`{row['sha']}`]({repo_commit_url(row['url'], row['full_sha'])})"
             if row["url"]
             else "—"
         )
-        crate_doc.append(
-            f"| {idx} | [`{row['name']}`](crate::contestants::{row['struct_name']}) | {row['wins']} | {row['ranked']} | {row['disqualified']} | {geo} | {commit_cell} |"
+        lines.append(
+            f"| {rank_cell} | **{md_escape(row['name'])}** | {row['wins']} | {row['ranked']} | {row['disqualified']} | {geo} | {commit_cell} |"
         )
 
-    crate_doc.extend(
-        [
-            "",
-            "## Puzzles",
-            "",
-            "| Day | Part | Module | Fastest |",
-            "|---:|---:|---|---|",
-        ]
-    )
-
     for day in sorted(by_day.keys()):
+        lines.extend(["", f"# Day {day}"])
         for p in sorted(by_day[day], key=lambda x: x["part"]):
             part = p["part"]
-            ranked = [e for e in p.get("entries", []) if e.get("status") == "ranked"]
-            if ranked:
-                top = ranked[0]
-                top_name = contestant_display_name(top, repos)
-                top_lang = top.get("language", "")
-                lang_chip = lang_icon_html(top_lang) if top_lang else ""
-                fastest = f"{top_name} ({lang_chip}) — {fmt_time(top['mean'])}" if lang_chip else f"{top_name} — {fmt_time(top['mean'])}"
-            else:
-                fastest = "—"
-            crate_doc.append(
-                f"| {day} | {part} | [`day{day}::part{part}`] | {fastest} |"
-            )
-
-    for day in sorted(by_day.keys()):
-        for p in sorted(by_day[day], key=lambda x: x["part"]):
-            part = p["part"]
-            crate_doc.extend(
+            lines.extend(
                 [
                     "",
-                    f"### Day {day} — Part {part}",
+                    f"## Part {part}",
                     "",
                     *build_puzzle_table_md(p, repos),
                 ]
             )
 
-    crate_doc.extend(
+    lines.extend(
         [
             "",
-            "## Repositories",
+            "# Repositories",
             "",
             "| Contestant | Repo | Commit | Date | Message |",
             "|---|---|---|---|---|",
@@ -578,224 +311,439 @@ def generate_lib_rs(state: dict[str, Any]) -> str:
         web = repo_web_url(info["url"])
         slug = repo_slug(info["url"])
         c_url = repo_commit_url(info["url"], info.get("full_sha", info["sha"]))
-        crate_doc.append(
-            f"| [`{info['name']}`](crate::contestants::{to_pascal_case(info['name'])}) | [{slug}]({web}) | [`{info['sha']}`]({c_url}) | {md_escape(info.get('commit_date', ''))} | {md_escape(info.get('commit_message', ''))} |"
+        lines.append(
+            f"| **{md_escape(info['name'])}** | [{slug}]({web}) | [`{info['sha']}`]({c_url}) | {md_escape(info.get('commit_date', ''))} | {md_escape(info.get('commit_message', ''))} |"
         )
 
-    crate_doc.extend(
+    env_rows: list[str] = []
+    for field in ("runner", "os", "kernel", "cpu", "cores", "memory"):
+        val = env.get(field)
+        if val is not None and val != "":
+            disp = f"{val} vCPU" if field == "cores" else str(val)
+            env_rows.append(
+                f'<tr><td><code>{html.escape(field)}</code></td><td><code>{html.escape(disp)}</code></td></tr>'
+            )
+    for k, v in toolchains.items():
+        env_rows.append(
+            f'<tr><td><code>{html.escape(k)}</code></td><td><code>{html.escape(v)}</code></td></tr>'
+        )
+
+    lines.extend(
         [
             "",
-            "## Runner & Toolchains",
+            "# Runner & Toolchains",
             "",
-            f"See [`runner`] for full hardware metadata and all {len(toolchains)} installed toolchains.",
+            f'<details><summary>Runner environment &amp; installed toolchains ({len(toolchains)})</summary>',
+            f'<table><thead><tr><th>Tool</th><th>Version</th></tr></thead><tbody>{"".join(env_rows)}</tbody></table>',
+            "</details>",
         ]
     )
 
-    src_lines: list[str] = [
-        "#![allow(dead_code, deprecated)]",
-        "",
-        *emit_doc_block("//!", crate_doc),
-        "",
-    ]
-
-    # Contestants module
-    src_lines.extend(
-        emit_doc_block(
-            "///",
-            ["Contestant profiles, repositories, and per-puzzle standings."],
-        )
-    )
-    src_lines.append("pub mod contestants {")
-    for row in standings:
-        ckey = row["key"]
-        struct_doc = [
-            f"Contestant **{md_escape(row['name'])}**.",
-            "",
-        ]
-        if row["url"]:
-            struct_doc.extend(
-                [
-                    f"- **Repository:** [{repo_slug(row['url'])}]({repo_web_url(row['url'])})",
-                    f"- **Latest commit:** [`{row['sha']}`]({repo_commit_url(row['url'], row['full_sha'])}) ({md_escape(row['commit_date'])}) — {md_escape(row['commit_message'])}",
-                ]
-            )
-        geo = f"{row['geo_mean']:.2f}×" if row["geo_mean"] != float("inf") else "—"
-        struct_doc.extend(
-            [
-                f"- **1st places:** {row['wins']} · **Ranked:** {row['ranked']} · **Geo. Mean:** {geo}",
-                "",
-                "| Day | Part | Language | Mean ± σ | Relative | Output |",
-                "|---:|---:|---|---:|---:|---:|",
-            ]
-        )
-        for p in puzzles:
-            for e in p.get("entries", []):
-                if e.get("contestant") != ckey:
-                    continue
-                lang_raw = e.get("language", "")
-                lang_cell = lang_icon_html(lang_raw) if lang_raw else "—"
-                if e.get("status") == "ranked":
-                    mean_std = f"{fmt_time(e['mean'])} ± {fmt_time(e.get('stddev', 0.0))}"
-                    rel = (
-                        '<span class="fastest-pill">1.00×</span>'
-                        if e.get("rank") == 1
-                        else f"{e.get('relative', 1.0):.2f}×"
-                    )
-                    out_raw = e.get("output", "")
-                    if len(out_raw) > 36:
-                        out_raw = out_raw[:33] + "..."
-                    out_cell = f"`{md_escape(out_raw)}`" if out_raw else "—"
-                    struct_doc.append(
-                        f"| [`{p['day']}`](crate::day{p['day']}) | [`{p['part']}`](crate::day{p['day']}::part{p['part']}) | {lang_cell} | {mean_std} | {rel} | {out_cell} |"
-                    )
-                elif e.get("status") == "disqualified":
-                    reason = md_escape(e.get("reason", "disqualified"))
-                    struct_doc.append(
-                        f'| [`{p["day"]}`](crate::day{p["day"]}) | [`{p["part"]}`](crate::day{p["day"]}::part{p["part"]}) | {lang_cell} | — | <span class="dq-note">disqualified ({reason})</span> | — |'
-                    )
-                else:
-                    reason = md_escape(e.get("reason", "failed"))
-                    struct_doc.append(
-                        f'| [`{p["day"]}`](crate::day{p["day"]}) | [`{p["part"]}`](crate::day{p["day"]}::part{p["part"]}) | {lang_cell} | — | <span class="dq-note">error ({reason})</span> | — |'
-                    )
-
-        src_lines.extend(
-            [f"    {ln}" for ln in emit_doc_block("///", struct_doc)]
-        )
-        src_lines.append(f"    pub struct {row['struct_name']};")
-        src_lines.append("")
-    src_lines.append("}")
-    src_lines.append("")
-
-    # Day / Part modules
-    for day in sorted(by_day.keys()):
-        day_parts = sorted(by_day[day], key=lambda x: x["part"])
-        part_links = ", ".join(f"[`day{day}::part{p['part']}`]" for p in day_parts)
-        src_lines.extend(
-            emit_doc_block(
-                "///",
-                [f"Advent of Code 2026 — Day {day} ({part_links})."],
-            )
-        )
-        src_lines.append(f"pub mod day{day} {{")
-        for p in day_parts:
-            part = p["part"]
-            part_doc = [
-                f"Day {day} — Part {part} Hyperfine benchmark results.",
-                "",
-                *build_puzzle_table_md(p, repos),
-            ]
-            src_lines.extend(
-                [f"    {ln}" for ln in emit_doc_block("///", part_doc)]
-            )
-            src_lines.append(f"    pub mod part{part} {{")
-
-            used_consts: set[str] = set()
-            for e in p.get("entries", []):
-                name = contestant_display_name(e, repos)
-                cname = to_upper_snake(name)
-                if cname in used_consts:
-                    cname = to_upper_snake(f"{name}_{e.get('language', 'ALT')}")
-                used_consts.add(cname)
-
-                lang = md_escape(e.get("language", ""))
-                status = e.get("status")
-                if status == "ranked":
-                    mean_std = f"{fmt_time(e['mean'])} ± {fmt_time(e.get('stddev', 0.0))}"
-                    rng = f"{fmt_time(e['min'])} … {fmt_time(e['max'])}"
-                    rel = "1.00× (fastest)" if e.get("rank") == 1 else f"{e.get('relative', 1.0):.2f}×"
-                    cdoc = [
-                        f"Rank #{e.get('rank')} — **{md_escape(name)}** ({lang}).",
-                        "",
-                        f"- **Mean ± σ:** {mean_std}",
-                        f"- **Range:** {rng} ({e.get('runs', 0)} runs)",
-                        f"- **Relative:** {rel}",
-                        f"- **Verified output:** `{md_escape(e.get('output', ''))}`",
-                    ]
-                    src_lines.extend(
-                        [f"        {ln}" for ln in emit_doc_block("///", cdoc)]
-                    )
-                    src_lines.append(
-                        f"        pub const {cname}: &str = {rust_str(mean_std)};"
-                    )
-                elif status == "disqualified":
-                    reason = e.get("reason", "disqualified")
-                    cdoc = [
-                        f"**{md_escape(name)}** ({lang}) — disqualified ({md_escape(reason)}).",
-                    ]
-                    src_lines.extend(
-                        [f"        {ln}" for ln in emit_doc_block("///", cdoc)]
-                    )
-                    src_lines.append(
-                        f"        #[deprecated(note = {rust_str(f'Disqualified: {reason}')})]"
-                    )
-                    src_lines.append(
-                        f"        pub const {cname}: &str = {rust_str(f'Disqualified ({reason})')};"
-                    )
-                else:
-                    reason = e.get("reason", "failed")
-                    cdoc = [
-                        f"**{md_escape(name)}** ({lang}) — error ({md_escape(reason)}).",
-                    ]
-                    src_lines.extend(
-                        [f"        {ln}" for ln in emit_doc_block("///", cdoc)]
-                    )
-                    src_lines.append(
-                        f"        #[deprecated(note = {rust_str(f'Error: {reason}')})]"
-                    )
-                    src_lines.append(
-                        f"        pub const {cname}: &str = {rust_str(f'Error ({reason})')};"
-                    )
-                src_lines.append("")
-            src_lines.append("    }")
-            src_lines.append("")
-        src_lines.append("}")
-        src_lines.append("")
-
-    # Runner module
-    runner_doc = [
-        "Benchmark runner hardware, OS, and installed toolchain versions.",
-        "",
-        "| Tool | Version |",
-        "|---|---|",
-    ]
-    for k, v in toolchains.items():
-        runner_doc.append(f"| `{md_escape(k)}` | {md_escape(v)} |")
-
-    src_lines.extend(emit_doc_block("///", runner_doc))
-    src_lines.append("pub mod runner {")
-    runner_consts = [
-        ("GENERATED_AT", "&str", rust_str(generated_at), "UTC ISO-8601 timestamp of last benchmark run."),
-        ("RUNNER", "&str", rust_str(env.get("runner", "unknown")), "Execution environment name."),
-        ("OS", "&str", rust_str(env.get("os", "unknown")), "Operating system distribution."),
-        ("KERNEL", "&str", rust_str(env.get("kernel", "unknown")), "Linux kernel release."),
-        ("CPU", "&str", rust_str(cpu_str), "CPU model string from `/proc/cpuinfo`."),
-        ("CORES", "u32", str(int(env.get("cores") or 0)), "Logical CPU count."),
-        ("MEMORY", "&str", rust_str(env.get("memory", "unknown")), "Total system memory."),
-    ]
-    for cname, ctype, cval, cdesc in runner_consts:
-        src_lines.append(f"    /// {cdesc}")
-        src_lines.append(f"    pub const {cname}: {ctype} = {cval};")
-    src_lines.append("}")
-    src_lines.append("")
-
-    return "\n".join(src_lines)
+    return "\n".join(lines) + "\n"
 
 
-def write_redirect_index(dist_dir: Path) -> None:
-    redirect_html = """<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta http-equiv="refresh" content="0; url=aoc_2026/index.html" />
-  <title>aoc_2026 — Rustdoc</title>
-</head>
-<body>
-  <p>Redirecting to <a href="aoc_2026/index.html">aoc_2026/index.html</a>...</p>
-</body>
-</html>
+def render_style_css() -> str:
+    return """/* Softened rustdoc standalone Markdown stylesheet (Light, Dark, Ayu) */
+:root,
+html[data-theme="light"] {
+  --bg: #f8f9fb;
+  --fg: #2c3440;
+  --heading: #1f2630;
+  --muted: #667385;
+  --sidebar-bg: #f0f2f6;
+  --sidebar-hover: #e5e9f0;
+  --border: #e2e6ee;
+  --link: #2f6db0;
+  --code-bg: #edf1f6;
+  --row-hover: #f2f4f8;
+  --fastest-fg: #1b7a52;
+  --fastest-bg: rgba(27, 122, 82, 0.10);
+  --rank-gold: #b87c14;
+  --rank-silver: #6d7988;
+  --rank-bronze: #a36238;
+  --dq-fg: #8b6870;
+}
+
+html[data-theme="dark"] {
+  --bg: #1b1f27;
+  --fg: #cdd4df;
+  --heading: #e1e6ee;
+  --muted: #8793a5;
+  --sidebar-bg: #151920;
+  --sidebar-hover: #1f2531;
+  --border: #2a313e;
+  --link: #7ab0f5;
+  --code-bg: #232935;
+  --row-hover: #202530;
+  --fastest-fg: #66d19e;
+  --fastest-bg: rgba(102, 209, 158, 0.13);
+  --rank-gold: #e3b341;
+  --rank-silver: #9aa5b4;
+  --rank-bronze: #d08c5c;
+  --dq-fg: #9e7d85;
+}
+
+html[data-theme="ayu"] {
+  --bg: #131820;
+  --fg: #c2cad4;
+  --heading: #dce3ec;
+  --muted: #788496;
+  --sidebar-bg: #0f141b;
+  --sidebar-hover: #1a212c;
+  --border: #242d39;
+  --link: #59b6d9;
+  --code-bg: #19202b;
+  --row-hover: #171d27;
+  --fastest-fg: #7fd69a;
+  --fastest-bg: rgba(127, 214, 154, 0.13);
+  --rank-gold: #e6b450;
+  --rank-silver: #98a4b5;
+  --rank-bronze: #d48c5e;
+  --dq-fg: #9a7c86;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 15.5px;
+  scroll-behavior: smooth;
+  scroll-padding-top: 20px;
+}
+
+body.rustdoc {
+  margin: 0;
+  padding: 36px 48px 56px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+code,
+pre,
+.mono {
+  font-family: "JetBrains Mono", "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+code {
+  background: var(--code-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+h1.title {
+  margin: 0 0 6px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--heading);
+  letter-spacing: -0.02em;
+}
+
+.meta-line {
+  margin: 0 0 26px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+h1:not(.title) {
+  margin: 34px 0 12px;
+  padding-bottom: 6px;
+  font-size: 1.28rem;
+  font-weight: 600;
+  color: var(--heading);
+  border-bottom: 1px solid var(--border);
+}
+
+h2 {
+  margin: 22px 0 10px;
+  font-size: 1.03rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.doc-anchor {
+  color: var(--muted);
+  opacity: 0.45;
+  margin-right: 7px;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+h1:hover .doc-anchor,
+h2:hover .doc-anchor {
+  opacity: 0.9;
+  color: var(--link);
+}
+
+/* rustdoc standalone TOC (<nav id="rustdoc">) */
+nav#rustdoc {
+  background: var(--sidebar-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin: 0 0 26px;
+  font-size: 0.88rem;
+}
+
+nav#rustdoc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+nav#rustdoc > ul > li {
+  margin: 4px 0;
+}
+
+nav#rustdoc > ul > li > a {
+  font-weight: 500;
+  color: var(--fg);
+}
+
+nav#rustdoc > ul > li > ul {
+  padding-left: 14px;
+  margin: 3px 0 6px;
+}
+
+nav#rustdoc > ul > li > ul > li {
+  margin: 2px 0;
+}
+
+nav#rustdoc a {
+  display: inline-block;
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+nav#rustdoc a:hover {
+  background: var(--sidebar-hover);
+  text-decoration: none;
+}
+
+@media (min-width: 960px) {
+  nav#rustdoc {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 240px;
+    height: 100vh;
+    overflow-y: auto;
+    border-radius: 0;
+    border: 0;
+    border-right: 1px solid var(--border);
+    margin: 0;
+    padding: 28px 18px;
+  }
+
+  body.rustdoc {
+    margin-left: 240px;
+    max-width: 960px;
+  }
+}
+
+@media (max-width: 640px) {
+  body.rustdoc {
+    padding: 20px 16px 40px;
+  }
+}
+
+/* Tables */
+body.rustdoc div:has(> table) {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 18px;
+  font-size: 0.9rem;
+}
+
+th,
+td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+thead th {
+  background: var(--row-hover);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+tbody tr:hover {
+  background: var(--row-hover);
+}
+
+td:nth-child(n+4) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Language icons & subtle accents */
+.lang-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.lang-icon {
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.rank-1 { color: var(--rank-gold); font-weight: 700; }
+.rank-2 { color: var(--rank-silver); font-weight: 600; }
+.rank-3 { color: var(--rank-bronze); font-weight: 600; }
+
+.fastest-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--fastest-bg);
+  color: var(--fastest-fg);
+  font-weight: 600;
+  font-size: 0.86em;
+}
+
+.dq-note {
+  color: var(--dq-fg);
+  font-style: italic;
+}
+
+details {
+  margin-top: 10px;
+}
+
+details summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--fg);
+  padding: 6px 0;
+}
+
+/* Footer & theme switcher */
+.doc-footer {
+  margin-top: 42px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.theme-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.theme-btn:hover,
+.theme-btn.active {
+  color: var(--heading);
+  text-decoration: underline;
+}
 """
-    (dist_dir / "index.html").write_text(redirect_html, encoding="utf-8")
+
+
+def render_header_html() -> str:
+    return """<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script>
+(function(){
+  try {
+    var t = localStorage.getItem("aoc2026_theme");
+    if (!t && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) t = "dark";
+    if (t === "light" || t === "dark" || t === "ayu") document.documentElement.setAttribute("data-theme", t);
+  } catch (_) {}
+})();
+</script>
+"""
+
+
+def render_footer_html() -> str:
+    return """<footer class="doc-footer">
+  <span>Rendered with <code>rustdoc</code> &middot; Updated every 30 min on new commits &middot; <a href="data.json" class="mono">data.json</a></span>
+  <span class="theme-switch" aria-label="Theme">
+    <button type="button" class="theme-btn" data-theme="light">light</button>
+    &middot;
+    <button type="button" class="theme-btn" data-theme="dark">dark</button>
+    &middot;
+    <button type="button" class="theme-btn" data-theme="ayu">ayu</button>
+  </span>
+</footer>
+<script>
+(function () {
+  var KEY = "aoc2026_theme";
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll(".theme-btn");
+
+  function setTheme(theme) {
+    if (theme !== "light" && theme !== "dark" && theme !== "ayu") theme = "light";
+    root.setAttribute("data-theme", theme);
+    buttons.forEach(function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-theme") === theme);
+    });
+    try { localStorage.setItem(KEY, theme); } catch (_) {}
+  }
+
+  var initial = root.getAttribute("data-theme") || "light";
+  setTheme(initial);
+
+  buttons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setTheme(btn.getAttribute("data-theme"));
+    });
+  });
+
+  var ts = document.getElementById("generated-at");
+  if (ts) {
+    var iso = ts.getAttribute("data-iso");
+    var d = iso ? new Date(iso) : null;
+    if (d && !isNaN(d.getTime())) {
+      ts.textContent = d.toLocaleString();
+      ts.title = iso;
+    }
+  }
+})();
+</script>
+"""
 
 
 def main() -> int:
@@ -815,39 +763,40 @@ def main() -> int:
         shutil.rmtree(DIST_DIR)
     DIST_DIR.mkdir(parents=True, exist_ok=True)
 
+    (DIST_DIR / "style.css").write_text(render_style_css(), encoding="utf-8")
+
     with tempfile.TemporaryDirectory() as tmpdir:
-        lib_rs = Path(tmpdir) / "lib.rs"
-        header_html = Path(tmpdir) / "header.html"
-        lib_rs.write_text(generate_lib_rs(state), encoding="utf-8")
+        tmp = Path(tmpdir)
+        index_md = tmp / "index.md"
+        header_html = tmp / "header.html"
+        footer_html = tmp / "footer.html"
+
+        index_md.write_text(generate_markdown(state), encoding="utf-8")
         header_html.write_text(render_header_html(), encoding="utf-8")
+        footer_html.write_text(render_footer_html(), encoding="utf-8")
 
         subprocess.run(
             [
                 "rustdoc",
-                "--crate-name",
-                "aoc_2026",
-                "--edition",
-                "2024",
-                "--crate-type",
-                "lib",
+                "--markdown-css",
+                "style.css",
                 "--html-in-header",
                 str(header_html),
-                "-D",
-                "rustdoc::broken_intra_doc_links",
-                "--out-dir",
+                "--html-after-content",
+                str(footer_html),
+                "-o",
                 str(DIST_DIR),
-                str(lib_rs),
+                str(index_md),
             ],
             check=True,
         )
 
-    write_redirect_index(DIST_DIR)
     (DIST_DIR / "data.json").write_text(
         json.dumps(state, indent=2) + "\n", encoding="utf-8"
     )
     (DIST_DIR / ".nojekyll").write_text("", encoding="utf-8")
 
-    print(f"[site] Built real rustdoc leaderboard in {DIST_DIR}")
+    print(f"[site] Built standalone rustdoc Markdown leaderboard in {DIST_DIR}")
     return 0
 
 

@@ -66,7 +66,7 @@ This invokes [`scripts/install-toolchains.sh`](scripts/install-toolchains.sh) in
 
 ## 4. GitHub Pages Leaderboard & Auto-Updates
 
-- **Live Leaderboard:** https://curvynes.github.io/BenchmarkingAoC/ (generated with real `rustdoc` as crate `aoc_2026` by [`scripts/build_site.py`](scripts/build_site.py) into `dist/`).
+- **Live Leaderboard:** https://curvynes.github.io/BenchmarkingAoC/ (rendered from Markdown via standalone `rustdoc index.md` by [`scripts/build_site.py`](scripts/build_site.py) into `dist/`).
 - **Automated 30-Minute Schedule:** [`.github/workflows/benchmark-and-deploy.yml`](.github/workflows/benchmark-and-deploy.yml) runs every 30 minutes (`*/30 * * * *`), checks `git ls-remote` on all three contestant repositories, re-runs Hyperfine when any commit SHA changes, commits/pushes updated `results/` back to `main`, and deploys `dist/` to GitHub Pages.
 
 To preview the generated leaderboard locally:
