@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T15:31:19Z",
+  "generated_at": "2026-12-03T15:39:21Z",
   "environment": {
     "runner": "GitHub Actions",
     "os": "Ubuntu 26.04.1 LTS",
@@ -25,7 +25,7 @@
       "sbcl": "SBCL 2.6.0.debian",
       "elixir": "Elixir 1.18.3 (compiled with Erlang/OTP 27)",
       "crystal": "Crystal 1.22.3 [3462c0774] (2026-11-13)",
-      "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
       "zig": "0.17.1",
       "java": "openjdk version \"25.0.5.1\" 2026-11-17 LTS",
       "javac": "javac 25.0.5.1",
@@ -53,10 +53,10 @@
     "elifoxcoder": {
       "name": "Elifoxcoder",
       "url": "https://github.com/Elifoxcoder/advent-of-code.git",
-      "sha": "a862b3b",
-      "full_sha": "a862b3b0405982752c890bceb1ad875673b90b37",
+      "sha": "bc0cbae",
+      "full_sha": "bc0cbae9284d4a6b90603d0f26ca553ea21961ed",
       "commit_date": "2026-12-03",
-      "commit_message": "Finally made the matrix shit"
+      "commit_message": "Removed var dump"
     },
     "gtx555": {
       "name": "GTX555",
@@ -88,6 +88,22 @@
           "best_full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
           "best_cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
           "history": [
+            {
+              "timestamp": "2026-12-03T15:39:21Z",
+              "mean": 0.0009727660499034164,
+              "stddev": 5.4932824214338126e-05,
+              "min": 0.000893924,
+              "max": 0.0014652600000000001,
+              "runs": 3106,
+              "output": "57062816",
+              "language": "Rust",
+              "label": "M3M0KA (Rust)",
+              "commit": "774c9bd",
+              "full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-03T15:31:19Z",
               "mean": 0.0009211348816698057,
@@ -137,6 +153,8 @@
               "is_best": false
             }
           ],
+          "complexity": "O(N)",
+          "complexity_note": "HashMap frequency count + single pass tracking top 3",
           "rank": 1,
           "relative": 1.0
         },
@@ -156,6 +174,22 @@
           "best_full_sha": "a862b3b0405982752c890bceb1ad875673b90b37",
           "best_cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
           "history": [
+            {
+              "timestamp": "2026-12-03T15:39:21Z",
+              "mean": 0.0013397497213339413,
+              "stddev": 7.450667045279033e-05,
+              "min": 0.001242337,
+              "max": 0.002367054,
+              "runs": 2189,
+              "output": "239018234",
+              "language": "HolyPHP",
+              "label": "Elifoxcoder (HolyPHP)",
+              "commit": "bc0cbae",
+              "full_sha": "bc0cbae9284d4a6b90603d0f26ca553ea21961ed",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-03T15:31:19Z",
               "mean": 0.0012690223665421318,
@@ -205,6 +239,8 @@
               "is_best": false
             }
           ],
+          "complexity": "O(N log N)",
+          "complexity_note": "Frequency array + full rsort() over unique keys",
           "rank": 2,
           "relative": 1.5289666537831057
         },
@@ -224,6 +260,22 @@
           "best_full_sha": "0a2e02de3ea99d9d299fda5429f4ebd3221bc0ee",
           "best_cpu": "AMD EPYC 9V74 80-Core Processor",
           "history": [
+            {
+              "timestamp": "2026-12-03T15:39:21Z",
+              "mean": 0.01474999002955665,
+              "stddev": 0.0002592323211806011,
+              "min": 0.014367592,
+              "max": 0.01664382,
+              "runs": 203,
+              "output": "281965740",
+              "language": "Python 3",
+              "label": "Curvynes (Python)",
+              "commit": "6d55b2d",
+              "full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-03T15:31:19Z",
               "mean": 0.015119833934343435,
@@ -273,6 +325,8 @@
               "is_best": true
             }
           ],
+          "complexity": "O(N)",
+          "complexity_note": "Counter over N lines + most_common(3) fixed size-3 heap",
           "rank": 3,
           "relative": 17.659084416096604
         },
@@ -292,6 +346,22 @@
           "best_full_sha": "6bb259c733830597a699486edc9de0230c268c64",
           "best_cpu": "AMD EPYC 9V74 80-Core Processor",
           "history": [
+            {
+              "timestamp": "2026-12-03T15:39:21Z",
+              "mean": 0.015071017659999996,
+              "stddev": 0.00023205898747768908,
+              "min": 0.014695145000000001,
+              "max": 0.016401065,
+              "runs": 200,
+              "output": "57062816",
+              "language": "Python 3",
+              "label": "GTX555 (Python)",
+              "commit": "a7e2f22",
+              "full_sha": "a7e2f22403b91dbadff0d297294ff1e19643fd6b",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-03T15:31:19Z",
               "mean": 0.01474896196517413,
@@ -341,6 +411,8 @@
               "is_best": true
             }
           ],
+          "complexity": "O(N)",
+          "complexity_note": "Counter over N items + most_common(3) fixed size-3 heap",
           "rank": 4,
           "relative": 17.744784029325654
         }
@@ -366,6 +438,22 @@
           "best_full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
           "best_cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
           "history": [
+            {
+              "timestamp": "2026-12-03T15:39:21Z",
+              "mean": 0.0009689332644466216,
+              "stddev": 4.9252707520811146e-05,
+              "min": 0.0008750510000000001,
+              "max": 0.0016775770000000002,
+              "runs": 3063,
+              "output": "163021374",
+              "language": "Rust",
+              "label": "M3M0KA (Rust)",
+              "commit": "774c9bd",
+              "full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-03T15:31:19Z",
               "mean": 0.0009231973942086213,
@@ -415,6 +503,8 @@
               "is_best": false
             }
           ],
+          "complexity": "O(N)",
+          "complexity_note": "HashMap frequency count + single pass tracking bottom 3",
           "rank": 1,
           "relative": 1.0
         },
@@ -434,6 +524,22 @@
           "best_full_sha": "a862b3b0405982752c890bceb1ad875673b90b37",
           "best_cpu": "AMD EPYC 9V74 80-Core Processor",
           "history": [
+            {
+              "timestamp": "2026-12-03T15:39:21Z",
+              "mean": 0.001333089637116415,
+              "stddev": 7.784635553132893e-05,
+              "min": 0.00125313,
+              "max": 0.003127486,
+              "runs": 2053,
+              "output": "136246968",
+              "language": "HolyPHP",
+              "label": "Elifoxcoder (HolyPHP)",
+              "commit": "bc0cbae",
+              "full_sha": "bc0cbae9284d4a6b90603d0f26ca553ea21961ed",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-03T15:31:19Z",
               "mean": 0.001263723673986485,
@@ -483,6 +589,8 @@
               "is_best": true
             }
           ],
+          "complexity": "O(N log N)",
+          "complexity_note": "Frequency array + full sort() over unique keys",
           "rank": 2,
           "relative": 1.5185425412290596
         },
@@ -502,6 +610,22 @@
           "best_full_sha": "6bb259c733830597a699486edc9de0230c268c64",
           "best_cpu": "AMD EPYC 9V74 80-Core Processor",
           "history": [
+            {
+              "timestamp": "2026-12-03T15:39:21Z",
+              "mean": 0.014843371853658534,
+              "stddev": 0.00020560908289725695,
+              "min": 0.014488842,
+              "max": 0.016314516,
+              "runs": 205,
+              "output": "163021374",
+              "language": "Python 3",
+              "label": "GTX555 (Python)",
+              "commit": "a7e2f22",
+              "full_sha": "a7e2f22403b91dbadff0d297294ff1e19643fd6b",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-03T15:31:19Z",
               "mean": 0.014694220298076923,
@@ -551,6 +675,8 @@
               "is_best": true
             }
           ],
+          "complexity": "O(N log N)",
+          "complexity_note": "Counter.most_common() without k sorts all unique counts",
           "rank": 3,
           "relative": 17.412502149730784
         },
@@ -570,6 +696,22 @@
           "best_full_sha": "0a2e02de3ea99d9d299fda5429f4ebd3221bc0ee",
           "best_cpu": "AMD EPYC 9V74 80-Core Processor",
           "history": [
+            {
+              "timestamp": "2026-12-03T15:39:21Z",
+              "mean": 0.014716251041025648,
+              "stddev": 0.00022003671598544222,
+              "min": 0.014369832,
+              "max": 0.015873223000000002,
+              "runs": 195,
+              "output": "143638748",
+              "language": "Python 3",
+              "label": "Curvynes (Python)",
+              "commit": "6d55b2d",
+              "full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-03T15:31:19Z",
               "mean": 0.014760930965517246,
@@ -619,6 +761,8 @@
               "is_best": true
             }
           ],
+          "complexity": "O(N log N)",
+          "complexity_note": "Counter.most_common() without k sorts all unique counts",
           "rank": 4,
           "relative": 17.669134678940637
         }
@@ -644,6 +788,22 @@
           "best_full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
           "best_cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
           "history": [
+            {
+              "timestamp": "2026-12-03T15:39:21Z",
+              "mean": 0.001314819849358974,
+              "stddev": 7.422223444518138e-05,
+              "min": 0.001202926,
+              "max": 0.002364174,
+              "runs": 2184,
+              "output": "3681",
+              "language": "Lua 5.4",
+              "label": "M3M0KA (Lua)",
+              "commit": "774c9bd",
+              "full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-03T15:31:19Z",
               "mean": 0.001252914744699265,
@@ -693,6 +853,8 @@
               "is_best": false
             }
           ],
+          "complexity": "O(N)",
+          "complexity_note": "O(1) 6x6 precomputed lookup table + single pass over N chars",
           "rank": 1,
           "relative": 1.0
         },
@@ -712,6 +874,22 @@
           "best_full_sha": "0a2e02de3ea99d9d299fda5429f4ebd3221bc0ee",
           "best_cpu": "AMD EPYC 9V74 80-Core Processor",
           "history": [
+            {
+              "timestamp": "2026-12-03T15:39:21Z",
+              "mean": 0.013322615717488792,
+              "stddev": 0.0002654375035552363,
+              "min": 0.012867853,
+              "max": 0.014628134000000001,
+              "runs": 223,
+              "output": "3773",
+              "language": "Python 3",
+              "label": "Curvynes (Python)",
+              "commit": "6d55b2d",
+              "full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-03T15:31:19Z",
               "mean": 0.013013134202586206,
@@ -761,6 +939,8 @@
               "is_best": true
             }
           ],
+          "complexity": "O(N)",
+          "complexity_note": "Linear scan over fixed 6-color repeating route (<= 6 steps per char)",
           "rank": 2,
           "relative": 10.452116979836855
         },
@@ -793,6 +973,22 @@
           "best_full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
           "best_cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
           "history": [
+            {
+              "timestamp": "2026-12-03T15:39:21Z",
+              "mean": 0.0012418386685224846,
+              "stddev": 7.147862811357002e-05,
+              "min": 0.0011575110000000002,
+              "max": 0.002871545,
+              "runs": 2335,
+              "output": "5935",
+              "language": "Lua 5.4",
+              "label": "M3M0KA (Lua)",
+              "commit": "774c9bd",
+              "full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-03T15:31:19Z",
               "mean": 0.0011723749116842545,
@@ -842,6 +1038,8 @@
               "is_best": false
             }
           ],
+          "complexity": "O(N)",
+          "complexity_note": "Single pass counting characters + O(1) calculation over 6 colors",
           "rank": 1,
           "relative": 1.0
         },
@@ -861,6 +1059,22 @@
           "best_full_sha": "0a2e02de3ea99d9d299fda5429f4ebd3221bc0ee",
           "best_cpu": "AMD EPYC 9V74 80-Core Processor",
           "history": [
+            {
+              "timestamp": "2026-12-03T15:39:21Z",
+              "mean": 0.014215005241706161,
+              "stddev": 0.00024396751668889457,
+              "min": 0.013892272,
+              "max": 0.015876221,
+              "runs": 211,
+              "output": "6151",
+              "language": "Python 3",
+              "label": "Curvynes (Python)",
+              "commit": "6d55b2d",
+              "full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-03T15:31:19Z",
               "mean": 0.013883058883720928,
@@ -910,6 +1124,8 @@
               "is_best": true
             }
           ],
+          "complexity": "O(N)",
+          "complexity_note": "N greedy steps checking 6 fixed colors each iteration",
           "rank": 2,
           "relative": 11.90170939541781
         }
@@ -935,6 +1151,22 @@
           "best_full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
           "best_cpu": "AMD EPYC 9V74 80-Core Processor",
           "history": [
+            {
+              "timestamp": "2026-12-03T15:39:21Z",
+              "mean": 0.00042761332914485094,
+              "stddev": 3.751129750727392e-05,
+              "min": 0.00038303800000000004,
+              "max": 0.0017608970000000002,
+              "runs": 5730,
+              "output": "405",
+              "language": "NASM x86-64",
+              "label": "M3M0KA (x86-64 ASM)",
+              "commit": "774c9bd",
+              "full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-03T15:31:19Z",
               "mean": 0.00040561057498362813,
@@ -984,6 +1216,8 @@
               "is_best": true
             }
           ],
+          "complexity": "O(N\u221aN)",
+          "complexity_note": "N = HxW grid cells; loops (r, c, s) up to min(H, W) -> O(N^1.5)",
           "notice": "Fully AI-generated",
           "rank": 1,
           "relative": 1.0
@@ -1004,6 +1238,22 @@
           "best_full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
           "best_cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
           "history": [
+            {
+              "timestamp": "2026-12-03T15:39:21Z",
+              "mean": 0.0018489030330012441,
+              "stddev": 0.00014292510666688465,
+              "min": 0.0016102690000000001,
+              "max": 0.004117658000000001,
+              "runs": 1606,
+              "output": "314",
+              "language": "Go",
+              "label": "Curvynes (Go)",
+              "commit": "6d55b2d",
+              "full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-03T15:31:19Z",
               "mean": 0.0017654774436319316,
@@ -1053,6 +1303,8 @@
               "is_best": false
             }
           ],
+          "complexity": "O(N\u221aN)",
+          "complexity_note": "N = HxW grid cells; loops (row, col, side) up to min(H, W) -> O(N^1.5)",
           "rank": 2,
           "relative": 5.21394288937939
         },
@@ -1061,17 +1313,33 @@
           "label": "Elifoxcoder (HolyPHP)",
           "language": "HolyPHP",
           "status": "ranked",
-          "mean": 0.009654670199356912,
-          "stddev": 0.0005177305411815377,
-          "min": 0.008969111,
-          "max": 0.014601072000000001,
-          "runs": 311,
+          "mean": 0.005645863627599249,
+          "stddev": 0.00018927636251812852,
+          "min": 0.005455802,
+          "max": 0.007555379,
+          "runs": 529,
           "output": "382",
-          "best_timestamp": "2026-12-03T15:25:00Z",
-          "best_commit": "a862b3b",
-          "best_full_sha": "a862b3b0405982752c890bceb1ad875673b90b37",
-          "best_cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+          "best_timestamp": "2026-12-03T15:39:21Z",
+          "best_commit": "bc0cbae",
+          "best_full_sha": "bc0cbae9284d4a6b90603d0f26ca553ea21961ed",
+          "best_cpu": "AMD EPYC 7763 64-Core Processor",
           "history": [
+            {
+              "timestamp": "2026-12-03T15:39:21Z",
+              "mean": 0.005645863627599249,
+              "stddev": 0.00018927636251812852,
+              "min": 0.005455802,
+              "max": 0.007555379,
+              "runs": 529,
+              "output": "382",
+              "language": "HolyPHP",
+              "label": "Elifoxcoder (HolyPHP)",
+              "commit": "bc0cbae",
+              "full_sha": "bc0cbae9284d4a6b90603d0f26ca553ea21961ed",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "is_best": true
+            },
             {
               "timestamp": "2026-12-03T15:31:19Z",
               "mean": 0.010093767843853827,
@@ -1102,11 +1370,13 @@
               "full_sha": "a862b3b0405982752c890bceb1ad875673b90b37",
               "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
               "runner": "GitHub Actions",
-              "is_best": true
+              "is_best": false
             }
           ],
+          "complexity": "O(N\u221aN)",
+          "complexity_note": "N = HxW grid cells; scans right per tree -> O(H * W^2) ~ O(N^1.5) on square grid",
           "rank": 3,
-          "relative": 34.429999859576114
+          "relative": 20.133995247023144
         }
       ]
     },
@@ -1130,6 +1400,22 @@
           "best_full_sha": "0a2e02de3ea99d9d299fda5429f4ebd3221bc0ee",
           "best_cpu": "AMD EPYC 9V74 80-Core Processor",
           "history": [
+            {
+              "timestamp": "2026-12-03T15:39:21Z",
+              "mean": 0.013857724221238949,
+              "stddev": 0.0006352183437001762,
+              "min": 0.012891422000000001,
+              "max": 0.019545905000000002,
+              "runs": 226,
+              "output": "1596",
+              "language": "Go",
+              "label": "Curvynes (Go)",
+              "commit": "6d55b2d",
+              "full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-03T15:31:19Z",
               "mean": 0.013423804226086954,
@@ -1179,6 +1465,8 @@
               "is_best": true
             }
           ],
+          "complexity": "O(N\u00b2)",
+          "complexity_note": "Checks every pair of T trees -> O(T^2) <= O(N^2) for N = HxW cells",
           "rank": 1,
           "relative": 1.0
         },
@@ -1198,6 +1486,22 @@
           "best_full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
           "best_cpu": "AMD EPYC 7763 64-Core Processor",
           "history": [
+            {
+              "timestamp": "2026-12-03T15:39:21Z",
+              "mean": 0.19277375765000004,
+              "stddev": 0.0019564350819367793,
+              "min": 0.190847645,
+              "max": 0.199767346,
+              "runs": 20,
+              "output": "2433",
+              "language": "NASM x86-64",
+              "label": "M3M0KA (x86-64 ASM)",
+              "commit": "774c9bd",
+              "full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-03T15:31:19Z",
               "mean": 0.1878883412,
@@ -1247,6 +1551,8 @@
               "is_best": false
             }
           ],
+          "complexity": "O(N\u00b2)",
+          "complexity_note": "For each tree checks (dx, dy) over [-L..L]^2 -> O(T * N) <= O(N^2)",
           "notice": "Fully AI-generated",
           "rank": 2,
           "relative": 16.323588807485

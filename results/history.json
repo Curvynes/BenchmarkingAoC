@@ -44,6 +44,21 @@
       "full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
       "cpu": "AMD EPYC 7763 64-Core Processor",
       "runner": "GitHub Actions"
+    },
+    {
+      "timestamp": "2026-12-03T15:39:21Z",
+      "mean": 0.0009727660499034164,
+      "stddev": 5.4932824214338126e-05,
+      "min": 0.000893924,
+      "max": 0.0014652600000000001,
+      "runs": 3106,
+      "output": "57062816",
+      "language": "Rust",
+      "label": "M3M0KA (Rust)",
+      "commit": "774c9bd",
+      "full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions"
     }
   ],
   "1:1:elifoxcoder": [
@@ -91,6 +106,21 @@
       "full_sha": "a862b3b0405982752c890bceb1ad875673b90b37",
       "cpu": "AMD EPYC 7763 64-Core Processor",
       "runner": "GitHub Actions"
+    },
+    {
+      "timestamp": "2026-12-03T15:39:21Z",
+      "mean": 0.0013397497213339413,
+      "stddev": 7.450667045279033e-05,
+      "min": 0.001242337,
+      "max": 0.002367054,
+      "runs": 2189,
+      "output": "239018234",
+      "language": "HolyPHP",
+      "label": "Elifoxcoder (HolyPHP)",
+      "commit": "bc0cbae",
+      "full_sha": "bc0cbae9284d4a6b90603d0f26ca553ea21961ed",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions"
     }
   ],
   "1:1:curvynes": [
@@ -131,6 +161,21 @@
       "min": 0.014380538000000002,
       "max": 0.016159303,
       "runs": 198,
+      "output": "281965740",
+      "language": "Python 3",
+      "label": "Curvynes (Python)",
+      "commit": "6d55b2d",
+      "full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions"
+    },
+    {
+      "timestamp": "2026-12-03T15:39:21Z",
+      "mean": 0.01474999002955665,
+      "stddev": 0.0002592323211806011,
+      "min": 0.014367592,
+      "max": 0.01664382,
+      "runs": 203,
       "output": "281965740",
       "language": "Python 3",
       "label": "Curvynes (Python)",
@@ -185,6 +230,21 @@
       "full_sha": "a7e2f22403b91dbadff0d297294ff1e19643fd6b",
       "cpu": "AMD EPYC 7763 64-Core Processor",
       "runner": "GitHub Actions"
+    },
+    {
+      "timestamp": "2026-12-03T15:39:21Z",
+      "mean": 0.015071017659999996,
+      "stddev": 0.00023205898747768908,
+      "min": 0.014695145000000001,
+      "max": 0.016401065,
+      "runs": 200,
+      "output": "57062816",
+      "language": "Python 3",
+      "label": "GTX555 (Python)",
+      "commit": "a7e2f22",
+      "full_sha": "a7e2f22403b91dbadff0d297294ff1e19643fd6b",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions"
     }
   ],
   "1:2:m3m0ka": [
@@ -225,6 +285,21 @@
       "min": 0.0008617080000000001,
       "max": 0.0012798220000000001,
       "runs": 3039,
+      "output": "163021374",
+      "language": "Rust",
+      "label": "M3M0KA (Rust)",
+      "commit": "774c9bd",
+      "full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions"
+    },
+    {
+      "timestamp": "2026-12-03T15:39:21Z",
+      "mean": 0.0009689332644466216,
+      "stddev": 4.9252707520811146e-05,
+      "min": 0.0008750510000000001,
+      "max": 0.0016775770000000002,
+      "runs": 3063,
       "output": "163021374",
       "language": "Rust",
       "label": "M3M0KA (Rust)",
@@ -279,6 +354,21 @@
       "full_sha": "a862b3b0405982752c890bceb1ad875673b90b37",
       "cpu": "AMD EPYC 7763 64-Core Processor",
       "runner": "GitHub Actions"
+    },
+    {
+      "timestamp": "2026-12-03T15:39:21Z",
+      "mean": 0.001333089637116415,
+      "stddev": 7.784635553132893e-05,
+      "min": 0.00125313,
+      "max": 0.003127486,
+      "runs": 2053,
+      "output": "136246968",
+      "language": "HolyPHP",
+      "label": "Elifoxcoder (HolyPHP)",
+      "commit": "bc0cbae",
+      "full_sha": "bc0cbae9284d4a6b90603d0f26ca553ea21961ed",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions"
     }
   ],
   "1:2:gtx555": [
@@ -319,6 +409,21 @@
       "min": 0.014351131000000001,
       "max": 0.017978052,
       "runs": 208,
+      "output": "163021374",
+      "language": "Python 3",
+      "label": "GTX555 (Python)",
+      "commit": "a7e2f22",
+      "full_sha": "a7e2f22403b91dbadff0d297294ff1e19643fd6b",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions"
+    },
+    {
+      "timestamp": "2026-12-03T15:39:21Z",
+      "mean": 0.014843371853658534,
+      "stddev": 0.00020560908289725695,
+      "min": 0.014488842,
+      "max": 0.016314516,
+      "runs": 205,
       "output": "163021374",
       "language": "Python 3",
       "label": "GTX555 (Python)",
@@ -373,6 +478,21 @@
       "full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
       "cpu": "AMD EPYC 7763 64-Core Processor",
       "runner": "GitHub Actions"
+    },
+    {
+      "timestamp": "2026-12-03T15:39:21Z",
+      "mean": 0.014716251041025648,
+      "stddev": 0.00022003671598544222,
+      "min": 0.014369832,
+      "max": 0.015873223000000002,
+      "runs": 195,
+      "output": "143638748",
+      "language": "Python 3",
+      "label": "Curvynes (Python)",
+      "commit": "6d55b2d",
+      "full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions"
     }
   ],
   "2:1:m3m0ka": [
@@ -413,6 +533,21 @@
       "min": 0.0012029360000000002,
       "max": 0.001558223,
       "runs": 2311,
+      "output": "3681",
+      "language": "Lua 5.4",
+      "label": "M3M0KA (Lua)",
+      "commit": "774c9bd",
+      "full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions"
+    },
+    {
+      "timestamp": "2026-12-03T15:39:21Z",
+      "mean": 0.001314819849358974,
+      "stddev": 7.422223444518138e-05,
+      "min": 0.001202926,
+      "max": 0.002364174,
+      "runs": 2184,
       "output": "3681",
       "language": "Lua 5.4",
       "label": "M3M0KA (Lua)",
@@ -467,6 +602,21 @@
       "full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
       "cpu": "AMD EPYC 7763 64-Core Processor",
       "runner": "GitHub Actions"
+    },
+    {
+      "timestamp": "2026-12-03T15:39:21Z",
+      "mean": 0.013322615717488792,
+      "stddev": 0.0002654375035552363,
+      "min": 0.012867853,
+      "max": 0.014628134000000001,
+      "runs": 223,
+      "output": "3773",
+      "language": "Python 3",
+      "label": "Curvynes (Python)",
+      "commit": "6d55b2d",
+      "full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions"
     }
   ],
   "2:2:m3m0ka": [
@@ -507,6 +657,21 @@
       "min": 0.0011204210000000001,
       "max": 0.00149803,
       "runs": 2559,
+      "output": "5935",
+      "language": "Lua 5.4",
+      "label": "M3M0KA (Lua)",
+      "commit": "774c9bd",
+      "full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions"
+    },
+    {
+      "timestamp": "2026-12-03T15:39:21Z",
+      "mean": 0.0012418386685224846,
+      "stddev": 7.147862811357002e-05,
+      "min": 0.0011575110000000002,
+      "max": 0.002871545,
+      "runs": 2335,
       "output": "5935",
       "language": "Lua 5.4",
       "label": "M3M0KA (Lua)",
@@ -561,6 +726,21 @@
       "full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
       "cpu": "AMD EPYC 7763 64-Core Processor",
       "runner": "GitHub Actions"
+    },
+    {
+      "timestamp": "2026-12-03T15:39:21Z",
+      "mean": 0.014215005241706161,
+      "stddev": 0.00024396751668889457,
+      "min": 0.013892272,
+      "max": 0.015876221,
+      "runs": 211,
+      "output": "6151",
+      "language": "Python 3",
+      "label": "Curvynes (Python)",
+      "commit": "6d55b2d",
+      "full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions"
     }
   ],
   "3:1:m3m0ka": [
@@ -601,6 +781,21 @@
       "min": 0.00037889,
       "max": 0.0008955300000000001,
       "runs": 7635,
+      "output": "405",
+      "language": "NASM x86-64",
+      "label": "M3M0KA (x86-64 ASM)",
+      "commit": "774c9bd",
+      "full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions"
+    },
+    {
+      "timestamp": "2026-12-03T15:39:21Z",
+      "mean": 0.00042761332914485094,
+      "stddev": 3.751129750727392e-05,
+      "min": 0.00038303800000000004,
+      "max": 0.0017608970000000002,
+      "runs": 5730,
       "output": "405",
       "language": "NASM x86-64",
       "label": "M3M0KA (x86-64 ASM)",
@@ -655,6 +850,21 @@
       "full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
       "cpu": "AMD EPYC 7763 64-Core Processor",
       "runner": "GitHub Actions"
+    },
+    {
+      "timestamp": "2026-12-03T15:39:21Z",
+      "mean": 0.0018489030330012441,
+      "stddev": 0.00014292510666688465,
+      "min": 0.0016102690000000001,
+      "max": 0.004117658000000001,
+      "runs": 1606,
+      "output": "314",
+      "language": "Go",
+      "label": "Curvynes (Go)",
+      "commit": "6d55b2d",
+      "full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions"
     }
   ],
   "3:2:curvynes": [
@@ -695,6 +905,21 @@
       "min": 0.012916293,
       "max": 0.020620349,
       "runs": 230,
+      "output": "1596",
+      "language": "Go",
+      "label": "Curvynes (Go)",
+      "commit": "6d55b2d",
+      "full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions"
+    },
+    {
+      "timestamp": "2026-12-03T15:39:21Z",
+      "mean": 0.013857724221238949,
+      "stddev": 0.0006352183437001762,
+      "min": 0.012891422000000001,
+      "max": 0.019545905000000002,
+      "runs": 226,
       "output": "1596",
       "language": "Go",
       "label": "Curvynes (Go)",
@@ -749,6 +974,21 @@
       "full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
       "cpu": "AMD EPYC 7763 64-Core Processor",
       "runner": "GitHub Actions"
+    },
+    {
+      "timestamp": "2026-12-03T15:39:21Z",
+      "mean": 0.19277375765000004,
+      "stddev": 0.0019564350819367793,
+      "min": 0.190847645,
+      "max": 0.199767346,
+      "runs": 20,
+      "output": "2433",
+      "language": "NASM x86-64",
+      "label": "M3M0KA (x86-64 ASM)",
+      "commit": "774c9bd",
+      "full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions"
     }
   ],
   "3:1:elifoxcoder": [
@@ -779,6 +1019,21 @@
       "label": "Elifoxcoder (HolyPHP)",
       "commit": "a862b3b",
       "full_sha": "a862b3b0405982752c890bceb1ad875673b90b37",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions"
+    },
+    {
+      "timestamp": "2026-12-03T15:39:21Z",
+      "mean": 0.005645863627599249,
+      "stddev": 0.00018927636251812852,
+      "min": 0.005455802,
+      "max": 0.007555379,
+      "runs": 529,
+      "output": "382",
+      "language": "HolyPHP",
+      "label": "Elifoxcoder (HolyPHP)",
+      "commit": "bc0cbae",
+      "full_sha": "bc0cbae9284d4a6b90603d0f26ca553ea21961ed",
       "cpu": "AMD EPYC 7763 64-Core Processor",
       "runner": "GitHub Actions"
     }
