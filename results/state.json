@@ -1,0 +1,270 @@
+{
+  "generated_at": "2026-12-03T13:07:36Z",
+  "environment": {
+    "os": "Linux (Linux)",
+    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+    "cpu": "AMD Ryzen AI 9 HX PRO 370 w/ Radeon 890M",
+    "toolchains": {
+      "hyperfine": "hyperfine 1.19.0",
+      "python3": "Python 3.13.5",
+      "go": "go version go1.24.4 linux/amd64",
+      "rustc": "rustc 1.85.1 (4eb161250 2025-03-15) (built from a source tarball)",
+      "lua5.4": "Lua 5.4.7  Copyright (C) 1994-2024 Lua.org, PUC-Rio",
+      "nasm": "NASM version 2.16.03",
+      "hphp": "HolyPHP 1.0.2"
+    }
+  },
+  "repos": {
+    "curvynes": {
+      "name": "Curvynes",
+      "url": "https://github.com/Curvynes/AdventOfCode26.git",
+      "sha": "1370124",
+      "full_sha": "13701243376a7e0365dfc5c5b0913ea549f59857",
+      "commit_date": "2026-12-03",
+      "commit_message": "Fix formatting of language plan in README"
+    },
+    "m3m0ka": {
+      "name": "M3M0KA",
+      "url": "https://github.com/M3M0KA/AdventOfCode.git",
+      "sha": "f4469ed",
+      "full_sha": "f4469ed19da963ece99b7512073181346803c4b20b270c9f9180ca78c442d261",
+      "commit_date": "2026-12-03",
+      "commit_message": "d3 p1"
+    },
+    "elifoxcoder": {
+      "name": "Elifoxcoder",
+      "url": "https://github.com/Elifoxcoder/advent-of-code.git",
+      "sha": "311932f",
+      "full_sha": "311932fce462e5c7a21c7dba700a667720c40d2d",
+      "commit_date": "2026-12-03",
+      "commit_message": "Day 2 Part 1"
+    }
+  },
+  "puzzles": [
+    {
+      "day": 1,
+      "part": 1,
+      "entries": [
+        {
+          "contestant": "m3m0ka",
+          "label": "M3M0KA (Rust)",
+          "language": "Rust",
+          "status": "ranked",
+          "mean": 0.0008209170081320853,
+          "stddev": 0.00011278771740504668,
+          "min": 0.0007054600000000001,
+          "max": 0.002467285,
+          "runs": 4058,
+          "output": "57062816",
+          "rank": 1,
+          "relative": 1.0
+        },
+        {
+          "contestant": "elifoxcoder",
+          "label": "Elifoxcoder (HolyPHP)",
+          "language": "HolyPHP",
+          "status": "ranked",
+          "mean": 0.0011211379423568047,
+          "stddev": 0.000123601936385593,
+          "min": 0.001009708,
+          "max": 0.002556665,
+          "runs": 2741,
+          "output": "239018234",
+          "rank": 2,
+          "relative": 1.365714111476192
+        },
+        {
+          "contestant": "curvynes",
+          "label": "Curvynes (Python)",
+          "language": "Python 3",
+          "status": "ranked",
+          "mean": 0.00953150719325153,
+          "stddev": 0.0005891510714181441,
+          "min": 0.00858363,
+          "max": 0.012183606000000001,
+          "runs": 326,
+          "output": "281965740",
+          "rank": 3,
+          "relative": 11.610804866791009
+        }
+      ]
+    },
+    {
+      "day": 1,
+      "part": 2,
+      "entries": [
+        {
+          "contestant": "m3m0ka",
+          "label": "M3M0KA (Rust)",
+          "language": "Rust",
+          "status": "ranked",
+          "mean": 0.0008045840648312612,
+          "stddev": 9.818967571068565e-05,
+          "min": 0.0007092470000000001,
+          "max": 0.0018621660000000002,
+          "runs": 3378,
+          "output": "163021374",
+          "rank": 1,
+          "relative": 1.0
+        },
+        {
+          "contestant": "elifoxcoder",
+          "label": "Elifoxcoder (HolyPHP)",
+          "language": "HolyPHP",
+          "status": "ranked",
+          "mean": 0.0011117099796748,
+          "stddev": 0.00011358620030500458,
+          "min": 0.0010150270000000002,
+          "max": 0.002246576,
+          "runs": 2706,
+          "output": "136246968",
+          "rank": 2,
+          "relative": 1.3817201064104467
+        },
+        {
+          "contestant": "curvynes",
+          "label": "Curvynes (Python)",
+          "language": "Python 3",
+          "status": "ranked",
+          "mean": 0.009289868119883048,
+          "stddev": 0.00044341300010865156,
+          "min": 0.008505572000000001,
+          "max": 0.012547788,
+          "runs": 342,
+          "output": "143638748",
+          "rank": 3,
+          "relative": 11.546174633512454
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "part": 1,
+      "entries": [
+        {
+          "contestant": "elifoxcoder",
+          "label": "Elifoxcoder (HolyPHP)",
+          "language": "HolyPHP",
+          "status": "ranked",
+          "mean": 0.0008034684327485369,
+          "stddev": 9.296690600431674e-05,
+          "min": 0.0007252270000000001,
+          "max": 0.001748051,
+          "runs": 2052,
+          "output": "3564",
+          "rank": 1,
+          "relative": 1.0
+        },
+        {
+          "contestant": "m3m0ka",
+          "label": "M3M0KA (Lua)",
+          "language": "Lua 5.4",
+          "status": "ranked",
+          "mean": 0.001038834621911922,
+          "stddev": 0.00010502381522495947,
+          "min": 0.000950546,
+          "max": 0.002017483,
+          "runs": 2793,
+          "output": "3681",
+          "rank": 2,
+          "relative": 1.2929376930942202
+        },
+        {
+          "contestant": "curvynes",
+          "label": "Curvynes (Python)",
+          "language": "Python 3",
+          "status": "ranked",
+          "mean": 0.008232881627071822,
+          "stddev": 0.0003519369060158869,
+          "min": 0.007578530000000001,
+          "max": 0.009596354000000001,
+          "runs": 362,
+          "output": "3773",
+          "rank": 3,
+          "relative": 10.246677145620335
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "part": 2,
+      "entries": [
+        {
+          "contestant": "m3m0ka",
+          "label": "M3M0KA (Lua)",
+          "language": "Lua 5.4",
+          "status": "ranked",
+          "mean": 0.0009888900562273286,
+          "stddev": 0.0001059807301099358,
+          "min": 0.0009090360000000001,
+          "max": 0.002169494,
+          "runs": 1654,
+          "output": "5935",
+          "rank": 1,
+          "relative": 1.0
+        },
+        {
+          "contestant": "curvynes",
+          "label": "Curvynes (Python)",
+          "language": "Python 3",
+          "status": "ranked",
+          "mean": 0.008634887326164879,
+          "stddev": 0.0004059359852526159,
+          "min": 0.008078703000000001,
+          "max": 0.010748217000000001,
+          "runs": 279,
+          "output": "6151",
+          "rank": 2,
+          "relative": 8.7318982244674
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "part": 1,
+      "entries": [
+        {
+          "contestant": "curvynes",
+          "label": "Curvynes (Go)",
+          "language": "Go",
+          "status": "ranked",
+          "mean": 0.0017205708453292476,
+          "stddev": 0.00017341404336097455,
+          "min": 0.0013619650000000001,
+          "max": 0.002830993,
+          "runs": 1959,
+          "output": "314",
+          "rank": 1,
+          "relative": 1.0
+        },
+        {
+          "contestant": "m3m0ka",
+          "label": "M3M0KA (x86-64 ASM)",
+          "language": "NASM x86-64",
+          "status": "disqualified",
+          "reason": "AI-generated"
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "part": 2,
+      "entries": [
+        {
+          "contestant": "curvynes",
+          "label": "Curvynes (Go)",
+          "language": "Go",
+          "status": "ranked",
+          "mean": 0.009072124262345679,
+          "stddev": 0.0005697336902076266,
+          "min": 0.008330043,
+          "max": 0.013141961,
+          "runs": 324,
+          "output": "1596",
+          "rank": 1,
+          "relative": 1.0
+        }
+      ]
+    }
+  ]
+}

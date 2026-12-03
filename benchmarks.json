@@ -1,0 +1,210 @@
+{
+  "repos": {
+    "curvynes": {
+      "name": "Curvynes",
+      "url": "https://github.com/Curvynes/AdventOfCode26.git",
+      "dir": "curvynes"
+    },
+    "m3m0ka": {
+      "name": "M3M0KA",
+      "url": "https://github.com/M3M0KA/AdventOfCode.git",
+      "dir": "m3m0ka"
+    },
+    "elifoxcoder": {
+      "name": "Elifoxcoder",
+      "url": "https://github.com/Elifoxcoder/advent-of-code.git",
+      "dir": "elifoxcoder"
+    }
+  },
+  "puzzles": [
+    {
+      "day": 1,
+      "part": 1,
+      "contestant": "curvynes",
+      "label": "Curvynes (Python)",
+      "language": "Python 3",
+      "build": {
+        "type": "python_copy",
+        "source": "Day1/p1/main.py",
+        "rewrite_win_prefix": "C:\\AdventOfCode26\\",
+        "inputs": ["Day1/list.txt"]
+      }
+    },
+    {
+      "day": 1,
+      "part": 1,
+      "contestant": "m3m0ka",
+      "label": "M3M0KA (Rust)",
+      "language": "Rust",
+      "build": {
+        "type": "cargo_release",
+        "manifest_dir": "src/d1/p1",
+        "bin_name": "one",
+        "cwd_files": [
+          { "src": "src/d1/p1/input.txt", "dst": "input.txt" }
+        ]
+      }
+    },
+    {
+      "day": 1,
+      "part": 1,
+      "contestant": "elifoxcoder",
+      "label": "Elifoxcoder (HolyPHP)",
+      "language": "HolyPHP",
+      "build": {
+        "type": "hphp_wrapper",
+        "project_dir": ".",
+        "import_name": "day1",
+        "call": "day1(\"1\")",
+        "cwd_files": [
+          { "src": "src/day1.txt", "dst": "src/day1.txt" }
+        ]
+      }
+    },
+    {
+      "day": 1,
+      "part": 2,
+      "contestant": "curvynes",
+      "label": "Curvynes (Python)",
+      "language": "Python 3",
+      "build": {
+        "type": "python_copy",
+        "source": "Day1/p2/main.py",
+        "rewrite_win_prefix": "C:\\AdventOfCode26\\",
+        "inputs": ["Day1/list.txt"]
+      }
+    },
+    {
+      "day": 1,
+      "part": 2,
+      "contestant": "m3m0ka",
+      "label": "M3M0KA (Rust)",
+      "language": "Rust",
+      "build": {
+        "type": "cargo_release",
+        "manifest_dir": "src/d1/p2",
+        "bin_name": "one",
+        "cwd_files": [
+          { "src": "src/d1/p2/input.txt", "dst": "input.txt" }
+        ]
+      }
+    },
+    {
+      "day": 1,
+      "part": 2,
+      "contestant": "elifoxcoder",
+      "label": "Elifoxcoder (HolyPHP)",
+      "language": "HolyPHP",
+      "build": {
+        "type": "hphp_wrapper",
+        "project_dir": ".",
+        "import_name": "day1",
+        "call": "day1(\"2\")",
+        "cwd_files": [
+          { "src": "src/day1.txt", "dst": "src/day1.txt" }
+        ]
+      }
+    },
+    {
+      "day": 2,
+      "part": 1,
+      "contestant": "curvynes",
+      "label": "Curvynes (Python)",
+      "language": "Python 3",
+      "build": {
+        "type": "python_copy",
+        "source": "Day2/p1/main.py",
+        "rewrite_win_prefix": "C:\\AdventOfCode26\\",
+        "inputs": ["Day2/route.txt", "Day2/instructions.txt"]
+      }
+    },
+    {
+      "day": 2,
+      "part": 1,
+      "contestant": "m3m0ka",
+      "label": "M3M0KA (Lua)",
+      "language": "Lua 5.4",
+      "build": {
+        "type": "lua_copy",
+        "source": "src/d2/p1/main.lua"
+      }
+    },
+    {
+      "day": 2,
+      "part": 1,
+      "contestant": "elifoxcoder",
+      "label": "Elifoxcoder (HolyPHP)",
+      "language": "HolyPHP",
+      "build": {
+        "type": "hphp_wrapper",
+        "project_dir": ".",
+        "import_name": "day2",
+        "call": "day2(\"1\")",
+        "cwd_files": [
+          { "src": "src/day2.txt", "dst": "src/day2.txt" }
+        ]
+      }
+    },
+    {
+      "day": 2,
+      "part": 2,
+      "contestant": "curvynes",
+      "label": "Curvynes (Python)",
+      "language": "Python 3",
+      "build": {
+        "type": "python_copy",
+        "source": "Day2/p2/main.py",
+        "rewrite_win_prefix": "C:\\AdventOfCode26\\",
+        "inputs": ["Day2/route.txt"]
+      }
+    },
+    {
+      "day": 2,
+      "part": 2,
+      "contestant": "m3m0ka",
+      "label": "M3M0KA (Lua)",
+      "language": "Lua 5.4",
+      "build": {
+        "type": "lua_copy",
+        "source": "src/d2/p2/main.lua"
+      }
+    },
+    {
+      "day": 3,
+      "part": 1,
+      "contestant": "curvynes",
+      "label": "Curvynes (Go)",
+      "language": "Go",
+      "build": {
+        "type": "go_build",
+        "source": "Day3/p1/main.go",
+        "arg_file": "Day3/grid_big.txt"
+      }
+    },
+    {
+      "day": 3,
+      "part": 1,
+      "contestant": "m3m0ka",
+      "label": "M3M0KA (x86-64 ASM)",
+      "language": "NASM x86-64",
+      "disqualified": true,
+      "disqualified_reason": "AI-generated",
+      "build": {
+        "type": "nasm_elf64",
+        "source": "src/d3/p1/main.asm"
+      }
+    },
+    {
+      "day": 3,
+      "part": 2,
+      "contestant": "curvynes",
+      "label": "Curvynes (Go)",
+      "language": "Go",
+      "build": {
+        "type": "go_build",
+        "source": "Day3/p2/main.go",
+        "arg_file": "Day3/grid_big.txt"
+      }
+    }
+  ]
+}
