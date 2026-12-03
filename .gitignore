@@ -2,3 +2,4 @@ repos/
 __pycache__/
 .cache/
 dist/
+erl_crash.dump
