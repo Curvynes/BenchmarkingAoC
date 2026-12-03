@@ -187,8 +187,7 @@
       "contestant": "m3m0ka",
       "label": "M3M0KA (x86-64 ASM)",
       "language": "NASM x86-64",
-      "disqualified": true,
-      "disqualified_reason": "AI-generated",
+      "notice": "Fully AI-generated",
       "build": {
         "type": "nasm_elf64",
         "source": "src/d3/p1/main.asm"
@@ -220,6 +219,18 @@
         "type": "go_build",
         "source": "Day3/p2/main.go",
         "arg_file": "Day3/grid_big.txt"
+      }
+    },
+    {
+      "day": 3,
+      "part": 2,
+      "contestant": "m3m0ka",
+      "label": "M3M0KA (x86-64 ASM)",
+      "language": "NASM x86-64",
+      "notice": "Fully AI-generated",
+      "build": {
+        "type": "nasm_elf64",
+        "source": "src/d3/p2/main.asm"
       }
     }
   ]

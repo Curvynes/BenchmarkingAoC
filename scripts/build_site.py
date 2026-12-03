@@ -142,7 +142,7 @@ def lang_icon_html(language: str) -> str:
         url = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/rust/rust-original.svg"
         invert_dark = True
     elif "holyphp" in low or "hphp" in low:
-        url = "https://raw.githubusercontent.com/Elifoxcoder/holyphp/main/packaging/linux/hphp.png"
+        url = "assets/hphp-logo.jpg"
     elif "holyc" in low:
         url = "https://raw.githubusercontent.com/Jamesbarford/holyc-lang/main/assets/holyc-logo.png"
     elif "php" in low:
@@ -188,7 +188,10 @@ def lang_icon_html(language: str) -> str:
         return html.escape(language)
 
     cls = "lang-icon lang-icon-invert-dark" if invert_dark else "lang-icon"
-    return f'<span class="lang-chip"><img class="{cls}" src="{url}" width="16" height="16" alt="" loading="lazy" /><span>{html.escape(language)}</span></span>'
+    width_attr = '20' if url == "assets/hphp-logo.jpg" else '16'
+    if url == "assets/hphp-logo.jpg":
+        cls = "lang-icon lang-icon-hphp"
+    return f'<span class="lang-chip"><img class="{cls}" src="{url}" width="{width_attr}" height="16" alt="" loading="lazy" /><span>{html.escape(language)}</span></span>'
 
 
 def build_puzzle_table_md(
@@ -222,8 +225,14 @@ def build_puzzle_table_md(
             if len(out_raw) > 36:
                 out_raw = out_raw[:33] + "..."
             out_cell = f"`{md_escape(out_raw)}`" if out_raw else "—"
+            notice = e.get("notice")
+            name_cell = (
+                f'**{name}** <span class="notice-tag">{html.escape(notice)}</span>'
+                if notice
+                else f"**{name}**"
+            )
             md.append(
-                f"| {rank_cell} | **{name}** | {lang_cell} | {mean_std} | {rng} | {rel_str} | {out_cell} |"
+                f"| {rank_cell} | {name_cell} | {lang_cell} | {mean_std} | {rng} | {rel_str} | {out_cell} |"
             )
         elif status == "disqualified":
             reason = md_escape(e.get("reason", "disqualified"))
@@ -627,6 +636,26 @@ td:nth-child(n+4) {
   object-fit: contain;
 }
 
+.lang-icon-hphp {
+  width: 20px;
+  height: 16px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.notice-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  vertical-align: middle;
+}
+
 html[data-theme="dark"] .lang-icon-invert-dark,
 html[data-theme="ayu"] .lang-icon-invert-dark {
   filter: invert(0.88);
@@ -780,6 +809,10 @@ def main() -> int:
     if DIST_DIR.exists():
         shutil.rmtree(DIST_DIR)
     DIST_DIR.mkdir(parents=True, exist_ok=True)
+
+    assets_dir = WORKSPACE / "assets"
+    if assets_dir.exists():
+        shutil.copytree(assets_dir, DIST_DIR / "assets", dirs_exist_ok=True)
 
     (DIST_DIR / "style.css").write_text(render_style_css(), encoding="utf-8")
 

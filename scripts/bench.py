@@ -606,11 +606,14 @@ def generate_summary(
     kernel = platform.release()
     now_str = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-    # Map (day, part, label) -> language and collect disqualified entries per puzzle
+    # Map (day, part, label) -> language/notice and collect disqualified entries per puzzle
     lang_map: dict[tuple[int, int, str], str] = {}
+    notice_map: dict[tuple[int, int, str], str] = {}
     disqualified_map: dict[tuple[int, int], list[dict[str, Any]]] = defaultdict(list)
     for p in config["puzzles"]:
         lang_map[(p["day"], p["part"], p["label"])] = p["language"]
+        if p.get("notice"):
+            notice_map[(p["day"], p["part"], p["label"])] = p["notice"]
         if p.get("disqualified"):
             disqualified_map[(p["day"], p["part"])].append(p)
 
@@ -671,6 +674,8 @@ def generate_summary(
             for r in results_sorted:
                 label = r["command"]
                 lang = lang_map.get((day, part, label), "")
+                notice = notice_map.get((day, part, label))
+                label_display = f"{label} *({notice})*" if notice else label
                 mean_s = fmt_time(r["mean"])
                 stddev_s = fmt_time(r["stddev"]) if r.get("stddev") is not None else "0.0 µs"
                 min_s = fmt_time(r["min"])
@@ -682,7 +687,7 @@ def generate_summary(
                 if len(out_display) > 40:
                     out_display = out_display[:37] + "..."
                 lines.append(
-                    f"| {label} | {lang} | {mean_s} ± {stddev_s} | {min_s} | {max_s} | {rel_str} | `{out_display}` |"
+                    f"| {label_display} | {lang} | {mean_s} ± {stddev_s} | {min_s} | {max_s} | {rel_str} | `{out_display}` |"
                 )
 
             for dq in disqualified_map.get((day, part), []):
@@ -771,20 +776,21 @@ def write_state_json(
                 r = hf_results[label]
                 out_raw = verified_outputs.get((day, part, label), "")
                 out_last = strip_ansi(out_raw.splitlines()[-1]).strip() if out_raw else ""
-                ranked_items.append(
-                    {
-                        "contestant": p["contestant"],
-                        "label": label,
-                        "language": p["language"],
-                        "status": "ranked",
-                        "mean": r["mean"],
-                        "stddev": r.get("stddev") or 0.0,
-                        "min": r["min"],
-                        "max": r["max"],
-                        "runs": len(r.get("times", [])),
-                        "output": out_last,
-                    }
-                )
+                item_dict: dict[str, Any] = {
+                    "contestant": p["contestant"],
+                    "label": label,
+                    "language": p["language"],
+                    "status": "ranked",
+                    "mean": r["mean"],
+                    "stddev": r.get("stddev") or 0.0,
+                    "min": r["min"],
+                    "max": r["max"],
+                    "runs": len(r.get("times", [])),
+                    "output": out_last,
+                }
+                if p.get("notice"):
+                    item_dict["notice"] = p["notice"]
+                ranked_items.append(item_dict)
 
         # Include any unexpected commands present in JSON exports
         for label, r in hf_results.items():

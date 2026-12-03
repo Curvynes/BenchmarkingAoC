@@ -58,16 +58,48 @@ if [ "$(printf '%s\n' '1.85.0' "$RUST_VER" | sort -V | head -n1)" != "1.85.0" ];
   fi
 fi
 
-echo "[2/5] Installing HolyPHP (hphp v1.1.0)..."
-if ! command -v hphp >/dev/null 2>&1 || [ "$FORCE_HPHP" = "1" ]; then
-  DEB_URL="https://github.com/Elifoxcoder/holyphp/releases/download/v1.1.0/holyphp_1.1.0_amd64.deb"
-  DEB_PATH="/tmp/holyphp_1.1.0_amd64.deb"
-  curl -fsSL "$DEB_URL" -o "$DEB_PATH"
+echo "[2/5] Installing/updating HolyPHP (latest release)..."
+HPHP_FALLBACK_VER="1.1.2"
+HPHP_FALLBACK_URL="https://github.com/Elifoxcoder/holyphp/releases/download/v1.1.2/holyphp_1.1.2_amd64.deb"
+HPHP_META="$(python3 - <<'PY' || true
+import json, urllib.request
+try:
+    req = urllib.request.Request(
+        "https://api.github.com/repos/Elifoxcoder/holyphp/releases/latest",
+        headers={"User-Agent": "aoc2026-bench"},
+    )
+    data = json.loads(urllib.request.urlopen(req, timeout=10).read().decode("utf-8"))
+    tag = str(data.get("tag_name", "")).lstrip("v")
+    deb_url = ""
+    for a in data.get("assets", []):
+        if a.get("name", "").endswith("_amd64.deb"):
+            deb_url = a.get("browser_download_url", "")
+            break
+    if tag and deb_url:
+        print(f"{tag}|{deb_url}")
+except Exception:
+    pass
+PY
+)"
+if [ -n "$HPHP_META" ]; then
+  HPHP_TARGET_VER="${HPHP_META%%|*}"
+  HPHP_DEB_URL="${HPHP_META#*|}"
+else
+  HPHP_TARGET_VER="$HPHP_FALLBACK_VER"
+  HPHP_DEB_URL="$HPHP_FALLBACK_URL"
+fi
+HPHP_INSTALLED_VER="$(dpkg-query -W -f='${Version}' holyphp 2>/dev/null || true)"
+if ! command -v hphp >/dev/null 2>&1 || [ "$HPHP_INSTALLED_VER" != "$HPHP_TARGET_VER" ] || [ "$FORCE_HPHP" = "1" ]; then
+  echo "  -> Installing HolyPHP v$HPHP_TARGET_VER (installed: ${HPHP_INSTALLED_VER:-none})..."
+  DEB_PATH="/tmp/holyphp_${HPHP_TARGET_VER}_amd64.deb"
+  curl -fsSL "$HPHP_DEB_URL" -o "$DEB_PATH"
   if ! apt-get install -y "$DEB_PATH"; then
     sed -i 's/\r$//' /var/lib/dpkg/info/holyphp.postinst /var/lib/dpkg/info/holyphp.prerm /usr/lib/holyphp/*.sh 2>/dev/null || true
     dpkg --configure -a
   fi
   rm -f "$DEB_PATH"
+else
+  echo "  -> HolyPHP v$HPHP_TARGET_VER already installed."
 fi
 
 echo "[3/5] Installing custom toolchains into $OPT_ROOT..."
