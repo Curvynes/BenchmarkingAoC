@@ -1,5 +1,5 @@
 | Command | Mean [ms] | Min [ms] | Max [ms] | Relative |
 |:---|---:|---:|---:|---:|
-| `Curvynes (Python)` | 14.7 ± 0.3 | 14.3 | 16.0 | 15.90 ± 0.59 |
-| `M3M0KA (Rust)` | 0.9 ± 0.0 | 0.9 | 1.3 | 1.00 |
-| `Elifoxcoder (HolyPHP)` | 1.6 ± 0.1 | 1.5 | 2.7 | 1.72 ± 0.11 |
+| `Curvynes (Python)` | 11.9 ± 0.1 | 11.7 | 12.6 | 16.02 ± 0.63 |
+| `M3M0KA (Rust)` | 0.7 ± 0.0 | 0.7 | 1.4 | 1.00 |
+| `Elifoxcoder (HolyPHP)` | 1.2 ± 0.0 | 1.2 | 1.8 | 1.66 ± 0.08 |

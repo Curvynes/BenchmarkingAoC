@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-03T14:12:08Z",
+  "generated_at": "2026-12-03T14:37:42Z",
   "environment": {
     "runner": "GitHub Actions",
     "os": "Ubuntu 26.04.1 LTS",
     "kernel": "7.0.0-1020-azure",
-    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
     "cores": 4,
     "memory": "15.6 GiB",
     "toolchains": {
@@ -25,7 +25,7 @@
       "sbcl": "SBCL 2.6.0.debian",
       "elixir": "Elixir 1.18.3 (compiled with Erlang/OTP 27)",
       "crystal": "Crystal 1.22.3 [3462c0774] (2026-11-13)",
-      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
       "zig": "0.17.1",
       "java": "openjdk version \"25.0.5.1\" 2026-11-17 LTS",
       "javac": "javac 25.0.5.1",
@@ -53,10 +53,10 @@
     "elifoxcoder": {
       "name": "Elifoxcoder",
       "url": "https://github.com/Elifoxcoder/advent-of-code.git",
-      "sha": "311932f",
-      "full_sha": "311932fce462e5c7a21c7dba700a667720c40d2d",
+      "sha": "a862b3b",
+      "full_sha": "a862b3b0405982752c890bceb1ad875673b90b37",
       "commit_date": "2026-12-03",
-      "commit_message": "Day 2 Part 1"
+      "commit_message": "Finally made the matrix shit"
     }
   },
   "puzzles": [
@@ -69,11 +69,11 @@
           "label": "M3M0KA (Rust)",
           "language": "Rust",
           "status": "ranked",
-          "mean": 0.000923362873706633,
-          "stddev": 7.831702116541597e-05,
-          "min": 0.000858825,
-          "max": 0.0035342340000000002,
-          "runs": 3286,
+          "mean": 0.0007492733783783781,
+          "stddev": 2.6973485995187793e-05,
+          "min": 0.0006991030000000001,
+          "max": 0.0009511550000000001,
+          "runs": 3922,
           "output": "57062816",
           "rank": 1,
           "relative": 1.0
@@ -83,28 +83,28 @@
           "label": "Elifoxcoder (HolyPHP)",
           "language": "HolyPHP",
           "status": "ranked",
-          "mean": 0.001571089310669456,
-          "stddev": 4.622334543779563e-05,
-          "min": 0.0014956050000000001,
-          "max": 0.0021589440000000003,
-          "runs": 1912,
+          "mean": 0.001237125291387961,
+          "stddev": 3.136016895635451e-05,
+          "min": 0.0011852400000000002,
+          "max": 0.0017300540000000002,
+          "runs": 2392,
           "output": "239018234",
           "rank": 2,
-          "relative": 1.7014863337126287
+          "relative": 1.651100021817699
         },
         {
           "contestant": "curvynes",
           "label": "Curvynes (Python)",
           "language": "Python 3",
           "status": "ranked",
-          "mean": 0.015223055196891188,
-          "stddev": 0.0005494159712382214,
-          "min": 0.014569324000000002,
-          "max": 0.019407344,
-          "runs": 193,
+          "mean": 0.012044082195918352,
+          "stddev": 9.501383815754773e-05,
+          "min": 0.011850821000000001,
+          "max": 0.012416256,
+          "runs": 245,
           "output": "281965740",
           "rank": 3,
-          "relative": 16.486535933355917
+          "relative": 16.074349554477525
         }
       ]
     },
@@ -117,11 +117,11 @@
           "label": "M3M0KA (Rust)",
           "language": "Rust",
           "status": "ranked",
-          "mean": 0.0009221302492103611,
-          "stddev": 2.9989014192190314e-05,
-          "min": 0.0008628020000000001,
-          "max": 0.001271276,
-          "runs": 3166,
+          "mean": 0.0007414414331162326,
+          "stddev": 2.8498460304434245e-05,
+          "min": 0.0006950960000000001,
+          "max": 0.0013583550000000001,
+          "runs": 3992,
           "output": "163021374",
           "rank": 1,
           "relative": 1.0
@@ -131,28 +131,28 @@
           "label": "Elifoxcoder (HolyPHP)",
           "language": "HolyPHP",
           "status": "ranked",
-          "mean": 0.0015860155083109897,
-          "stddev": 8.430614052599945e-05,
-          "min": 0.0015149410000000001,
-          "max": 0.002746361,
-          "runs": 1865,
+          "mean": 0.0012313594936548243,
+          "stddev": 3.1114597153151804e-05,
+          "min": 0.0011845690000000001,
+          "max": 0.001756453,
+          "runs": 2364,
           "output": "136246968",
           "rank": 2,
-          "relative": 1.7199473823455278
+          "relative": 1.6607643418030962
         },
         {
           "contestant": "curvynes",
           "label": "Curvynes (Python)",
           "language": "Python 3",
           "status": "ranked",
-          "mean": 0.014661153669950735,
-          "stddev": 0.00026394376259286303,
-          "min": 0.014338132000000002,
-          "max": 0.016018523,
-          "runs": 203,
+          "mean": 0.011880138661290333,
+          "stddev": 0.00010390018938345201,
+          "min": 0.011720907000000001,
+          "max": 0.012568859,
+          "runs": 248,
           "output": "143638748",
           "rank": 3,
-          "relative": 15.899222135382047
+          "relative": 16.023030452127344
         }
       ]
     },
@@ -161,46 +161,39 @@
       "part": 1,
       "entries": [
         {
-          "contestant": "elifoxcoder",
-          "label": "Elifoxcoder (HolyPHP)",
-          "language": "HolyPHP",
-          "status": "ranked",
-          "mean": 0.0009276119494794863,
-          "stddev": 4.857916344549609e-05,
-          "min": 0.000866089,
-          "max": 0.001756863,
-          "runs": 3266,
-          "output": "3564",
-          "rank": 1,
-          "relative": 1.0
-        },
-        {
           "contestant": "m3m0ka",
           "label": "M3M0KA (Lua)",
           "language": "Lua 5.4",
           "status": "ranked",
-          "mean": 0.0012567637724935738,
-          "stddev": 4.1129158560133934e-05,
-          "min": 0.001194582,
-          "max": 0.0016565660000000002,
-          "runs": 2334,
+          "mean": 0.0010204646305234549,
+          "stddev": 2.8139178402011283e-05,
+          "min": 0.0009649540000000001,
+          "max": 0.001574033,
+          "runs": 2942,
           "output": "3681",
-          "rank": 2,
-          "relative": 1.3548378426978926
+          "rank": 1,
+          "relative": 1.0
         },
         {
           "contestant": "curvynes",
           "label": "Curvynes (Python)",
           "language": "Python 3",
           "status": "ranked",
-          "mean": 0.013006918901785713,
-          "stddev": 0.00020806955425930877,
-          "min": 0.012703458,
-          "max": 0.014575196,
-          "runs": 224,
+          "mean": 0.01064739729537366,
+          "stddev": 8.235341348208787e-05,
+          "min": 0.010476866000000001,
+          "max": 0.010979526,
+          "runs": 281,
           "output": "3773",
-          "rank": 3,
-          "relative": 14.021939787520337
+          "rank": 2,
+          "relative": 10.433871960767519
+        },
+        {
+          "contestant": "elifoxcoder",
+          "label": "Elifoxcoder (HolyPHP)",
+          "language": "HolyPHP",
+          "status": "error",
+          "reason": "Verify failed: empty stdout"
         }
       ]
     },
@@ -213,11 +206,11 @@
           "label": "M3M0KA (Lua)",
           "language": "Lua 5.4",
           "status": "ranked",
-          "mean": 0.0011792377327967843,
-          "stddev": 3.525400490288531e-05,
-          "min": 0.001119643,
-          "max": 0.001427258,
-          "runs": 2485,
+          "mean": 0.0009593093822492788,
+          "stddev": 2.8442662154520816e-05,
+          "min": 0.000896383,
+          "max": 0.0014982720000000001,
+          "runs": 3121,
           "output": "5935",
           "rank": 1,
           "relative": 1.0
@@ -227,14 +220,14 @@
           "label": "Curvynes (Python)",
           "language": "Python 3",
           "status": "ranked",
-          "mean": 0.013808276275229353,
-          "stddev": 0.00017779386628650497,
-          "min": 0.013557655,
-          "max": 0.015013385,
-          "runs": 218,
+          "mean": 0.011206752168582376,
+          "stddev": 0.0001415708796352906,
+          "min": 0.010941280000000001,
+          "max": 0.01199156,
+          "runs": 261,
           "output": "6151",
           "rank": 2,
-          "relative": 11.709493252459303
+          "relative": 11.682104205325363
         }
       ]
     },
@@ -247,11 +240,11 @@
           "label": "Curvynes (Go)",
           "language": "Go",
           "status": "ranked",
-          "mean": 0.0017861442228228176,
-          "stddev": 0.00011529918402053794,
-          "min": 0.001591546,
-          "max": 0.003955782000000001,
-          "runs": 1665,
+          "mean": 0.0014317958123818534,
+          "stddev": 5.951747142375354e-05,
+          "min": 0.001322049,
+          "max": 0.002052696,
+          "runs": 2116,
           "output": "314",
           "rank": 1,
           "relative": 1.0
@@ -262,6 +255,13 @@
           "language": "NASM x86-64",
           "status": "disqualified",
           "reason": "AI-generated"
+        },
+        {
+          "contestant": "elifoxcoder",
+          "label": "Elifoxcoder (HolyPHP)",
+          "language": "HolyPHP",
+          "status": "error",
+          "reason": "Verify failed: PHP Fatal error: Uncaught exception: Array index out of bounds"
         }
       ]
     },
@@ -274,11 +274,11 @@
           "label": "Curvynes (Go)",
           "language": "Go",
           "status": "ranked",
-          "mean": 0.013432240336283192,
-          "stddev": 0.0003465734269122102,
-          "min": 0.012962128000000002,
-          "max": 0.015136906,
-          "runs": 226,
+          "mean": 0.011362497779922784,
+          "stddev": 0.00020576490708613208,
+          "min": 0.011047542,
+          "max": 0.012189272000000001,
+          "runs": 259,
           "output": "1596",
           "rank": 1,
           "relative": 1.0
