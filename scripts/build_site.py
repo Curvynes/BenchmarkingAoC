@@ -616,14 +616,35 @@ def render_html(state: dict[str, Any]) -> str:
         )
 
     # Runner & toolchains disclosure rows
-    tool_rows: list[str] = [
-        f'<tr><td class="mono">cpu</td><td class="mono">{esc(env.get("cpu", "unknown"))}</td></tr>',
-        f'<tr><td class="mono">kernel</td><td class="mono">{esc(env.get("os", ""))} {esc(env.get("kernel", ""))}</td></tr>',
-    ]
+    tool_rows: list[str] = []
+    for field in ("runner", "os", "kernel", "cpu", "cores", "memory"):
+        val = env.get(field)
+        if val is not None and val != "":
+            label = f"{val} vCPU" if field == "cores" else str(val)
+            tool_rows.append(
+                f'<tr><td class="mono">{esc(field)}</td><td class="mono">{esc(label)}</td></tr>'
+            )
     for k, v in toolchains.items():
         tool_rows.append(
             f'<tr><td class="mono">{esc(k)}</td><td class="mono">{esc(v)}</td></tr>'
         )
+
+    cpu_str = env.get("cpu", "unknown")
+    spec_bits: list[str] = []
+    if env.get("cores"):
+        spec_bits.append(f"{env['cores']} vCPU")
+    if env.get("memory"):
+        spec_bits.append(str(env["memory"]))
+    cpu_display = f"{cpu_str} ({', '.join(spec_bits)})" if spec_bits else cpu_str
+
+    meta_parts = [
+        f'Updated <span id="generated-at" class="mono" data-iso="{esc(generated_at)}">{esc(generated_at)}</span>'
+    ]
+    if env.get("runner"):
+        meta_parts.append(esc(env["runner"]))
+    meta_parts.append(esc(cpu_display))
+    if env.get("os"):
+        meta_parts.append(esc(env["os"]))
 
     return f"""<!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -663,9 +684,7 @@ def render_html(state: dict[str, Any]) -> str:
   <main id="top">
     <h1>Advent of Code 2026</h1>
     <p class="meta-line">
-      Updated <span id="generated-at" class="mono" data-iso="{esc(generated_at)}">{esc(generated_at)}</span>
-      &middot; {esc(env.get("cpu", "unknown"))}
-      &middot; {esc(hf_ver)}
+      {' &middot; '.join(meta_parts)}
     </p>
 
     <section id="standings">

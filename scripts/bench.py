@@ -495,6 +495,31 @@ def get_cpu_model() -> str:
     return platform.processor() or "unknown"
 
 
+def get_os_pretty_name() -> str:
+    try:
+        for line in Path("/etc/os-release").read_text(encoding="utf-8").splitlines():
+            if line.startswith("PRETTY_NAME="):
+                return line.split("=", 1)[1].strip().strip('"')
+    except OSError:
+        pass
+    return platform.platform()
+
+
+def get_memory_gib() -> str:
+    try:
+        for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
+            if line.startswith("MemTotal:"):
+                kb = int(line.split()[1])
+                return f"{kb / (1024 * 1024):.1f} GiB"
+    except (OSError, ValueError, IndexError):
+        pass
+    return "unknown"
+
+
+def get_runner_name() -> str:
+    return "GitHub Actions" if os.environ.get("GITHUB_ACTIONS") == "true" else "Local"
+
+
 def fmt_time(seconds: float) -> str:
     ms = seconds * 1000.0
     if ms < 1.0:
@@ -533,7 +558,11 @@ def generate_summary(
     """Build results/SUMMARY.md from all per-puzzle Hyperfine JSON exports."""
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     versions = get_tool_versions()
+    runner = get_runner_name()
+    os_name = get_os_pretty_name()
     cpu = get_cpu_model()
+    cores = os.cpu_count() or 0
+    memory = get_memory_gib()
     kernel = platform.release()
     now_str = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -551,8 +580,8 @@ def generate_summary(
         "## Environment & Revisions",
         "",
         f"- **Generated:** {now_str}",
-        f"- **Environment:** WSL2 Debian (`Linux {kernel}`)",
-        f"- **CPU:** {cpu}",
+        f"- **Environment:** {runner} — {os_name} (`Linux {kernel}`)",
+        f"- **CPU:** {cpu} ({cores} vCPU, {memory})",
         "- **Toolchains:** "
         + ", ".join(f"`{k}`: {v}" for k, v in versions.items()),
         "",
@@ -766,9 +795,12 @@ def write_state_json(
     state = {
         "generated_at": generated_at,
         "environment": {
-            "os": f"Linux ({platform.system()})",
+            "runner": get_runner_name(),
+            "os": get_os_pretty_name(),
             "kernel": kernel,
             "cpu": cpu,
+            "cores": os.cpu_count() or 0,
+            "memory": get_memory_gib(),
             "toolchains": versions,
         },
         "repos": repos_out,
