@@ -19,6 +19,11 @@
       "name": "GTX555",
       "url": "https://github.com/GTX555/adventofcode.git",
       "dir": "gtx555"
+    },
+    "codeofconduct108": {
+      "name": "CodeOfConduct108",
+      "url": "https://github.com/CodeofConduct108/AdventOfCode.git",
+      "dir": "codeofconduct108"
     }
   },
   "puzzles": [
@@ -125,6 +130,22 @@
     },
     {
       "day": 1,
+      "part": 1,
+      "contestant": "codeofconduct108",
+      "label": "CodeOfConduct108 (Java)",
+      "language": "Java",
+      "complexity": "O(N log N)",
+      "complexity_note": "HashMap frequency count + full stream sorted() over unique entries",
+      "build": {
+        "type": "java_build",
+        "source": "src/main/java/day1/part1/App.java",
+        "main_class": "day1.part1.App",
+        "rewrite_prefix": "/home/schon/dev/adventofcode/",
+        "inputs": ["src/main/java/day1/part1/list.txt"]
+      }
+    },
+    {
+      "day": 1,
       "part": 2,
       "contestant": "curvynes",
       "label": "Curvynes (Python)",
@@ -191,6 +212,22 @@
       }
     },
     {
+      "day": 1,
+      "part": 2,
+      "contestant": "codeofconduct108",
+      "label": "CodeOfConduct108 (Java)",
+      "language": "Java",
+      "complexity": "O(N log N)",
+      "complexity_note": "HashMap frequency count + full stream sorted() by count then key",
+      "build": {
+        "type": "java_build",
+        "source": "src/main/java/day1/part2/App.java",
+        "main_class": "day1.part2.App",
+        "rewrite_prefix": "/home/schon/dev/adventofcode/",
+        "inputs": ["src/main/java/day1/part2/list.txt"]
+      }
+    },
+    {
       "day": 2,
       "part": 1,
       "contestant": "curvynes",
@@ -252,6 +289,22 @@
     },
     {
       "day": 2,
+      "part": 1,
+      "contestant": "codeofconduct108",
+      "label": "CodeOfConduct108 (Java)",
+      "language": "Java",
+      "complexity": "O(N)",
+      "complexity_note": "Single pass over N instructions with O(1) modular color distance",
+      "build": {
+        "type": "java_build",
+        "source": "src/main/java/day2/part1/App.java",
+        "main_class": "day2.part1.App",
+        "rewrite_prefix": "/home/schon/dev/adventofcode/",
+        "inputs": ["src/main/java/day2/part1/file.txt"]
+      }
+    },
+    {
+      "day": 2,
       "part": 2,
       "contestant": "curvynes",
       "label": "Curvynes (Python)",
@@ -292,6 +345,22 @@
         "cwd_files": [
           { "repo": "curvynes", "src": "Day2/route.txt", "dst": "input.txt" }
         ]
+      }
+    },
+    {
+      "day": 2,
+      "part": 2,
+      "contestant": "codeofconduct108",
+      "label": "CodeOfConduct108 (Java)",
+      "language": "Java",
+      "complexity": "O(N)",
+      "complexity_note": "Counts 6 colors + N greedy steps checking 6 distances",
+      "build": {
+        "type": "java_build",
+        "source": "src/main/java/day2/part2/App.java",
+        "main_class": "day2.part2.App",
+        "rewrite_prefix": "/home/schon/dev/adventofcode/",
+        "inputs": ["src/main/java/day2/part2/file.txt"]
       }
     },
     {
@@ -342,6 +411,23 @@
     },
     {
       "day": 3,
+      "part": 1,
+      "contestant": "codeofconduct108",
+      "label": "CodeOfConduct108 (Java)",
+      "language": "Java",
+      "complexity": "O(N√N)",
+      "complexity_note": "N = HxW grid cells; checks axis-aligned (row, col, size) up to min(H, W) -> O(N^1.5)",
+      "build": {
+        "type": "java_build",
+        "source": "src/main/java/day3/part1/App.java",
+        "main_class": "day3.part1.App",
+        "instance_main": true,
+        "rewrite_prefix": "/home/schon/dev/adventofcode/",
+        "inputs": ["src/main/java/day3/part1/file.txt"]
+      }
+    },
+    {
+      "day": 3,
       "part": 2,
       "contestant": "curvynes",
       "label": "Curvynes (Go)",
@@ -367,6 +453,23 @@
       "build": {
         "type": "nasm_elf64",
         "source": "src/d3/p2/main.asm"
+      }
+    },
+    {
+      "day": 3,
+      "part": 2,
+      "contestant": "codeofconduct108",
+      "label": "CodeOfConduct108 (Java)",
+      "language": "Java",
+      "complexity": "O(N²)",
+      "complexity_note": "N = HxW grid cells; loops (row, col, size, k) over rotated squares -> O(H * W * min(H, W)^2) = O(N^2)",
+      "build": {
+        "type": "java_build",
+        "source": "src/main/java/day3/part2/App.java",
+        "main_class": "day3.part2.App",
+        "instance_main": true,
+        "rewrite_prefix": "/home/schon/dev/adventofcode/",
+        "inputs": ["src/main/java/day3/part2/file.txt"]
       }
     },
     {
@@ -417,6 +520,23 @@
     },
     {
       "day": 4,
+      "part": 1,
+      "contestant": "codeofconduct108",
+      "label": "CodeOfConduct108 (Java)",
+      "language": "Java",
+      "complexity": "O(N·L³)",
+      "complexity_note": "N barcodes of length L; tests len 1..L with nested (i, j) pairs and no early break -> O(N) for bounded L",
+      "build": {
+        "type": "java_build",
+        "source": "src/main/java/day4/part1/App.java",
+        "main_class": "day4.part1.App",
+        "instance_main": true,
+        "rewrite_prefix": "/home/schon/dev/adventofcode/",
+        "inputs": ["src/main/java/day4/part1/file.txt"]
+      }
+    },
+    {
+      "day": 4,
       "part": 2,
       "contestant": "curvynes",
       "label": "Curvynes (Ruby)",
@@ -459,6 +579,23 @@
         "cwd_files": [
           { "src": "src/day4.txt", "dst": "src/day4.txt" }
         ]
+      }
+    },
+    {
+      "day": 4,
+      "part": 2,
+      "contestant": "codeofconduct108",
+      "label": "CodeOfConduct108 (Java)",
+      "language": "Java",
+      "complexity": "O(N² log N)",
+      "complexity_note": "Concatenates file into N chars (~24k); tests len 1..P with nested (i, j) pairs and no early break -> O(N^2 log N)",
+      "build": {
+        "type": "java_build",
+        "source": "src/main/java/day4/part2/App.java",
+        "main_class": "day4.part2.App",
+        "instance_main": true,
+        "rewrite_prefix": "/home/schon/dev/adventofcode/",
+        "inputs": ["src/main/java/day4/part2/file.txt"]
       }
     }
   ]

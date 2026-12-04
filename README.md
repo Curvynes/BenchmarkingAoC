@@ -1,6 +1,6 @@
 # Advent of Code 2026 — Hyperfine Benchmarking Harness
 
-Benchmarks AoC 2026 submissions from **Curvynes**, **M3M0KA**, **Elifoxcoder**, and **GTX555** side-by-side using [Hyperfine](https://github.com/sharkdp/hyperfine) inside WSL2 (Debian 13), ensuring native Linux ELF64 support (including x86-64 NASM assembly) and minimal filesystem/process overhead.
+Benchmarks AoC 2026 submissions from **Curvynes**, **M3M0KA**, **Elifoxcoder**, **GTX555**, and **CodeOfConduct108** side-by-side using [Hyperfine](https://github.com/sharkdp/hyperfine) inside WSL2 (Debian 13), ensuring native Linux ELF64 support (including x86-64 NASM assembly) and minimal filesystem/process overhead.
 
 ## Repositories Benchmarked
 
@@ -8,6 +8,7 @@ Benchmarks AoC 2026 submissions from **Curvynes**, **M3M0KA**, **Elifoxcoder**, 
 - **M3M0KA:** https://github.com/M3M0KA/AdventOfCode
 - **Elifoxcoder:** https://github.com/Elifoxcoder/advent-of-code (HolyPHP / `hphp.ch`)
 - **GTX555:** https://github.com/GTX555/adventofcode
+- **CodeOfConduct108:** https://github.com/CodeofConduct108/AdventOfCode
 
 ## 1. One-Time Setup
 

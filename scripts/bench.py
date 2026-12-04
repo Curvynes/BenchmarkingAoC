@@ -231,6 +231,24 @@ def _stage_hphp_project(proj_src: Path, proj_stage: Path) -> None:
         shutil.copytree(proj_src / "src", proj_stage / "src", dirs_exist_ok=True)
 
 
+def _java_major_version() -> int:
+    """Return the installed javac major version (cached)."""
+    cached = getattr(_java_major_version, "_cached", None)
+    if cached is not None:
+        return cached
+    major = 0
+    try:
+        res = run_cmd(["javac", "-version"], capture=True, check=False)
+        raw = (res.stdout or res.stderr or "").strip()
+        m = re.search(r"(\d+)", raw)
+        if m:
+            major = int(m.group(1))
+    except FileNotFoundError:
+        major = 0
+    setattr(_java_major_version, "_cached", major)
+    return major
+
+
 def build_and_stage_entry(
     entry: dict[str, Any],
     repo_info: dict[str, Any],
@@ -376,7 +394,7 @@ def build_and_stage_entry(
         return [str(bin_path), *extra_args]
 
     if btype == "java_build":
-        classes_dir = bin_dir / f"{contestant}_java"
+        classes_dir = bin_dir / f"{ekey}_java"
         if "source_dir" in build:
             src_dir = repo_path / build["source_dir"]
             if not src_dir.exists():
@@ -386,28 +404,67 @@ def build_and_stage_entry(
                 raise FileNotFoundError(f"No .java files found in {src_dir}")
             default_main = "Main"
             compile_cwd = src_dir
+            max_mtime = max(s.stat().st_mtime for s in sources)
         else:
             src = repo_path / build["source"]
             if not src.exists():
                 raise FileNotFoundError(f"Missing Java source: {src}")
-            sources = [src]
+            if "rewrite_prefix" in build or "inputs" in build:
+                data_dir = entry_run_dir / f"{ekey}_data"
+                for inp in build.get("inputs", []):
+                    inp_src = repo_path / inp
+                    if not inp_src.exists():
+                        raise FileNotFoundError(f"Missing Java input: {inp_src}")
+                    copy_file(inp_src, data_dir / inp)
+                text = src.read_text(encoding="utf-8")
+                prefix = build.get("rewrite_prefix")
+                if prefix:
+                    text = text.replace(prefix, f"{data_dir.as_posix().rstrip('/')}/")
+                src_stage = entry_run_dir / f"{ekey}_java_src" / src.name
+                src_stage.parent.mkdir(parents=True, exist_ok=True)
+                src_stage.write_text(text, encoding="utf-8")
+                sources = [src_stage]
+                compile_cwd = src_stage.parent
+            else:
+                sources = [src]
+                compile_cwd = src.parent
             default_main = src.stem
-            compile_cwd = src.parent
+            max_mtime = src.stat().st_mtime
 
         main_class = build.get("main_class", default_main)
+        preview_flags: list[str] = []
+        compile_preview_flags: list[str] = []
+        if build.get("instance_main"):
+            jver = _java_major_version()
+            if 0 < jver < 25:
+                compile_preview_flags = ["--release", str(jver), "--enable-preview"]
+                preview_flags = ["--enable-preview"]
+
         marker = classes_dir / ".built"
-        if not skip_build and (rebuild or not marker.exists()):
+        needs_compile = (
+            rebuild
+            or not marker.exists()
+            or max_mtime > marker.stat().st_mtime
+        )
+        if not skip_build and needs_compile:
             print(f"[build] Java: {entry['label']} (Day {day} Part {part})")
             if classes_dir.exists():
                 shutil.rmtree(classes_dir)
             classes_dir.mkdir(parents=True, exist_ok=True)
             flags = build.get("flags", [])
             run_cmd(
-                ["javac", *flags, "-d", str(classes_dir), *(str(s) for s in sources)],
+                [
+                    "javac",
+                    *compile_preview_flags,
+                    *flags,
+                    "-d",
+                    str(classes_dir),
+                    *(str(s) for s in sources),
+                ],
                 cwd=compile_cwd,
             )
             marker.write_text("ok\n", encoding="utf-8")
-        return ["java", "-cp", str(classes_dir), main_class, *extra_args]
+        return ["java", *preview_flags, "-cp", str(classes_dir), main_class, *extra_args]
 
     if btype == "kotlin_build":
         src = repo_path / build["source"]
