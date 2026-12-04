@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-04T09:50:08Z",
+  "generated_at": "2026-12-04T09:58:09Z",
   "environment": {
     "runner": "GitHub Actions",
     "os": "Ubuntu 26.04.1 LTS",
     "kernel": "7.0.0-1020-azure",
-    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
     "cores": 4,
     "memory": "15.6 GiB",
     "toolchains": {
@@ -46,26 +46,26 @@
     "m3m0ka": {
       "name": "M3M0KA",
       "url": "https://github.com/M3M0KA/AdventOfCode.git",
-      "sha": "8dd2536",
-      "full_sha": "8dd2536a37c73c15391bef9a42adab063344babc7fc02914792905fbcbf4d697",
+      "sha": "410733f",
+      "full_sha": "410733ff68f87f24d9acdc5cd87ccbaf36830a7a78abd5635ae27af09625642d",
       "commit_date": "2026-12-04",
-      "commit_message": "added the inputs for benchmark from etwas"
+      "commit_message": "Update README with languages for each day"
     },
     "elifoxcoder": {
       "name": "Elifoxcoder",
       "url": "https://github.com/Elifoxcoder/advent-of-code.git",
-      "sha": "eb04113",
-      "full_sha": "eb04113eba57a82c3253a50e1e7799aab2c5028a",
+      "sha": "d9c4dbe",
+      "full_sha": "d9c4dbe3b7863b46cce011e62741939b9171e729",
       "commit_date": "2026-12-04",
-      "commit_message": "Day 4"
+      "commit_message": "Day3 Part 2"
     },
     "gtx555": {
       "name": "GTX555",
       "url": "https://github.com/GTX555/adventofcode.git",
-      "sha": "e9d0035",
-      "full_sha": "e9d00352d4c3ef9e0d7bd044f0eeed246f7df743",
+      "sha": "31e706a",
+      "full_sha": "31e706a1e23b326f0aafc36e7afa367600f85fad",
       "commit_date": "2026-12-04",
-      "commit_message": "Fix day1 submodule entry and track day1 files normally"
+      "commit_message": "tag 2 part 1/2 fertig"
     }
   },
   "puzzles": [
@@ -1146,6 +1146,46 @@
           "relative": 10.558273312369781
         },
         {
+          "contestant": "gtx555",
+          "label": "GTX555 (Python)",
+          "language": "Python 3",
+          "status": "ranked",
+          "mean": 0.012953298034334758,
+          "stddev": 0.000154856459377037,
+          "min": 0.012758223,
+          "max": 0.01458451,
+          "runs": 233,
+          "output": "3773",
+          "best_timestamp": "2026-12-04T09:58:09Z",
+          "best_commit": "31e706a",
+          "best_full_sha": "31e706a1e23b326f0aafc36e7afa367600f85fad",
+          "best_cpu": "AMD EPYC 7763 64-Core Processor",
+          "history": [
+            {
+              "timestamp": "2026-12-04T09:58:09Z",
+              "mean": 0.012953298034334758,
+              "stddev": 0.000154856459377037,
+              "min": 0.012758223,
+              "max": 0.01458451,
+              "runs": 233,
+              "output": "3773",
+              "language": "Python 3",
+              "label": "GTX555 (Python)",
+              "commit": "31e706a",
+              "full_sha": "31e706a1e23b326f0aafc36e7afa367600f85fad",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "c9ba0210b2213509",
+              "build_hash": "767c19733e317250",
+              "is_best": true
+            }
+          ],
+          "complexity": "O(N)",
+          "complexity_note": "Builds 6N repeating color list + single linear scan matching N items (<= 6 steps each)",
+          "rank": 3,
+          "relative": 12.68487718520376
+        },
+        {
           "contestant": "elifoxcoder",
           "label": "Elifoxcoder (HolyPHP)",
           "language": "HolyPHP",
@@ -1395,6 +1435,46 @@
           "complexity_note": "N greedy steps checking 6 fixed colors each iteration",
           "rank": 2,
           "relative": 12.192602409247977
+        },
+        {
+          "contestant": "gtx555",
+          "label": "GTX555 (Python)",
+          "language": "Python 3",
+          "status": "ranked",
+          "mean": 0.013478265656108586,
+          "stddev": 0.00017703226672533023,
+          "min": 0.013254357000000001,
+          "max": 0.014657526,
+          "runs": 221,
+          "output": "6151",
+          "best_timestamp": "2026-12-04T09:58:09Z",
+          "best_commit": "31e706a",
+          "best_full_sha": "31e706a1e23b326f0aafc36e7afa367600f85fad",
+          "best_cpu": "AMD EPYC 7763 64-Core Processor",
+          "history": [
+            {
+              "timestamp": "2026-12-04T09:58:09Z",
+              "mean": 0.013478265656108586,
+              "stddev": 0.00017703226672533023,
+              "min": 0.013254357000000001,
+              "max": 0.014657526,
+              "runs": 221,
+              "output": "6151",
+              "language": "Python 3",
+              "label": "GTX555 (Python)",
+              "commit": "31e706a",
+              "full_sha": "31e706a1e23b326f0aafc36e7afa367600f85fad",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "4ce4816a9ff7d8eb",
+              "build_hash": "18a07a3939fb01e9",
+              "is_best": true
+            }
+          ],
+          "complexity": "O(N log N)",
+          "complexity_note": "Sorts N chars by reverse color order (O(N log N)) + 6N linear scan",
+          "rank": 3,
+          "relative": 15.306297746382626
         }
       ]
     },
@@ -2065,6 +2145,24 @@
           "best_full_sha": "eb04113eba57a82c3253a50e1e7799aab2c5028a",
           "best_cpu": "AMD EPYC 9V45 96-Core Processor",
           "history": [
+            {
+              "timestamp": "2026-12-04T09:58:09Z",
+              "mean": 0.0061428990373443996,
+              "stddev": 0.0001591820664709345,
+              "min": 0.005998957,
+              "max": 0.007741289,
+              "runs": 482,
+              "output": "8048",
+              "language": "HolyPHP",
+              "label": "Elifoxcoder (HolyPHP)",
+              "commit": "d9c4dbe",
+              "full_sha": "d9c4dbe3b7863b46cce011e62741939b9171e729",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "0dac7f7879225b9f",
+              "build_hash": "77a87448143ccae0",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-04T09:50:08Z",
               "mean": 0.0038774642177215194,

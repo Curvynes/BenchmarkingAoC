@@ -1561,6 +1561,23 @@
       "runner": "GitHub Actions",
       "source_sig": "bbf1f159243437d8",
       "build_hash": "77a87448143ccae0"
+    },
+    {
+      "timestamp": "2026-12-04T09:58:09Z",
+      "mean": 0.0061428990373443996,
+      "stddev": 0.0001591820664709345,
+      "min": 0.005998957,
+      "max": 0.007741289,
+      "runs": 482,
+      "output": "8048",
+      "language": "HolyPHP",
+      "label": "Elifoxcoder (HolyPHP)",
+      "commit": "d9c4dbe",
+      "full_sha": "d9c4dbe3b7863b46cce011e62741939b9171e729",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions",
+      "source_sig": "0dac7f7879225b9f",
+      "build_hash": "77a87448143ccae0"
     }
   ],
   "4:2:m3m0ka": [
@@ -1580,6 +1597,44 @@
       "runner": "GitHub Actions",
       "source_sig": "5f0e05a7527780e1",
       "build_hash": "93fd8f1de4978a1f"
+    }
+  ],
+  "2:1:gtx555": [
+    {
+      "timestamp": "2026-12-04T09:58:09Z",
+      "mean": 0.012953298034334758,
+      "stddev": 0.000154856459377037,
+      "min": 0.012758223,
+      "max": 0.01458451,
+      "runs": 233,
+      "output": "3773",
+      "language": "Python 3",
+      "label": "GTX555 (Python)",
+      "commit": "31e706a",
+      "full_sha": "31e706a1e23b326f0aafc36e7afa367600f85fad",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions",
+      "source_sig": "c9ba0210b2213509",
+      "build_hash": "767c19733e317250"
+    }
+  ],
+  "2:2:gtx555": [
+    {
+      "timestamp": "2026-12-04T09:58:09Z",
+      "mean": 0.013478265656108586,
+      "stddev": 0.00017703226672533023,
+      "min": 0.013254357000000001,
+      "max": 0.014657526,
+      "runs": 221,
+      "output": "6151",
+      "language": "Python 3",
+      "label": "GTX555 (Python)",
+      "commit": "31e706a",
+      "full_sha": "31e706a1e23b326f0aafc36e7afa367600f85fad",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions",
+      "source_sig": "4ce4816a9ff7d8eb",
+      "build_hash": "18a07a3939fb01e9"
     }
   ]
 }

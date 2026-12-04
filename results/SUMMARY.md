@@ -2,9 +2,9 @@
 
 ## Environment & Revisions
 
-- **Generated:** 2026-12-04T09:50:08Z
+- **Generated:** 2026-12-04T09:58:09Z
 - **Environment:** GitHub Actions — Ubuntu 26.04.1 LTS (`Linux 7.0.0-1020-azure`)
-- **CPU:** AMD EPYC 9V45 96-Core Processor (4 vCPU, 15.6 GiB)
+- **CPU:** AMD EPYC 7763 64-Core Processor (4 vCPU, 15.6 GiB)
 - **Toolchains:** `hyperfine`: hyperfine 1.19.0, `python3`: Python 3.14.4, `ruby`: ruby 3.3.8 (2025-04-09 revision b200bad6cd) [x86_64-linux-gnu], `ruby-yjit`: ruby 4.0.10 (2026-11-19 revision a704b7cd95) +YJIT +PRISM [x86_64-linux], `lci`: lci v0.11.2, `gcc`: gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, `g++`: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0, `php`: PHP 8.5.4 (cli) (built: Nov 19 2026 00:22:49) (NTS), `hphp`: HolyPHP 1.1.3, `lua5.4`: Lua 5.4.8  Copyright (C) 1994-2025 Lua.org, PUC-Rio, `hcc`: hcc v0.0.17-beta, `nasm`: NASM version 3.01, `go`: go version go1.26.11 linux/amd64, `node`: v24.22.3, `bun`: 1.4.5, `sbcl`: SBCL 2.6.0.debian, `elixir`: Elixir 1.18.3 (compiled with Erlang/OTP 27), `crystal`: Crystal 1.22.3 [3462c0774] (2026-11-13), `rustc`: rustc 1.100.1 (20ddd0171 2026-11-25), `zig`: 0.17.1, `java`: openjdk version "25.0.5.1" 2026-11-17 LTS, `javac`: javac 25.0.5.1, `kotlinc`: info: kotlinc-jvm 2.5.0 (JRE 25.0.5.1+2-LTS), `dotnet`: 11.0.100
 
 ### Contestant Repositories
@@ -12,9 +12,9 @@
 | Contestant | Repository | Commit | Last Commit Date |
 |---|---|---|---|
 | Curvynes | https://github.com/Curvynes/AdventOfCode26.git | `d9a747c` | 2026-12-04 |
-| M3M0KA | https://github.com/M3M0KA/AdventOfCode.git | `8dd2536` | 2026-12-04 |
-| Elifoxcoder | https://github.com/Elifoxcoder/advent-of-code.git | `eb04113` | 2026-12-04 |
-| GTX555 | https://github.com/GTX555/adventofcode.git | `e9d0035` | 2026-12-04 |
+| M3M0KA | https://github.com/M3M0KA/AdventOfCode.git | `410733f` | 2026-12-04 |
+| Elifoxcoder | https://github.com/Elifoxcoder/advent-of-code.git | `d9c4dbe` | 2026-12-04 |
+| GTX555 | https://github.com/GTX555/adventofcode.git | `31e706a` | 2026-12-04 |
 
 ## Day 1 — Part 1
 
@@ -40,6 +40,7 @@
 |---|---|---|---|---|---|---|---|
 | M3M0KA (Lua) *(best of 6)* | Lua 5.4 | `~O(N)` | 1.02 ms ± 318.5 µs | 878.0 µs | 3.31 ms | 1.00x (fastest) | `3681` |
 | Curvynes (Python) *(best of 6)* | Python 3 | `~O(N)` | 10.78 ms ± 184.1 µs | 10.53 ms | 11.64 ms | 10.56x | `3773` |
+| GTX555 (Python) | Python 3 | `~O(N)` | 12.95 ms ± 154.9 µs | 12.76 ms | 14.58 ms | 12.68x | `3773` |
 | Elifoxcoder (HolyPHP) | HolyPHP | — | — | — | — | **Error** (Verify failed: empty stdout) | — |
 
 ## Day 2 — Part 2
@@ -48,6 +49,7 @@
 |---|---|---|---|---|---|---|---|
 | M3M0KA (Lua) *(best of 6)* | Lua 5.4 | `~O(N)` | 880.6 µs ± 42.9 µs | 801.2 µs | 1.83 ms | 1.00x (fastest) | `5935` |
 | Curvynes (Python) *(best of 6)* | Python 3 | `~O(N)` | 10.74 ms ± 565.3 µs | 9.86 ms | 16.41 ms | 12.19x | `6151` |
+| GTX555 (Python) | Python 3 | `~O(N log N)` | 13.48 ms ± 177.0 µs | 13.25 ms | 14.66 ms | 15.31x | `6151` |
 
 ## Day 3 — Part 1
 
@@ -69,7 +71,7 @@
 | Contestant | Language | Complexity | Mean ± σ | Min | Max | Relative | Verified Output |
 |---|---|---|---|---|---|---|---|
 | M3M0KA (HolyC) | HolyC | `~O(N·L²)` | 776.9 µs ± 37.1 µs | 722.4 µs | 1.69 ms | 1.00x (fastest) | `7973` |
-| Elifoxcoder (HolyPHP) | HolyPHP | `~O(N·L²)` | 3.88 ms ± 125.5 µs | 3.69 ms | 5.09 ms | 4.99x | `8048` |
+| Elifoxcoder (HolyPHP) *(best of 2)* | HolyPHP | `~O(N·L²)` | 3.88 ms ± 125.5 µs | 3.69 ms | 5.09 ms | 4.99x | `8048` |
 | Curvynes (Ruby) *(best of 3)* | Ruby | `~O(N·L²)` | 12.67 ms ± 755.7 µs | 11.80 ms | 19.11 ms | 16.30x | `7931` |
 
 ## Day 4 — Part 2
