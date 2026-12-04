@@ -131,8 +131,8 @@
       "contestant": "codeofconduct108",
       "label": "CodeOfConduct108 (Java)",
       "language": "Java",
-      "complexity": "O(N log N)",
-      "complexity_note": "HashMap frequency count + full stream sorted() over unique entries",
+      "complexity": "O(N)",
+      "complexity_note": "Fixed int[1000] frequency array + byte-level ASCII parse + 3 passes over 0..999",
       "build": {
         "type": "java_build",
         "source": "src/main/java/day1/part1/App.java",
@@ -214,8 +214,8 @@
       "contestant": "codeofconduct108",
       "label": "CodeOfConduct108 (Java)",
       "language": "Java",
-      "complexity": "O(N log N)",
-      "complexity_note": "HashMap frequency count + full stream sorted() by count then key",
+      "complexity": "O(N)",
+      "complexity_note": "Fixed int[1000] frequency array + byte-level ASCII parse + 3 passes over 0..999",
       "build": {
         "type": "java_build",
         "source": "src/main/java/day1/part2/App.java",
@@ -291,7 +291,7 @@
       "label": "CodeOfConduct108 (Java)",
       "language": "Java",
       "complexity": "O(N)",
-      "complexity_note": "Single pass over N instructions with O(1) modular color distance",
+      "complexity_note": "128-byte color lookup table + single byte pass with O(1) modular distance",
       "build": {
         "type": "java_build",
         "source": "src/main/java/day2/part1/App.java",
@@ -351,7 +351,7 @@
       "label": "CodeOfConduct108 (Java)",
       "language": "Java",
       "complexity": "O(N)",
-      "complexity_note": "Counts 6 colors + N greedy steps checking 6 distances",
+      "complexity_note": "128-byte lookup table + 6-color counts + N greedy steps",
       "build": {
         "type": "java_build",
         "source": "src/main/java/day2/part2/App.java",
@@ -413,12 +413,11 @@
       "label": "CodeOfConduct108 (Java)",
       "language": "Java",
       "complexity": "O(N√N)",
-      "complexity_note": "N = HxW grid cells; checks axis-aligned (row, col, size) up to min(H, W) -> O(N^1.5)",
+      "complexity_note": "Sparse tree list + checks same-row tree pairs (a, b) with O(1) corner lookup -> O(T*W) <= O(N^1.5)",
       "build": {
         "type": "java_build",
         "source": "src/main/java/day3/part1/App.java",
         "main_class": "day3.part1.App",
-        "instance_main": true,
         "rewrite_prefix": "/home/schon/dev/adventofcode/",
         "inputs": ["src/main/java/day3/part1/file.txt"]
       }
@@ -459,12 +458,11 @@
       "label": "CodeOfConduct108 (Java)",
       "language": "Java",
       "complexity": "O(N²)",
-      "complexity_note": "N = HxW grid cells; loops (row, col, size, k) over rotated squares -> O(H * W * min(H, W)^2) = O(N^2)",
+      "complexity_note": "Sparse row-indexed tree list + checks tree pairs (a, b) with O(1) rotated-corner lookup -> O(T^2) <= O(N^2)",
       "build": {
         "type": "java_build",
         "source": "src/main/java/day3/part2/App.java",
         "main_class": "day3.part2.App",
-        "instance_main": true,
         "rewrite_prefix": "/home/schon/dev/adventofcode/",
         "inputs": ["src/main/java/day3/part2/file.txt"]
       }
@@ -521,13 +519,12 @@
       "contestant": "codeofconduct108",
       "label": "CodeOfConduct108 (Java)",
       "language": "Java",
-      "complexity": "O(N·L³)",
-      "complexity_note": "N barcodes of length L; tests len 1..L with nested (i, j) pairs and no early break -> O(N) for bounded L",
+      "complexity": "O(N·L²)",
+      "complexity_note": "N barcodes of length L; tests period 1..L per barcode with labeled continue early exit -> O(N) for bounded L",
       "build": {
         "type": "java_build",
         "source": "src/main/java/day4/part1/App.java",
         "main_class": "day4.part1.App",
-        "instance_main": true,
         "rewrite_prefix": "/home/schon/dev/adventofcode/",
         "inputs": ["src/main/java/day4/part1/file.txt"]
       }
@@ -584,13 +581,12 @@
       "contestant": "codeofconduct108",
       "label": "CodeOfConduct108 (Java)",
       "language": "Java",
-      "complexity": "O(N² log N)",
-      "complexity_note": "Concatenates file into N chars (~24k); tests len 1..P with nested (i, j) pairs and no early break -> O(N^2 log N)",
+      "complexity": "O(N²)",
+      "complexity_note": "Compacts byte[] in place (~20k chars); tests periods 1..N with labeled continue early exit -> worst-case O(N^2)",
       "build": {
         "type": "java_build",
         "source": "src/main/java/day4/part2/App.java",
         "main_class": "day4.part2.App",
-        "instance_main": true,
         "rewrite_prefix": "/home/schon/dev/adventofcode/",
         "inputs": ["src/main/java/day4/part2/file.txt"]
       }
