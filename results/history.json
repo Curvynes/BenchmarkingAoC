@@ -1505,6 +1505,23 @@
       "runner": "GitHub Actions",
       "source_sig": "0dadcbff1dbf297d",
       "build_hash": "4e0d5ee4136e8d29"
+    },
+    {
+      "timestamp": "2026-12-04T08:22:38Z",
+      "mean": 0.04439132612121212,
+      "stddev": 0.00024121425960123085,
+      "min": 0.044017805,
+      "max": 0.044937092000000005,
+      "runs": 66,
+      "output": "7931",
+      "language": "Ruby",
+      "label": "Curvynes (Ruby)",
+      "commit": "d70233a",
+      "full_sha": "d70233af90425e1894f978cc1914801ae77b91f5",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "runner": "GitHub Actions",
+      "source_sig": "a0cd6f81e69332ab",
+      "build_hash": "4e0d5ee4136e8d29"
     }
   ]
 }

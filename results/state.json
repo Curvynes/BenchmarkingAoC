@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T08:07:55Z",
+  "generated_at": "2026-12-04T08:22:38Z",
   "environment": {
     "runner": "GitHub Actions",
     "os": "Ubuntu 26.04.1 LTS",
@@ -37,10 +37,10 @@
     "curvynes": {
       "name": "Curvynes",
       "url": "https://github.com/Curvynes/AdventOfCode26.git",
-      "sha": "5378703",
-      "full_sha": "5378703ec0e0178a23e5dff2e5d16d31b8fefcef",
+      "sha": "d70233a",
+      "full_sha": "d70233af90425e1894f978cc1914801ae77b91f5",
       "commit_date": "2026-12-04",
-      "commit_message": "Day4 Puzzle1 Finished"
+      "commit_message": "Optimized Day4 Puzzle1 for faster runtime"
     },
     "m3m0ka": {
       "name": "M3M0KA",
@@ -61,10 +61,10 @@
     "gtx555": {
       "name": "GTX555",
       "url": "https://github.com/GTX555/adventofcode.git",
-      "sha": "5c22167",
-      "full_sha": "5c22167e2f7b06c502f33d385b757a8100a98099",
-      "commit_date": "2026-12-03",
-      "commit_message": "tag 1 part 1 v2 optimize2"
+      "sha": "e9d0035",
+      "full_sha": "e9d00352d4c3ef9e0d7bd044f0eeed246f7df743",
+      "commit_date": "2026-12-04",
+      "commit_message": "Fix day1 submodule entry and track day1 files normally"
     }
   },
   "puzzles": [
@@ -2051,17 +2051,35 @@
           "label": "Curvynes (Ruby)",
           "language": "Ruby",
           "status": "ranked",
-          "mean": 0.04975978057377049,
-          "stddev": 0.001165488225344061,
-          "min": 0.048727884000000006,
-          "max": 0.056282835,
-          "runs": 61,
+          "mean": 0.04439132612121212,
+          "stddev": 0.00024121425960123085,
+          "min": 0.044017805,
+          "max": 0.044937092000000005,
+          "runs": 66,
           "output": "7931",
-          "best_timestamp": "2026-12-04T08:07:55Z",
-          "best_commit": "5378703",
-          "best_full_sha": "5378703ec0e0178a23e5dff2e5d16d31b8fefcef",
+          "best_timestamp": "2026-12-04T08:22:38Z",
+          "best_commit": "d70233a",
+          "best_full_sha": "d70233af90425e1894f978cc1914801ae77b91f5",
           "best_cpu": "Intel(R) Xeon(R) 6975P-C",
           "history": [
+            {
+              "timestamp": "2026-12-04T08:22:38Z",
+              "mean": 0.04439132612121212,
+              "stddev": 0.00024121425960123085,
+              "min": 0.044017805,
+              "max": 0.044937092000000005,
+              "runs": 66,
+              "output": "7931",
+              "language": "Ruby",
+              "label": "Curvynes (Ruby)",
+              "commit": "d70233a",
+              "full_sha": "d70233af90425e1894f978cc1914801ae77b91f5",
+              "cpu": "Intel(R) Xeon(R) 6975P-C",
+              "runner": "GitHub Actions",
+              "source_sig": "a0cd6f81e69332ab",
+              "build_hash": "4e0d5ee4136e8d29",
+              "is_best": true
+            },
             {
               "timestamp": "2026-12-04T08:07:55Z",
               "mean": 0.04975978057377049,
@@ -2078,7 +2096,7 @@
               "runner": "GitHub Actions",
               "source_sig": "0dadcbff1dbf297d",
               "build_hash": "4e0d5ee4136e8d29",
-              "is_best": true
+              "is_best": false
             }
           ],
           "complexity": "O(N\u00b7L\u00b2)",

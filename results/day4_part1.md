@@ -1,3 +1,3 @@
 | Command | Mean [ms] | Min [ms] | Max [ms] | Relative |
 |:---|---:|---:|---:|---:|
-| `Curvynes (Ruby)` | 49.8 ± 1.2 | 48.7 | 56.3 | 1.00 |
+| `Curvynes (Ruby)` | 44.4 ± 0.2 | 44.0 | 44.9 | 1.00 |
