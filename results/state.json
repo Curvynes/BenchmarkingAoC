@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-04T11:09:26Z",
+  "generated_at": "2026-12-04T11:45:08Z",
   "environment": {
     "runner": "GitHub Actions",
     "os": "Ubuntu 26.04.1 LTS",
     "kernel": "7.0.0-1020-azure",
-    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
     "cores": 4,
     "memory": "15.6 GiB",
     "toolchains": {
@@ -38,10 +38,10 @@
     "curvynes": {
       "name": "Curvynes",
       "url": "https://github.com/Curvynes/AdventOfCode26.git",
-      "sha": "244bd4f",
-      "full_sha": "244bd4fbf53c2a25239a4c3adbd6393dafb858b6",
+      "sha": "ee5e13c",
+      "full_sha": "ee5e13c87d75ba942a9af38183a73d3fad4f4829",
       "commit_date": "2026-12-04",
-      "commit_message": "Reformatted code"
+      "commit_message": "Fixed the aftermath of the merge conflict"
     },
     "m3m0ka": {
       "name": "M3M0KA",
@@ -372,17 +372,35 @@
           "label": "Curvynes (LOLCODE)",
           "language": "LOLCODE",
           "status": "ranked",
-          "mean": 0.007825231002624677,
-          "stddev": 0.00024644678953842633,
-          "min": 0.007622909000000001,
-          "max": 0.011062658000000001,
-          "runs": 381,
+          "mean": 0.002960531080082134,
+          "stddev": 5.968221496649603e-05,
+          "min": 0.0028740700000000003,
+          "max": 0.0033475780000000004,
+          "runs": 974,
           "output": "281965740",
-          "best_timestamp": "2026-12-04T11:09:26Z",
-          "best_commit": "244bd4f",
-          "best_full_sha": "244bd4fbf53c2a25239a4c3adbd6393dafb858b6",
-          "best_cpu": "AMD EPYC 9V74 80-Core Processor",
+          "best_timestamp": "2026-12-04T11:45:08Z",
+          "best_commit": "ee5e13c",
+          "best_full_sha": "ee5e13c87d75ba942a9af38183a73d3fad4f4829",
+          "best_cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
           "history": [
+            {
+              "timestamp": "2026-12-04T11:45:08Z",
+              "mean": 0.002960531080082134,
+              "stddev": 5.968221496649603e-05,
+              "min": 0.0028740700000000003,
+              "max": 0.0033475780000000004,
+              "runs": 974,
+              "output": "281965740",
+              "language": "LOLCODE",
+              "label": "Curvynes (LOLCODE)",
+              "commit": "ee5e13c",
+              "full_sha": "ee5e13c87d75ba942a9af38183a73d3fad4f4829",
+              "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+              "runner": "GitHub Actions",
+              "source_sig": "3f05c2352778bea6",
+              "build_hash": "fad1b98eeb635690",
+              "is_best": true
+            },
             {
               "timestamp": "2026-12-04T11:09:26Z",
               "mean": 0.007825231002624677,
@@ -399,14 +417,14 @@
               "runner": "GitHub Actions",
               "source_sig": "1bcb642508161db8",
               "build_hash": "fad1b98eeb635690",
-              "is_best": true
+              "is_best": false
             }
           ],
           "complexity": "O(N)",
           "complexity_note": "Fixed 1000-slot BUKKIT frequency table + single byte-by-byte pass + O(1) top-3 scan over 0..999",
           "id": "curvynes-lolcode",
           "rank": 4,
-          "relative": 11.477768070439158
+          "relative": 4.342400766330358
         },
         {
           "contestant": "curvynes",
