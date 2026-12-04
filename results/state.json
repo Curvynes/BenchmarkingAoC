@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-03T16:17:30Z",
+  "generated_at": "2026-12-04T08:07:55Z",
   "environment": {
     "runner": "GitHub Actions",
     "os": "Ubuntu 26.04.1 LTS",
-    "kernel": "7.0.0-1020-azure",
-    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "kernel": "7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
     "cores": 4,
-    "memory": "15.6 GiB",
+    "memory": "15.3 GiB",
     "toolchains": {
       "hyperfine": "hyperfine 1.19.0",
       "python3": "Python 3.14.4",
@@ -15,7 +15,7 @@
       "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
       "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
       "php": "PHP 8.5.4 (cli) (built: Nov 19 2026 00:22:49) (NTS)",
-      "hphp": "HolyPHP 1.1.2",
+      "hphp": "HolyPHP 1.1.3",
       "lua5.4": "Lua 5.4.8  Copyright (C) 1994-2025 Lua.org, PUC-Rio",
       "hcc": "hcc v0.0.17-beta",
       "nasm": "NASM version 3.01",
@@ -37,10 +37,10 @@
     "curvynes": {
       "name": "Curvynes",
       "url": "https://github.com/Curvynes/AdventOfCode26.git",
-      "sha": "6d55b2d",
-      "full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
-      "commit_date": "2026-12-03",
-      "commit_message": "Optimized Day1 Puzzle1"
+      "sha": "5378703",
+      "full_sha": "5378703ec0e0178a23e5dff2e5d16d31b8fefcef",
+      "commit_date": "2026-12-04",
+      "commit_message": "Day4 Puzzle1 Finished"
     },
     "m3m0ka": {
       "name": "M3M0KA",
@@ -2039,6 +2039,52 @@
           "hall_of_shame": "x86-64 NASM assembly losing to Go (brute-force O(T\u00b7N) vector sweep)",
           "rank": 2,
           "relative": 12.351448202427175
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "part": 1,
+      "entries": [
+        {
+          "contestant": "curvynes",
+          "label": "Curvynes (Ruby)",
+          "language": "Ruby",
+          "status": "ranked",
+          "mean": 0.04975978057377049,
+          "stddev": 0.001165488225344061,
+          "min": 0.048727884000000006,
+          "max": 0.056282835,
+          "runs": 61,
+          "output": "7931",
+          "best_timestamp": "2026-12-04T08:07:55Z",
+          "best_commit": "5378703",
+          "best_full_sha": "5378703ec0e0178a23e5dff2e5d16d31b8fefcef",
+          "best_cpu": "Intel(R) Xeon(R) 6975P-C",
+          "history": [
+            {
+              "timestamp": "2026-12-04T08:07:55Z",
+              "mean": 0.04975978057377049,
+              "stddev": 0.001165488225344061,
+              "min": 0.048727884000000006,
+              "max": 0.056282835,
+              "runs": 61,
+              "output": "7931",
+              "language": "Ruby",
+              "label": "Curvynes (Ruby)",
+              "commit": "5378703",
+              "full_sha": "5378703ec0e0178a23e5dff2e5d16d31b8fefcef",
+              "cpu": "Intel(R) Xeon(R) 6975P-C",
+              "runner": "GitHub Actions",
+              "source_sig": "0dadcbff1dbf297d",
+              "build_hash": "4e0d5ee4136e8d29",
+              "is_best": true
+            }
+          ],
+          "complexity": "O(N\u00b7L\u00b2)",
+          "complexity_note": "N barcodes of length L (<= 8); tests period 1..L per barcode -> O(N) for bounded L",
+          "rank": 1,
+          "relative": 1.0
         }
       ]
     }

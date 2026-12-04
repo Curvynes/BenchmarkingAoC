@@ -1487,5 +1487,24 @@
       "cpu": "AMD EPYC 9V45 96-Core Processor",
       "runner": "GitHub Actions"
     }
+  ],
+  "4:1:curvynes": [
+    {
+      "timestamp": "2026-12-04T08:07:55Z",
+      "mean": 0.04975978057377049,
+      "stddev": 0.001165488225344061,
+      "min": 0.048727884000000006,
+      "max": 0.056282835,
+      "runs": 61,
+      "output": "7931",
+      "language": "Ruby",
+      "label": "Curvynes (Ruby)",
+      "commit": "5378703",
+      "full_sha": "5378703ec0e0178a23e5dff2e5d16d31b8fefcef",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "runner": "GitHub Actions",
+      "source_sig": "0dadcbff1dbf297d",
+      "build_hash": "4e0d5ee4136e8d29"
+    }
   ]
 }
