@@ -88,6 +88,7 @@ Add entries to [`benchmarks.json`](benchmarks.json) under `"puzzles"`. Supported
 - `python_copy`: Copies a `.py` file and stages inputs, rewriting hardcoded `C:\AdventOfCode26\...` paths automatically.
 - `ruby_copy`: Stages a `.rb` file for `ruby-yjit --disable-gems --yjit`.
 - `lolcode_copy`: Stages a `.lol` file for `lci`.
+- `lolcode_build`: Compiles a `.lol` file to C via `scripts/lolc.py` and builds a native binary with `gcc -O3 -march=native`.
 - `php_copy`: Stages a `.php` file for `php`.
 - `lua_copy`: Stages a `.lua` file for `lua5.4`.
 - `js_copy` / `ts_copy`: Stages a `.js` or `.ts` file (defaults to `node` for JS and `bun` for TS; override with `"runtime"`).

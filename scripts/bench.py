@@ -332,6 +332,25 @@ def build_and_stage_entry(
             bin_path.chmod(0o755)
         return [str(bin_path), *extra_args]
 
+    if btype == "lolcode_build":
+        src = repo_path / build["source"]
+        if not src.exists():
+            raise FileNotFoundError(f"Missing LOLCODE source: {src}")
+        staged_lol = entry_run_dir / f"{ekey}_d{day}_p{part}.lol"
+        _stage_script_with_inputs(src, staged_lol, build, repo_path, ekey, entry_run_dir)
+        bin_path = bin_dir / f"{ekey}_lolcode"
+        needs_compile = (
+            rebuild
+            or not bin_path.exists()
+            or src.stat().st_mtime > bin_path.stat().st_mtime
+        )
+        if not skip_build and needs_compile:
+            print(f"[build] LOLCODE->C: {entry['label']} (Day {day} Part {part})")
+            compiler = WORKSPACE / "scripts" / "lolc.py"
+            run_cmd(["python3", str(compiler), str(staged_lol), "-o", str(bin_path)])
+            bin_path.chmod(0o755)
+        return [str(bin_path), *extra_args]
+
     if btype == "crystal_build":
         src = repo_path / build["source"]
         if not src.exists():
@@ -885,6 +904,7 @@ _BUILD_TOOL_MAP: dict[str, list[str]] = {
     "python_copy": ["python3"],
     "ruby_copy": ["ruby-yjit"],
     "lolcode_copy": ["lci"],
+    "lolcode_build": ["gcc", "python3"],
     "php_copy": ["php"],
     "lua_copy": ["lua5.4"],
     "js_copy": ["node"],
