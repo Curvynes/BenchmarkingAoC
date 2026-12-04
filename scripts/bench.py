@@ -1098,6 +1098,28 @@ def _relevant_tools_for_entry(
     return _BUILD_TOOL_MAP.get(build.get("type", ""), list(cur_versions.keys()))
 
 
+def _find_prev_error(
+    prev_state: dict[str, Any] | None,
+    day: int,
+    part: int,
+    contestant: str,
+    active_lang: str,
+) -> dict[str, Any] | None:
+    """Find a previous error record for (day, part, contestant, language) in state.json."""
+    if not prev_state:
+        return None
+    for pz in prev_state.get("puzzles", []):
+        if pz.get("day") == day and pz.get("part") == part:
+            for pe in pz.get("entries", []):
+                if (
+                    pe.get("contestant") == contestant
+                    and pe.get("status") == "error"
+                    and (pe.get("language") or active_lang) == active_lang
+                ):
+                    return pe
+    return None
+
+
 def entry_needs_benchmark(
     entry: dict[str, Any],
     repo_info: dict[str, Any],
@@ -1137,17 +1159,7 @@ def entry_needs_benchmark(
         return (True, f"new commit ({own_sha[:7]})", None)
 
     if prev_state:
-        prev_err: dict[str, Any] | None = None
-        for pz in prev_state.get("puzzles", []):
-            if pz.get("day") == day and pz.get("part") == part:
-                for pe in pz.get("entries", []):
-                    if (
-                        pe.get("contestant") == contestant
-                        and pe.get("status") == "error"
-                        and (pe.get("language") or active_lang) == active_lang
-                    ):
-                        prev_err = pe
-                        break
+        prev_err = _find_prev_error(prev_state, day, part, contestant, active_lang)
         if prev_err:
             prev_tools = prev_state.get("environment", {}).get("toolchains", {})
             rel_tools = _relevant_tools_for_entry(entry, cur_versions)
@@ -1712,6 +1724,11 @@ def main() -> int:
         action="store_true",
         help="Only build and benchmark submissions whose tracked files or build config changed",
     )
+    parser.add_argument(
+        "--entry",
+        type=str,
+        help="Force-benchmark only entries whose id or label matches this substring (case-insensitive)",
+    )
     args = parser.parse_args()
 
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
@@ -1738,10 +1755,11 @@ def main() -> int:
     state_file = RESULTS_DIR / "state.json"
     prev_state = (
         json.loads(state_file.read_text(encoding="utf-8"))
-        if args.changed_only and state_file.exists()
+        if (args.changed_only or args.entry) and state_file.exists()
         else None
     )
     cur_versions = get_tool_versions() if args.changed_only else {}
+    entry_filter = args.entry.strip().lower() if args.entry else ""
     any_failure = False
 
     for (day, part) in sorted(grouped.keys()):
@@ -1759,7 +1777,23 @@ def main() -> int:
                 active_labels.add(entry["label"])
                 src_state = get_entry_source_state(entry, repo_info)
                 entry_source_states[(day, part, entry["label"])] = src_state
-                if args.changed_only:
+                if entry_filter:
+                    matched = (
+                        entry_filter in _entry_key(entry).lower()
+                        or entry_filter in entry["label"].lower()
+                    )
+                    if not matched:
+                        print(f"[skip] {entry['label']}: filtered out by --entry")
+                        prev_err = _find_prev_error(
+                            prev_state, day, part, entry["contestant"], entry["language"]
+                        )
+                        if prev_err:
+                            error_entries[(day, part, entry["label"])] = prev_err.get(
+                                "reason", "Verify failed"
+                            )
+                        continue
+                    print(f"[queue] {entry['label']}: forced by --entry")
+                elif args.changed_only:
                     needed, reason, preserved_err = entry_needs_benchmark(
                         entry,
                         repo_info,

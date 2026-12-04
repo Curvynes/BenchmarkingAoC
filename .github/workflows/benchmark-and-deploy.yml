@@ -15,6 +15,11 @@ on:
         required: false
         default: false
         type: boolean
+      entry:
+        description: 'Force-rebenchmark only entries matching this id or label substring (e.g. curvynes-lolcode)'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -43,6 +48,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           INPUT_FORCE: ${{ inputs.force }}
+          INPUT_ENTRY: ${{ inputs.entry }}
         run: |
           python3 - <<'PY'
           import json
@@ -52,6 +58,7 @@ jobs:
 
           event_name = os.environ.get("EVENT_NAME", "")
           force_input = os.environ.get("INPUT_FORCE", "false").lower() == "true"
+          entry_input = os.environ.get("INPUT_ENTRY", "").strip()
 
           config = json.loads(Path("benchmarks.json").read_text(encoding="utf-8"))
           state_path = Path("results/state.json")
@@ -99,9 +106,9 @@ jobs:
               should_deploy = should_bench
               bench_mode = "all" if state_missing else "changed"
           elif event_name == "workflow_dispatch":
-              should_bench = force_input or sha_changed or state_missing
+              should_bench = bool(entry_input) or force_input or sha_changed or state_missing
               should_deploy = True
-              bench_mode = "all" if (force_input or state_missing) else "changed"
+              bench_mode = "entry" if entry_input else ("all" if (force_input or state_missing) else "changed")
           elif event_name == "push":
               should_bench = sha_changed or bench_config_changed or state_missing
               should_deploy = True
@@ -148,8 +155,12 @@ jobs:
 
       - name: Run Hyperfine benchmarks
         if: needs.check.outputs.should_bench == 'true'
+        env:
+          INPUT_ENTRY: ${{ github.event.inputs.entry }}
         run: |
-          if [ "${{ needs.check.outputs.bench_mode }}" = "all" ]; then
+          if [ "${{ needs.check.outputs.bench_mode }}" = "entry" ]; then
+            python3 scripts/bench.py --update --rebuild --allow-entry-errors --warmup 5 --runs 20 --entry "$INPUT_ENTRY"
+          elif [ "${{ needs.check.outputs.bench_mode }}" = "all" ]; then
             python3 scripts/bench.py --update --rebuild --allow-entry-errors --warmup 5 --runs 20
           else
             python3 scripts/bench.py --update --rebuild --changed-only --allow-entry-errors --warmup 5 --runs 20
