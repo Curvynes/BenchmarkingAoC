@@ -20,7 +20,7 @@ Run the setup script from PowerShell in `C:\BenchmarkingAoC`:
 This invokes [`scripts/install-toolchains.sh`](scripts/install-toolchains.sh) inside the `Debian` WSL2 distribution to install `hyperfine` and all supported language toolchains:
 
 - **Python** (`python3`)
-- **Ruby** (`ruby`)
+- **Ruby** (`ruby-yjit` — Ruby 4.0.10 with YJIT, plus system `ruby`)
 - **LOLCAT / LOLCODE** (`lci`, built from source)
 - **C** (`gcc`)
 - **C++** (`g++`)
@@ -86,7 +86,7 @@ python .\scripts\build_site.py
 Add entries to [`benchmarks.json`](benchmarks.json) under `"puzzles"`. Supported `"build.type"` values:
 
 - `python_copy`: Copies a `.py` file and stages inputs, rewriting hardcoded `C:\AdventOfCode26\...` paths automatically.
-- `ruby_copy`: Stages a `.rb` file for `ruby`.
+- `ruby_copy`: Stages a `.rb` file for `ruby-yjit --disable-gems --yjit`.
 - `lolcode_copy`: Stages a `.lol` file for `lci`.
 - `php_copy`: Stages a `.php` file for `php`.
 - `lua_copy`: Stages a `.lua` file for `lua5.4`.

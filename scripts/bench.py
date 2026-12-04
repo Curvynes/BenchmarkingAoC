@@ -188,7 +188,7 @@ def _stage_extra_args(
 
 _INTERPRETED_SPECS: dict[str, tuple[list[str], str]] = {
     "lua_copy": (["lua5.4"], ".lua"),
-    "ruby_copy": (["ruby"], ".rb"),
+    "ruby_copy": (["ruby-yjit", "--disable-gems", "--yjit"], ".rb"),
     "lolcode_copy": (["lci"], ".lol"),
     "php_copy": (["php"], ".php"),
     "lisp_copy": (["sbcl", "--script"], ".lisp"),
@@ -883,7 +883,7 @@ def _make_history_record(
 
 _BUILD_TOOL_MAP: dict[str, list[str]] = {
     "python_copy": ["python3"],
-    "ruby_copy": ["ruby"],
+    "ruby_copy": ["ruby-yjit"],
     "lolcode_copy": ["lci"],
     "php_copy": ["php"],
     "lua_copy": ["lua5.4"],
@@ -997,10 +997,12 @@ def get_entry_source_state(
         sig_parts.append(f"{rkey}:{rel_p}:{csha}")
 
     source_sig = hashlib.sha256("\n".join(sig_parts).encode("utf-8")).hexdigest()[:16]
-    build_payload = json.dumps(
-        {"language": entry.get("language", ""), "build": entry.get("build", {})},
-        sort_keys=True,
-    )
+    build = entry.get("build", {})
+    build_obj: dict[str, Any] = {"language": entry.get("language", ""), "build": build}
+    btype = build.get("type", "")
+    if btype == "ruby_copy" and "runtime" not in build:
+        build_obj["runner"] = _INTERPRETED_SPECS[btype][0]
+    build_payload = json.dumps(build_obj, sort_keys=True)
     build_hash = hashlib.sha256(build_payload.encode("utf-8")).hexdigest()[:16]
     return {
         "own_source_sha": own_sha,
@@ -1013,8 +1015,9 @@ def _relevant_tools_for_entry(
     entry: dict[str, Any], cur_versions: dict[str, str]
 ) -> list[str]:
     build = entry.get("build", {})
-    if build.get("runtime") == "ruby-yjit":
-        return ["ruby-yjit"]
+    runtime = build.get("runtime")
+    if runtime and runtime in cur_versions:
+        return [str(runtime)]
     return _BUILD_TOOL_MAP.get(build.get("type", ""), list(cur_versions.keys()))
 
 
@@ -1534,26 +1537,27 @@ def write_state_json(
                         item_dict["hall_of_shame"] = p["hall_of_shame"]
                     ranked_items.append(item_dict)
 
-        # Include any unexpected commands present in JSON exports
-        for label, r in hf_results.items():
-            if label in seen_labels:
-                continue
-            out_raw = verified_outputs.get((day, part, label), "")
-            out_last = strip_ansi(out_raw.splitlines()[-1]).strip() if out_raw else ""
-            ranked_items.append(
-                {
-                    "contestant": label.split()[0].lower(),
-                    "label": label,
-                    "language": "",
-                    "status": "ranked",
-                    "mean": r["mean"],
-                    "stddev": r.get("stddev") or 0.0,
-                    "min": r["min"],
-                    "max": r["max"],
-                    "runs": len(r.get("times", [])),
-                    "output": out_last,
-                }
-            )
+        # Include any unexpected commands present in JSON exports only when puzzle has no configured entries
+        if not cfgs:
+            for label, r in hf_results.items():
+                if label in seen_labels:
+                    continue
+                out_raw = verified_outputs.get((day, part, label), "")
+                out_last = strip_ansi(out_raw.splitlines()[-1]).strip() if out_raw else ""
+                ranked_items.append(
+                    {
+                        "contestant": label.split()[0].lower(),
+                        "label": label,
+                        "language": "",
+                        "status": "ranked",
+                        "mean": r["mean"],
+                        "stddev": r.get("stddev") or 0.0,
+                        "min": r["min"],
+                        "max": r["max"],
+                        "runs": len(r.get("times", [])),
+                        "output": out_last,
+                    }
+                )
 
         ranked_items.sort(key=lambda x: x["mean"])
         if ranked_items:
@@ -1568,6 +1572,10 @@ def write_state_json(
         if combined:
             puzzles_out.append({"day": day, "part": part, "entries": combined})
 
+    configured_hkeys = {
+        f"{p['day']}:{p['part']}:{_entry_key(p)}" for p in config["puzzles"]
+    }
+    history = {k: v for k, v in history.items() if k in configured_hkeys}
     save_history(history)
 
     repos_out = {
