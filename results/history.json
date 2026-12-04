@@ -1436,44 +1436,42 @@
       "runner": "GitHub Actions",
       "source_sig": "a0cd6f81e69332ab",
       "build_hash": "4e0d5ee4136e8d29"
-    }
-  ],
-  "4:1:curvynes-disable-gems": [
+    },
     {
-      "timestamp": "2026-12-04T08:41:54Z",
-      "mean": 0.025346577052631585,
-      "stddev": 0.000646083240437245,
-      "min": 0.024071444,
-      "max": 0.026777865,
-      "runs": 114,
+      "timestamp": "2026-12-04T08:48:53Z",
+      "mean": 0.01266762093574297,
+      "stddev": 0.0007556916613259089,
+      "min": 0.011801677,
+      "max": 0.019113766,
+      "runs": 249,
       "output": "7931",
-      "language": "Ruby (--disable-gems)",
-      "label": "Curvynes (Ruby --disable-gems)",
+      "language": "Ruby",
+      "label": "Curvynes (Ruby)",
       "commit": "d70233a",
       "full_sha": "d70233af90425e1894f978cc1914801ae77b91f5",
-      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "runner": "GitHub Actions",
       "source_sig": "a0cd6f81e69332ab",
-      "build_hash": "86c4c925ec55baa0"
+      "build_hash": "69cf6422a6ab263e"
     }
   ],
-  "4:1:curvynes-yjit": [
+  "4:2:curvynes": [
     {
-      "timestamp": "2026-12-04T08:41:54Z",
-      "mean": 0.015868187477157354,
-      "stddev": 0.0002974745241767767,
-      "min": 0.014927881,
-      "max": 0.017348225000000002,
-      "runs": 197,
-      "output": "7931",
-      "language": "Ruby 4.0 (YJIT + --disable-gems)",
-      "label": "Curvynes (Ruby 4.0 YJIT)",
-      "commit": "d70233a",
-      "full_sha": "d70233af90425e1894f978cc1914801ae77b91f5",
-      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "timestamp": "2026-12-04T08:48:53Z",
+      "mean": 0.15927407500000004,
+      "stddev": 0.0045351482134896445,
+      "min": 0.155579626,
+      "max": 0.176864885,
+      "runs": 20,
+      "output": "1591",
+      "language": "Ruby",
+      "label": "Curvynes (Ruby)",
+      "commit": "d9a747c",
+      "full_sha": "d9a747c35ecb9f71f120253b363482184a1731be",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
       "runner": "GitHub Actions",
-      "source_sig": "a0cd6f81e69332ab",
-      "build_hash": "fe7eb4ac3e26810d"
+      "source_sig": "933568ec801cfcee",
+      "build_hash": "86c6735fcc4c0682"
     }
   ]
 }

@@ -21,5 +21,6 @@
   "3:2:M3M0KA (x86-64 ASM)": "2433",
   "4:1:Curvynes (Ruby --disable-gems)": "7931",
   "4:1:Curvynes (Ruby 4.0 YJIT)": "7931",
-  "4:1:Curvynes (Ruby)": "7931"
+  "4:1:Curvynes (Ruby)": "7931",
+  "4:2:Curvynes (Ruby)": "1591"
 }
