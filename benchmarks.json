@@ -202,6 +202,22 @@
     },
     {
       "day": 2,
+      "part": 1,
+      "contestant": "gtx555",
+      "label": "GTX555 (Python)",
+      "language": "Python 3",
+      "complexity": "O(N)",
+      "complexity_note": "Builds 6N repeating color list + single linear scan matching N items (<= 6 steps each)",
+      "build": {
+        "type": "python_copy",
+        "source": "day2/p1.py",
+        "cwd_files": [
+          { "repo": "curvynes", "src": "Day2/route.txt", "dst": "input.txt" }
+        ]
+      }
+    },
+    {
+      "day": 2,
       "part": 2,
       "contestant": "curvynes",
       "label": "Curvynes (Python)",
@@ -226,6 +242,22 @@
       "build": {
         "type": "lua_copy",
         "source": "src/d2/p2/main.lua"
+      }
+    },
+    {
+      "day": 2,
+      "part": 2,
+      "contestant": "gtx555",
+      "label": "GTX555 (Python)",
+      "language": "Python 3",
+      "complexity": "O(N log N)",
+      "complexity_note": "Sorts N chars by reverse color order (O(N log N)) + 6N linear scan",
+      "build": {
+        "type": "python_copy",
+        "source": "day2/p2.py",
+        "cwd_files": [
+          { "repo": "curvynes", "src": "Day2/route.txt", "dst": "input.txt" }
+        ]
       }
     },
     {
