@@ -1,3 +1,3 @@
-| Command | Mean [µs] | Min [µs] | Max [µs] | Relative |
+| Command | Mean [ms] | Min [ms] | Max [ms] | Relative |
 |:---|---:|---:|---:|---:|
-| `M3M0KA (HolyC)` | 777.9 ± 27.4 | 733.0 | 1360.1 | 1.00 |
+| `Elifoxcoder (HolyPHP)` | 86.5 ± 0.5 | 86.1 | 88.0 | 1.00 |

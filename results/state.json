@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T09:58:09Z",
+  "generated_at": "2026-12-04T10:01:00Z",
   "environment": {
     "runner": "GitHub Actions",
     "os": "Ubuntu 26.04.1 LTS",
@@ -2310,6 +2310,46 @@
           "relative": 1.0
         },
         {
+          "contestant": "elifoxcoder",
+          "label": "Elifoxcoder (HolyPHP)",
+          "language": "HolyPHP",
+          "status": "ranked",
+          "mean": 0.08653801294117647,
+          "stddev": 0.0004627215524045016,
+          "min": 0.08610685300000001,
+          "max": 0.08795041,
+          "runs": 34,
+          "output": "1846",
+          "best_timestamp": "2026-12-04T10:01:00Z",
+          "best_commit": "d9c4dbe",
+          "best_full_sha": "d9c4dbe3b7863b46cce011e62741939b9171e729",
+          "best_cpu": "AMD EPYC 7763 64-Core Processor",
+          "history": [
+            {
+              "timestamp": "2026-12-04T10:01:00Z",
+              "mean": 0.08653801294117647,
+              "stddev": 0.0004627215524045016,
+              "min": 0.08610685300000001,
+              "max": 0.08795041,
+              "runs": 34,
+              "output": "1846",
+              "language": "HolyPHP",
+              "label": "Elifoxcoder (HolyPHP)",
+              "commit": "d9c4dbe",
+              "full_sha": "d9c4dbe3b7863b46cce011e62741939b9171e729",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "0dac7f7879225b9f",
+              "build_hash": "74987dfb86bc5ecb",
+              "is_best": true
+            }
+          ],
+          "complexity": "O(N\u00b2)",
+          "complexity_note": "Concatenates entire file into N chars (~20k); tries instructionCount 1..N scanning up to N chars with early return -> worst-case O(N\u00b2)",
+          "rank": 2,
+          "relative": 111.24132205692098
+        },
+        {
           "contestant": "curvynes",
           "label": "Curvynes (Ruby)",
           "language": "Ruby",
@@ -2346,7 +2386,7 @@
           ],
           "complexity": "O(N\u00b2)",
           "complexity_note": "Concatenates entire file into N chars (~20k); tests periods 1..N with early break -> worst-case O(N\u00b2)",
-          "rank": 2,
+          "rank": 3,
           "relative": 204.7407615476076
         }
       ]
@@ -2369,6 +2409,30 @@
       "commit": "d9a747c",
       "full_sha": "d9a747c35ecb9f71f120253b363482184a1731be",
       "inducted_at": "2026-12-04T08:48:53Z",
+      "fastest_contestant": "m3m0ka",
+      "fastest_label": "M3M0KA (HolyC)",
+      "fastest_language": "HolyC",
+      "fastest_mean": 0.000777930460920771,
+      "is_honorary": false,
+      "reason": ">= 25x slower than fastest",
+      "retired": false
+    },
+    {
+      "key": "4:2:elifoxcoder:HolyPHP",
+      "day": 4,
+      "part": 2,
+      "contestant": "elifoxcoder",
+      "label": "Elifoxcoder (HolyPHP)",
+      "language": "HolyPHP",
+      "complexity": "O(N\u00b2)",
+      "complexity_note": "Concatenates entire file into N chars (~20k); tries instructionCount 1..N scanning up to N chars with early return -> worst-case O(N\u00b2)",
+      "notice": "",
+      "mean": 0.08653801294117647,
+      "stddev": 0.0004627215524045016,
+      "relative": 111.24132205692098,
+      "commit": "d9c4dbe",
+      "full_sha": "d9c4dbe3b7863b46cce011e62741939b9171e729",
+      "inducted_at": "2026-12-04T10:01:00Z",
       "fastest_contestant": "m3m0ka",
       "fastest_label": "M3M0KA (HolyC)",
       "fastest_language": "HolyC",
