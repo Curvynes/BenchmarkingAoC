@@ -408,6 +408,24 @@
         "type": "holyc_build",
         "source": "src/d4/p2/main.HC"
       }
+    },
+    {
+      "day": 4,
+      "part": 2,
+      "contestant": "elifoxcoder",
+      "label": "Elifoxcoder (HolyPHP)",
+      "language": "HolyPHP",
+      "complexity": "O(N²)",
+      "complexity_note": "Concatenates entire file into N chars (~20k); tries instructionCount 1..N scanning up to N chars with early return -> worst-case O(N²)",
+      "build": {
+        "type": "hphp_wrapper",
+        "project_dir": ".",
+        "import_name": "day4",
+        "call": "day4(\"2\")",
+        "cwd_files": [
+          { "src": "src/day4.txt", "dst": "src/day4.txt" }
+        ]
+      }
     }
   ]
 }
