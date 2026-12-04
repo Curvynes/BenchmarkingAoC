@@ -1779,6 +1779,23 @@
       "runner": "GitHub Actions",
       "source_sig": "3543e6bbc08a510b",
       "build_hash": "107dd4dfccc7b1f3"
+    },
+    {
+      "timestamp": "2026-12-04T13:13:29Z",
+      "mean": 0.021937936947712424,
+      "stddev": 0.0023476737107592342,
+      "min": 0.017582243,
+      "max": 0.030904857,
+      "runs": 153,
+      "output": "[617=7, 107=6, 551=6]",
+      "language": "Java",
+      "label": "CodeOfConduct108 (Java)",
+      "commit": "163aad4",
+      "full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "runner": "GitHub Actions",
+      "source_sig": "4c3c6a225cadc505",
+      "build_hash": "107dd4dfccc7b1f3"
     }
   ],
   "1:2:codeofconduct108": [
@@ -1797,6 +1814,23 @@
       "cpu": "AMD EPYC 9V45 96-Core Processor",
       "runner": "GitHub Actions",
       "source_sig": "21db54ad21a3c2db",
+      "build_hash": "ae605d4d10e01b00"
+    },
+    {
+      "timestamp": "2026-12-04T13:13:29Z",
+      "mean": 0.022249548589552248,
+      "stddev": 0.0021274095811165436,
+      "min": 0.017569862000000002,
+      "max": 0.028885098,
+      "runs": 134,
+      "output": "[354=1, 883=1, 911=2]",
+      "language": "Java",
+      "label": "CodeOfConduct108 (Java)",
+      "commit": "163aad4",
+      "full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "runner": "GitHub Actions",
+      "source_sig": "aa6e6ba8cd9b9443",
       "build_hash": "ae605d4d10e01b00"
     }
   ],
@@ -1817,6 +1851,23 @@
       "runner": "GitHub Actions",
       "source_sig": "e30ccb5e2f714065",
       "build_hash": "04ec0a52469ac74d"
+    },
+    {
+      "timestamp": "2026-12-04T13:13:29Z",
+      "mean": 0.021743251069767443,
+      "stddev": 0.001958897866091161,
+      "min": 0.017818851,
+      "max": 0.028538471000000003,
+      "runs": 129,
+      "output": "3697",
+      "language": "Java",
+      "label": "CodeOfConduct108 (Java)",
+      "commit": "163aad4",
+      "full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "runner": "GitHub Actions",
+      "source_sig": "9b5180aef20401a7",
+      "build_hash": "04ec0a52469ac74d"
     }
   ],
   "2:2:codeofconduct108": [
@@ -1835,6 +1886,23 @@
       "cpu": "AMD EPYC 9V45 96-Core Processor",
       "runner": "GitHub Actions",
       "source_sig": "9bcf7a6eee5e32be",
+      "build_hash": "7ca74b90a04223f1"
+    },
+    {
+      "timestamp": "2026-12-04T13:13:29Z",
+      "mean": 0.021681115400000006,
+      "stddev": 0.0020728271950004405,
+      "min": 0.016428743000000003,
+      "max": 0.027090527000000003,
+      "runs": 145,
+      "output": "6109",
+      "language": "Java",
+      "label": "CodeOfConduct108 (Java)",
+      "commit": "163aad4",
+      "full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "runner": "GitHub Actions",
+      "source_sig": "ad6eebf292acc0c1",
       "build_hash": "7ca74b90a04223f1"
     }
   ],
@@ -1855,6 +1923,23 @@
       "runner": "GitHub Actions",
       "source_sig": "cd5ec9c17c49f362",
       "build_hash": "8b9bbcef820c522d"
+    },
+    {
+      "timestamp": "2026-12-04T13:13:29Z",
+      "mean": 0.023203902766129037,
+      "stddev": 0.0022074197857984935,
+      "min": 0.017928507,
+      "max": 0.029073624000000003,
+      "runs": 124,
+      "output": "292",
+      "language": "Java",
+      "label": "CodeOfConduct108 (Java)",
+      "commit": "163aad4",
+      "full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "runner": "GitHub Actions",
+      "source_sig": "8234caca477987b7",
+      "build_hash": "b586755e97d70e48"
     }
   ],
   "3:2:codeofconduct108": [
@@ -1874,6 +1959,23 @@
       "runner": "GitHub Actions",
       "source_sig": "f7084e186647762f",
       "build_hash": "1bce1c9d97103260"
+    },
+    {
+      "timestamp": "2026-12-04T13:13:29Z",
+      "mean": 0.030837268423423433,
+      "stddev": 0.002520568751107578,
+      "min": 0.025742368,
+      "max": 0.039263348,
+      "runs": 111,
+      "output": "1021",
+      "language": "Java",
+      "label": "CodeOfConduct108 (Java)",
+      "commit": "163aad4",
+      "full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "runner": "GitHub Actions",
+      "source_sig": "2b0311fb3646ac0f",
+      "build_hash": "a77ae2c3b6936f21"
     }
   ],
   "4:1:codeofconduct108": [
@@ -1893,6 +1995,23 @@
       "runner": "GitHub Actions",
       "source_sig": "86febfc15c9796f4",
       "build_hash": "4cc3e78937ad6f0f"
+    },
+    {
+      "timestamp": "2026-12-04T13:13:29Z",
+      "mean": 0.024217213370967744,
+      "stddev": 0.0023823926513859856,
+      "min": 0.018957678000000002,
+      "max": 0.031458626,
+      "runs": 124,
+      "output": "8078",
+      "language": "Java",
+      "label": "CodeOfConduct108 (Java)",
+      "commit": "163aad4",
+      "full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "runner": "GitHub Actions",
+      "source_sig": "7cc5d1a56d5e450d",
+      "build_hash": "135fd917bee4896f"
     }
   ],
   "4:2:codeofconduct108": [
@@ -1912,6 +2031,23 @@
       "runner": "GitHub Actions",
       "source_sig": "8c347b4b8c246f3b",
       "build_hash": "060abbadaa96a25c"
+    },
+    {
+      "timestamp": "2026-12-04T13:13:29Z",
+      "mean": 0.02324901241379311,
+      "stddev": 0.0023669094293435025,
+      "min": 0.018058693,
+      "max": 0.028719461,
+      "runs": 116,
+      "output": "1857",
+      "language": "Java",
+      "label": "CodeOfConduct108 (Java)",
+      "commit": "163aad4",
+      "full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "runner": "GitHub Actions",
+      "source_sig": "bbd0f25a4fe4bfbc",
+      "build_hash": "cae821458b5d31a0"
     }
   ]
 }

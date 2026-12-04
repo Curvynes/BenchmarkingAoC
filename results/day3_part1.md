@@ -1,3 +1,3 @@
 | Command | Mean [ms] | Min [ms] | Max [ms] | Relative |
 |:---|---:|---:|---:|---:|
-| `CodeOfConduct108 (Java)` | 53.1 ± 2.9 | 46.8 | 59.1 | 1.00 |
+| `CodeOfConduct108 (Java)` | 23.2 ± 2.2 | 17.9 | 29.1 | 1.00 |

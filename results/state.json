@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-04T13:03:04Z",
+  "generated_at": "2026-12-04T13:13:29Z",
   "environment": {
     "runner": "GitHub Actions",
     "os": "Ubuntu 26.04.1 LTS",
-    "kernel": "7.0.0-1020-azure",
-    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+    "kernel": "7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
     "cores": 4,
-    "memory": "15.6 GiB",
+    "memory": "15.3 GiB",
     "toolchains": {
       "hyperfine": "hyperfine 1.19.0",
       "python3": "Python 3.14.4",
@@ -70,10 +70,10 @@
     "codeofconduct108": {
       "name": "CodeOfConduct108",
       "url": "https://github.com/CodeofConduct108/AdventOfCode.git",
-      "sha": "26978c2",
-      "full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
+      "sha": "163aad4",
+      "full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
       "commit_date": "2026-12-04",
-      "commit_message": "Initial commit"
+      "commit_message": "heavily optimized and rewrote"
     }
   },
   "puzzles": [
@@ -611,17 +611,35 @@
           "label": "CodeOfConduct108 (Java)",
           "language": "Java",
           "status": "ranked",
-          "mean": 0.07385932109756098,
-          "stddev": 0.0030567705543586166,
-          "min": 0.067399896,
-          "max": 0.080338689,
-          "runs": 41,
+          "mean": 0.021937936947712424,
+          "stddev": 0.0023476737107592342,
+          "min": 0.017582243,
+          "max": 0.030904857,
+          "runs": 153,
           "output": "[617=7, 107=6, 551=6]",
-          "best_timestamp": "2026-12-04T12:10:46Z",
-          "best_commit": "26978c2",
-          "best_full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
-          "best_cpu": "AMD EPYC 9V45 96-Core Processor",
+          "best_timestamp": "2026-12-04T13:13:29Z",
+          "best_commit": "163aad4",
+          "best_full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+          "best_cpu": "Intel(R) Xeon(R) 6975P-C",
           "history": [
+            {
+              "timestamp": "2026-12-04T13:13:29Z",
+              "mean": 0.021937936947712424,
+              "stddev": 0.0023476737107592342,
+              "min": 0.017582243,
+              "max": 0.030904857,
+              "runs": 153,
+              "output": "[617=7, 107=6, 551=6]",
+              "language": "Java",
+              "label": "CodeOfConduct108 (Java)",
+              "commit": "163aad4",
+              "full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+              "cpu": "Intel(R) Xeon(R) 6975P-C",
+              "runner": "GitHub Actions",
+              "source_sig": "4c3c6a225cadc505",
+              "build_hash": "107dd4dfccc7b1f3",
+              "is_best": true
+            },
             {
               "timestamp": "2026-12-04T12:10:46Z",
               "mean": 0.07385932109756098,
@@ -638,13 +656,13 @@
               "runner": "GitHub Actions",
               "source_sig": "3543e6bbc08a510b",
               "build_hash": "107dd4dfccc7b1f3",
-              "is_best": true
+              "is_best": false
             }
           ],
-          "complexity": "O(N log N)",
-          "complexity_note": "HashMap frequency count + full stream sorted() over unique entries",
+          "complexity": "O(N)",
+          "complexity_note": "Fixed int[1000] frequency array + byte-level ASCII parse + 3 passes over 0..999",
           "rank": 6,
-          "relative": 181.44248243051004
+          "relative": 53.892639142175845
         },
         {
           "contestant": "gtx555",
@@ -1110,17 +1128,35 @@
           "label": "CodeOfConduct108 (Java)",
           "language": "Java",
           "status": "ranked",
-          "mean": 0.07796996992307695,
-          "stddev": 0.004802453152480427,
-          "min": 0.069202202,
-          "max": 0.08937613500000001,
-          "runs": 39,
+          "mean": 0.022249548589552248,
+          "stddev": 0.0021274095811165436,
+          "min": 0.017569862000000002,
+          "max": 0.028885098,
+          "runs": 134,
           "output": "[354=1, 883=1, 911=2]",
-          "best_timestamp": "2026-12-04T12:10:46Z",
-          "best_commit": "26978c2",
-          "best_full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
-          "best_cpu": "AMD EPYC 9V45 96-Core Processor",
+          "best_timestamp": "2026-12-04T13:13:29Z",
+          "best_commit": "163aad4",
+          "best_full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+          "best_cpu": "Intel(R) Xeon(R) 6975P-C",
           "history": [
+            {
+              "timestamp": "2026-12-04T13:13:29Z",
+              "mean": 0.022249548589552248,
+              "stddev": 0.0021274095811165436,
+              "min": 0.017569862000000002,
+              "max": 0.028885098,
+              "runs": 134,
+              "output": "[354=1, 883=1, 911=2]",
+              "language": "Java",
+              "label": "CodeOfConduct108 (Java)",
+              "commit": "163aad4",
+              "full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+              "cpu": "Intel(R) Xeon(R) 6975P-C",
+              "runner": "GitHub Actions",
+              "source_sig": "aa6e6ba8cd9b9443",
+              "build_hash": "ae605d4d10e01b00",
+              "is_best": true
+            },
             {
               "timestamp": "2026-12-04T12:10:46Z",
               "mean": 0.07796996992307695,
@@ -1137,13 +1173,13 @@
               "runner": "GitHub Actions",
               "source_sig": "21db54ad21a3c2db",
               "build_hash": "ae605d4d10e01b00",
-              "is_best": true
+              "is_best": false
             }
           ],
-          "complexity": "O(N log N)",
-          "complexity_note": "HashMap frequency count + full stream sorted() by count then key",
+          "complexity": "O(N)",
+          "complexity_note": "Fixed int[1000] frequency array + byte-level ASCII parse + 3 passes over 0..999",
           "rank": 5,
-          "relative": 114.06161683949887
+          "relative": 32.54867853068386
         }
       ]
     },
@@ -1432,17 +1468,35 @@
           "label": "CodeOfConduct108 (Java)",
           "language": "Java",
           "status": "ranked",
-          "mean": 0.03227571093457945,
-          "stddev": 0.0038744999397620416,
-          "min": 0.023513034000000002,
-          "max": 0.044850877000000004,
-          "runs": 107,
+          "mean": 0.021743251069767443,
+          "stddev": 0.001958897866091161,
+          "min": 0.017818851,
+          "max": 0.028538471000000003,
+          "runs": 129,
           "output": "3697",
-          "best_timestamp": "2026-12-04T12:10:46Z",
-          "best_commit": "26978c2",
-          "best_full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
-          "best_cpu": "AMD EPYC 9V45 96-Core Processor",
+          "best_timestamp": "2026-12-04T13:13:29Z",
+          "best_commit": "163aad4",
+          "best_full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+          "best_cpu": "Intel(R) Xeon(R) 6975P-C",
           "history": [
+            {
+              "timestamp": "2026-12-04T13:13:29Z",
+              "mean": 0.021743251069767443,
+              "stddev": 0.001958897866091161,
+              "min": 0.017818851,
+              "max": 0.028538471000000003,
+              "runs": 129,
+              "output": "3697",
+              "language": "Java",
+              "label": "CodeOfConduct108 (Java)",
+              "commit": "163aad4",
+              "full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+              "cpu": "Intel(R) Xeon(R) 6975P-C",
+              "runner": "GitHub Actions",
+              "source_sig": "9b5180aef20401a7",
+              "build_hash": "04ec0a52469ac74d",
+              "is_best": true
+            },
             {
               "timestamp": "2026-12-04T12:10:46Z",
               "mean": 0.03227571093457945,
@@ -1459,13 +1513,13 @@
               "runner": "GitHub Actions",
               "source_sig": "e30ccb5e2f714065",
               "build_hash": "04ec0a52469ac74d",
-              "is_best": true
+              "is_best": false
             }
           ],
           "complexity": "O(N)",
-          "complexity_note": "Single pass over N instructions with O(1) modular color distance",
+          "complexity_note": "128-byte color lookup table + single byte pass with O(1) modular distance",
           "rank": 4,
-          "relative": 31.60688715607898
+          "relative": 21.29268304457839
         },
         {
           "contestant": "elifoxcoder",
@@ -1763,17 +1817,35 @@
           "label": "CodeOfConduct108 (Java)",
           "language": "Java",
           "status": "ranked",
-          "mean": 0.03310318287499999,
-          "stddev": 0.003015185259018169,
-          "min": 0.02619391,
-          "max": 0.044844198,
-          "runs": 104,
+          "mean": 0.021681115400000006,
+          "stddev": 0.0020728271950004405,
+          "min": 0.016428743000000003,
+          "max": 0.027090527000000003,
+          "runs": 145,
           "output": "6109",
-          "best_timestamp": "2026-12-04T12:10:46Z",
-          "best_commit": "26978c2",
-          "best_full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
-          "best_cpu": "AMD EPYC 9V45 96-Core Processor",
+          "best_timestamp": "2026-12-04T13:13:29Z",
+          "best_commit": "163aad4",
+          "best_full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+          "best_cpu": "Intel(R) Xeon(R) 6975P-C",
           "history": [
+            {
+              "timestamp": "2026-12-04T13:13:29Z",
+              "mean": 0.021681115400000006,
+              "stddev": 0.0020728271950004405,
+              "min": 0.016428743000000003,
+              "max": 0.027090527000000003,
+              "runs": 145,
+              "output": "6109",
+              "language": "Java",
+              "label": "CodeOfConduct108 (Java)",
+              "commit": "163aad4",
+              "full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+              "cpu": "Intel(R) Xeon(R) 6975P-C",
+              "runner": "GitHub Actions",
+              "source_sig": "ad6eebf292acc0c1",
+              "build_hash": "7ca74b90a04223f1",
+              "is_best": true
+            },
             {
               "timestamp": "2026-12-04T12:10:46Z",
               "mean": 0.03310318287499999,
@@ -1790,13 +1862,13 @@
               "runner": "GitHub Actions",
               "source_sig": "9bcf7a6eee5e32be",
               "build_hash": "7ca74b90a04223f1",
-              "is_best": true
+              "is_best": false
             }
           ],
           "complexity": "O(N)",
-          "complexity_note": "Counts 6 colors + N greedy steps checking 6 distances",
+          "complexity_note": "128-byte lookup table + 6-color counts + N greedy steps",
           "rank": 4,
-          "relative": 37.592905969178965
+          "relative": 24.621684736988254
         }
       ]
     },
@@ -2166,17 +2238,35 @@
           "label": "CodeOfConduct108 (Java)",
           "language": "Java",
           "status": "ranked",
-          "mean": 0.05309821805555556,
-          "stddev": 0.0028720989934303254,
-          "min": 0.046781713,
-          "max": 0.059097572,
-          "runs": 54,
+          "mean": 0.023203902766129037,
+          "stddev": 0.0022074197857984935,
+          "min": 0.017928507,
+          "max": 0.029073624000000003,
+          "runs": 124,
           "output": "292",
-          "best_timestamp": "2026-12-04T12:10:46Z",
-          "best_commit": "26978c2",
-          "best_full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
-          "best_cpu": "AMD EPYC 9V45 96-Core Processor",
+          "best_timestamp": "2026-12-04T13:13:29Z",
+          "best_commit": "163aad4",
+          "best_full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+          "best_cpu": "Intel(R) Xeon(R) 6975P-C",
           "history": [
+            {
+              "timestamp": "2026-12-04T13:13:29Z",
+              "mean": 0.023203902766129037,
+              "stddev": 0.0022074197857984935,
+              "min": 0.017928507,
+              "max": 0.029073624000000003,
+              "runs": 124,
+              "output": "292",
+              "language": "Java",
+              "label": "CodeOfConduct108 (Java)",
+              "commit": "163aad4",
+              "full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+              "cpu": "Intel(R) Xeon(R) 6975P-C",
+              "runner": "GitHub Actions",
+              "source_sig": "8234caca477987b7",
+              "build_hash": "b586755e97d70e48",
+              "is_best": true
+            },
             {
               "timestamp": "2026-12-04T12:10:46Z",
               "mean": 0.05309821805555556,
@@ -2193,13 +2283,13 @@
               "runner": "GitHub Actions",
               "source_sig": "cd5ec9c17c49f362",
               "build_hash": "8b9bbcef820c522d",
-              "is_best": true
+              "is_best": false
             }
           ],
           "complexity": "O(N\u221aN)",
-          "complexity_note": "N = HxW grid cells; checks axis-aligned (row, col, size) up to min(H, W) -> O(N^1.5)",
+          "complexity_note": "Sparse tree list + checks same-row tree pairs (a, b) with O(1) corner lookup -> O(T*W) <= O(N^1.5)",
           "rank": 4,
-          "relative": 237.63844201995732
+          "relative": 103.84791625881216
         }
       ]
     },
@@ -2326,6 +2416,64 @@
           "relative": 1.0
         },
         {
+          "contestant": "codeofconduct108",
+          "label": "CodeOfConduct108 (Java)",
+          "language": "Java",
+          "status": "ranked",
+          "mean": 0.030837268423423433,
+          "stddev": 0.002520568751107578,
+          "min": 0.025742368,
+          "max": 0.039263348,
+          "runs": 111,
+          "output": "1021",
+          "best_timestamp": "2026-12-04T13:13:29Z",
+          "best_commit": "163aad4",
+          "best_full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+          "best_cpu": "Intel(R) Xeon(R) 6975P-C",
+          "history": [
+            {
+              "timestamp": "2026-12-04T13:13:29Z",
+              "mean": 0.030837268423423433,
+              "stddev": 0.002520568751107578,
+              "min": 0.025742368,
+              "max": 0.039263348,
+              "runs": 111,
+              "output": "1021",
+              "language": "Java",
+              "label": "CodeOfConduct108 (Java)",
+              "commit": "163aad4",
+              "full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+              "cpu": "Intel(R) Xeon(R) 6975P-C",
+              "runner": "GitHub Actions",
+              "source_sig": "2b0311fb3646ac0f",
+              "build_hash": "a77ae2c3b6936f21",
+              "is_best": true
+            },
+            {
+              "timestamp": "2026-12-04T12:10:46Z",
+              "mean": 0.13658676221739133,
+              "stddev": 0.04330223026885378,
+              "min": 0.119077762,
+              "max": 0.325169023,
+              "runs": 23,
+              "output": "1021",
+              "language": "Java",
+              "label": "CodeOfConduct108 (Java)",
+              "commit": "26978c2",
+              "full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
+              "cpu": "AMD EPYC 9V45 96-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "f7084e186647762f",
+              "build_hash": "1bce1c9d97103260",
+              "is_best": false
+            }
+          ],
+          "complexity": "O(N\u00b2)",
+          "complexity_note": "Sparse row-indexed tree list + checks tree pairs (a, b) with O(1) rotated-corner lookup -> O(T^2) <= O(N^2)",
+          "rank": 2,
+          "relative": 3.304223916455474
+        },
+        {
           "contestant": "m3m0ka",
           "label": "M3M0KA (x86-64 ASM)",
           "language": "NASM x86-64",
@@ -2442,48 +2590,8 @@
           "complexity_note": "For each tree checks (dx, dy) over [-L..L]^2 -> O(T * N) <= O(N^2)",
           "notice": "Fully AI-generated",
           "hall_of_shame": "x86-64 NASM assembly losing to Go (brute-force O(T\u00b7N) vector sweep)",
-          "rank": 2,
-          "relative": 12.351448202427175
-        },
-        {
-          "contestant": "codeofconduct108",
-          "label": "CodeOfConduct108 (Java)",
-          "language": "Java",
-          "status": "ranked",
-          "mean": 0.13658676221739133,
-          "stddev": 0.04330223026885378,
-          "min": 0.119077762,
-          "max": 0.325169023,
-          "runs": 23,
-          "output": "1021",
-          "best_timestamp": "2026-12-04T12:10:46Z",
-          "best_commit": "26978c2",
-          "best_full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
-          "best_cpu": "AMD EPYC 9V45 96-Core Processor",
-          "history": [
-            {
-              "timestamp": "2026-12-04T12:10:46Z",
-              "mean": 0.13658676221739133,
-              "stddev": 0.04330223026885378,
-              "min": 0.119077762,
-              "max": 0.325169023,
-              "runs": 23,
-              "output": "1021",
-              "language": "Java",
-              "label": "CodeOfConduct108 (Java)",
-              "commit": "26978c2",
-              "full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
-              "cpu": "AMD EPYC 9V45 96-Core Processor",
-              "runner": "GitHub Actions",
-              "source_sig": "f7084e186647762f",
-              "build_hash": "1bce1c9d97103260",
-              "is_best": true
-            }
-          ],
-          "complexity": "O(N\u00b2)",
-          "complexity_note": "N = HxW grid cells; loops (row, col, size, k) over rotated squares -> O(H * W * min(H, W)^2) = O(N^2)",
           "rank": 3,
-          "relative": 14.635318543555302
+          "relative": 12.351448202427175
         }
       ]
     },
@@ -2670,17 +2778,35 @@
           "label": "CodeOfConduct108 (Java)",
           "language": "Java",
           "status": "ranked",
-          "mean": 0.048369854890625,
-          "stddev": 0.004950322141401503,
-          "min": 0.03698077,
-          "max": 0.061581972000000006,
-          "runs": 64,
+          "mean": 0.024217213370967744,
+          "stddev": 0.0023823926513859856,
+          "min": 0.018957678000000002,
+          "max": 0.031458626,
+          "runs": 124,
           "output": "8078",
-          "best_timestamp": "2026-12-04T12:10:46Z",
-          "best_commit": "26978c2",
-          "best_full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
-          "best_cpu": "AMD EPYC 9V45 96-Core Processor",
+          "best_timestamp": "2026-12-04T13:13:29Z",
+          "best_commit": "163aad4",
+          "best_full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+          "best_cpu": "Intel(R) Xeon(R) 6975P-C",
           "history": [
+            {
+              "timestamp": "2026-12-04T13:13:29Z",
+              "mean": 0.024217213370967744,
+              "stddev": 0.0023823926513859856,
+              "min": 0.018957678000000002,
+              "max": 0.031458626,
+              "runs": 124,
+              "output": "8078",
+              "language": "Java",
+              "label": "CodeOfConduct108 (Java)",
+              "commit": "163aad4",
+              "full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+              "cpu": "Intel(R) Xeon(R) 6975P-C",
+              "runner": "GitHub Actions",
+              "source_sig": "7cc5d1a56d5e450d",
+              "build_hash": "135fd917bee4896f",
+              "is_best": true
+            },
             {
               "timestamp": "2026-12-04T12:10:46Z",
               "mean": 0.048369854890625,
@@ -2697,13 +2823,13 @@
               "runner": "GitHub Actions",
               "source_sig": "86febfc15c9796f4",
               "build_hash": "4cc3e78937ad6f0f",
-              "is_best": true
+              "is_best": false
             }
           ],
-          "complexity": "O(N\u00b7L\u00b3)",
-          "complexity_note": "N barcodes of length L; tests len 1..L with nested (i, j) pairs and no early break -> O(N) for bounded L",
+          "complexity": "O(N\u00b7L\u00b2)",
+          "complexity_note": "N barcodes of length L; tests period 1..L per barcode with labeled continue early exit -> O(N) for bounded L",
           "rank": 4,
-          "relative": 62.25812927038722
+          "relative": 31.170620710513735
         }
       ]
     },
@@ -2752,6 +2878,64 @@
           "relative": 1.0
         },
         {
+          "contestant": "codeofconduct108",
+          "label": "CodeOfConduct108 (Java)",
+          "language": "Java",
+          "status": "ranked",
+          "mean": 0.02324901241379311,
+          "stddev": 0.0023669094293435025,
+          "min": 0.018058693,
+          "max": 0.028719461,
+          "runs": 116,
+          "output": "1857",
+          "best_timestamp": "2026-12-04T13:13:29Z",
+          "best_commit": "163aad4",
+          "best_full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+          "best_cpu": "Intel(R) Xeon(R) 6975P-C",
+          "history": [
+            {
+              "timestamp": "2026-12-04T13:13:29Z",
+              "mean": 0.02324901241379311,
+              "stddev": 0.0023669094293435025,
+              "min": 0.018058693,
+              "max": 0.028719461,
+              "runs": 116,
+              "output": "1857",
+              "language": "Java",
+              "label": "CodeOfConduct108 (Java)",
+              "commit": "163aad4",
+              "full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
+              "cpu": "Intel(R) Xeon(R) 6975P-C",
+              "runner": "GitHub Actions",
+              "source_sig": "bbd0f25a4fe4bfbc",
+              "build_hash": "cae821458b5d31a0",
+              "is_best": true
+            },
+            {
+              "timestamp": "2026-12-04T12:10:46Z",
+              "mean": 3.8587958618,
+              "stddev": 0.14936158196737329,
+              "min": 3.6041364160000002,
+              "max": 4.156722613,
+              "runs": 20,
+              "output": "1857",
+              "language": "Java",
+              "label": "CodeOfConduct108 (Java)",
+              "commit": "26978c2",
+              "full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
+              "cpu": "AMD EPYC 9V45 96-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "8c347b4b8c246f3b",
+              "build_hash": "060abbadaa96a25c",
+              "is_best": false
+            }
+          ],
+          "complexity": "O(N\u00b2)",
+          "complexity_note": "Compacts byte[] in place (~20k chars); tests periods 1..N with labeled continue early exit -> worst-case O(N^2)",
+          "rank": 2,
+          "relative": 29.88572061604993
+        },
+        {
           "contestant": "elifoxcoder",
           "label": "Elifoxcoder (HolyPHP)",
           "language": "HolyPHP",
@@ -2788,7 +2972,7 @@
           ],
           "complexity": "O(N\u00b2)",
           "complexity_note": "Concatenates entire file into N chars (~20k); tries instructionCount 1..N scanning up to N chars with early return -> worst-case O(N\u00b2)",
-          "rank": 2,
+          "rank": 3,
           "relative": 111.24132205692098
         },
         {
@@ -2828,48 +3012,8 @@
           ],
           "complexity": "O(N\u00b2)",
           "complexity_note": "Concatenates entire file into N chars (~20k); tests periods 1..N with early break -> worst-case O(N\u00b2)",
-          "rank": 3,
-          "relative": 204.7407615476076
-        },
-        {
-          "contestant": "codeofconduct108",
-          "label": "CodeOfConduct108 (Java)",
-          "language": "Java",
-          "status": "ranked",
-          "mean": 3.8587958618,
-          "stddev": 0.14936158196737329,
-          "min": 3.6041364160000002,
-          "max": 4.156722613,
-          "runs": 20,
-          "output": "1857",
-          "best_timestamp": "2026-12-04T12:10:46Z",
-          "best_commit": "26978c2",
-          "best_full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
-          "best_cpu": "AMD EPYC 9V45 96-Core Processor",
-          "history": [
-            {
-              "timestamp": "2026-12-04T12:10:46Z",
-              "mean": 3.8587958618,
-              "stddev": 0.14936158196737329,
-              "min": 3.6041364160000002,
-              "max": 4.156722613,
-              "runs": 20,
-              "output": "1857",
-              "language": "Java",
-              "label": "CodeOfConduct108 (Java)",
-              "commit": "26978c2",
-              "full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
-              "cpu": "AMD EPYC 9V45 96-Core Processor",
-              "runner": "GitHub Actions",
-              "source_sig": "8c347b4b8c246f3b",
-              "build_hash": "060abbadaa96a25c",
-              "is_best": true
-            }
-          ],
-          "complexity": "O(N\u00b2 log N)",
-          "complexity_note": "Concatenates file into N chars (~24k); tests len 1..P with nested (i, j) pairs and no early break -> O(N^2 log N)",
           "rank": 4,
-          "relative": 4960.335217151244
+          "relative": 204.7407615476076
         }
       ]
     }
@@ -3113,7 +3257,7 @@
       "fastest_mean": 0.0008805699379063717,
       "is_honorary": false,
       "reason": ">= 25x slower than fastest",
-      "retired": false
+      "retired": true
     },
     {
       "key": "2:1:codeofconduct108:Java",
@@ -3137,7 +3281,7 @@
       "fastest_mean": 0.0010211606975149981,
       "is_honorary": false,
       "reason": ">= 25x slower than fastest",
-      "retired": false
+      "retired": true
     },
     {
       "key": "1:1:curvynes:Python 3",

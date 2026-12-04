@@ -213,7 +213,7 @@
     "fastest_mean": 0.0010211606975149981,
     "is_honorary": false,
     "reason": ">= 25x slower than fastest",
-    "retired": false
+    "retired": true
   },
   "2:2:codeofconduct108:Java": {
     "key": "2:2:codeofconduct108:Java",
@@ -237,7 +237,7 @@
     "fastest_mean": 0.0008805699379063717,
     "is_honorary": false,
     "reason": ">= 25x slower than fastest",
-    "retired": false
+    "retired": true
   },
   "3:1:codeofconduct108:Java": {
     "key": "3:1:codeofconduct108:Java",
