@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-04T13:13:29Z",
+  "generated_at": "2026-12-04T13:50:15Z",
   "environment": {
     "runner": "GitHub Actions",
     "os": "Ubuntu 26.04.1 LTS",
-    "kernel": "7.0.0-1018-aws",
-    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "kernel": "7.0.0-1020-azure",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
     "cores": 4,
-    "memory": "15.3 GiB",
+    "memory": "15.6 GiB",
     "toolchains": {
       "hyperfine": "hyperfine 1.19.0",
       "python3": "Python 3.14.4",
@@ -46,10 +46,10 @@
     "m3m0ka": {
       "name": "M3M0KA",
       "url": "https://github.com/M3M0KA/AdventOfCode.git",
-      "sha": "5c3c9e5",
-      "full_sha": "5c3c9e5702498cdaa05fa537aed008d26fd77ed5e68323d6520b2553fb2e17c0",
+      "sha": "a9c0587",
+      "full_sha": "a9c05874db217cd944c25da074e0ea37efd6c69cd2f4cf64ae9b48ba0fb4ab56",
       "commit_date": "2026-12-04",
-      "commit_message": "hooollly optimized"
+      "commit_message": "max optimization"
     },
     "elifoxcoder": {
       "name": "Elifoxcoder",
@@ -82,98 +82,39 @@
       "part": 1,
       "entries": [
         {
-          "contestant": "curvynes",
-          "label": "Curvynes (LOLCODE)",
-          "language": "LOLCODE",
-          "status": "ranked",
-          "mean": 0.00040706740840501933,
-          "stddev": 3.207104805672676e-05,
-          "min": 0.00036056600000000004,
-          "max": 0.001330741,
-          "runs": 7091,
-          "output": "281965740",
-          "best_timestamp": "2026-12-04T11:57:49Z",
-          "best_commit": "ee5e13c",
-          "best_full_sha": "ee5e13c87d75ba942a9af38183a73d3fad4f4829",
-          "best_cpu": "Intel(R) Xeon(R) 6973P-C",
-          "history": [
-            {
-              "timestamp": "2026-12-04T11:57:49Z",
-              "mean": 0.00040706740840501933,
-              "stddev": 3.207104805672676e-05,
-              "min": 0.00036056600000000004,
-              "max": 0.001330741,
-              "runs": 7091,
-              "output": "281965740",
-              "language": "LOLCODE",
-              "label": "Curvynes (LOLCODE)",
-              "commit": "ee5e13c",
-              "full_sha": "ee5e13c87d75ba942a9af38183a73d3fad4f4829",
-              "cpu": "Intel(R) Xeon(R) 6973P-C",
-              "runner": "GitHub Actions",
-              "source_sig": "3f05c2352778bea6",
-              "build_hash": "570efa0d217b1182",
-              "is_best": true
-            },
-            {
-              "timestamp": "2026-12-04T11:45:08Z",
-              "mean": 0.002960531080082134,
-              "stddev": 5.968221496649603e-05,
-              "min": 0.0028740700000000003,
-              "max": 0.0033475780000000004,
-              "runs": 974,
-              "output": "281965740",
-              "language": "LOLCODE",
-              "label": "Curvynes (LOLCODE)",
-              "commit": "ee5e13c",
-              "full_sha": "ee5e13c87d75ba942a9af38183a73d3fad4f4829",
-              "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
-              "runner": "GitHub Actions",
-              "source_sig": "3f05c2352778bea6",
-              "build_hash": "fad1b98eeb635690",
-              "is_best": false
-            },
-            {
-              "timestamp": "2026-12-04T11:09:26Z",
-              "mean": 0.007825231002624677,
-              "stddev": 0.00024644678953842633,
-              "min": 0.007622909000000001,
-              "max": 0.011062658000000001,
-              "runs": 381,
-              "output": "281965740",
-              "language": "LOLCODE",
-              "label": "Curvynes (LOLCODE)",
-              "commit": "244bd4f",
-              "full_sha": "244bd4fbf53c2a25239a4c3adbd6393dafb858b6",
-              "cpu": "AMD EPYC 9V74 80-Core Processor",
-              "runner": "GitHub Actions",
-              "source_sig": "1bcb642508161db8",
-              "build_hash": "fad1b98eeb635690",
-              "is_best": false
-            }
-          ],
-          "complexity": "O(N)",
-          "complexity_note": "Fixed 1000-slot BUKKIT frequency table + single O(N) pass unpacking 3 values per int + O(1) top-3 scan over 0..999",
-          "id": "curvynes-lolcode",
-          "rank": 1,
-          "relative": 1.0
-        },
-        {
           "contestant": "m3m0ka",
           "label": "M3M0KA (Rust)",
           "language": "Rust",
           "status": "ranked",
-          "mean": 0.0005957894073308272,
-          "stddev": 9.730585601093442e-05,
-          "min": 0.0005300480000000001,
-          "max": 0.0037247520000000004,
-          "runs": 5320,
+          "mean": 0.00024930033689434693,
+          "stddev": 2.2630752471071152e-05,
+          "min": 0.00022798500000000002,
+          "max": 0.0009318740000000001,
+          "runs": 11888,
           "output": "57062816",
-          "best_timestamp": "2026-12-04T13:03:04Z",
-          "best_commit": "5c3c9e5",
-          "best_full_sha": "5c3c9e5702498cdaa05fa537aed008d26fd77ed5e68323d6520b2553fb2e17c0",
-          "best_cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+          "best_timestamp": "2026-12-04T13:50:15Z",
+          "best_commit": "a9c0587",
+          "best_full_sha": "a9c05874db217cd944c25da074e0ea37efd6c69cd2f4cf64ae9b48ba0fb4ab56",
+          "best_cpu": "AMD EPYC 7763 64-Core Processor",
           "history": [
+            {
+              "timestamp": "2026-12-04T13:50:15Z",
+              "mean": 0.00024930033689434693,
+              "stddev": 2.2630752471071152e-05,
+              "min": 0.00022798500000000002,
+              "max": 0.0009318740000000001,
+              "runs": 11888,
+              "output": "57062816",
+              "language": "Rust",
+              "label": "M3M0KA (Rust)",
+              "commit": "a9c0587",
+              "full_sha": "a9c05874db217cd944c25da074e0ea37efd6c69cd2f4cf64ae9b48ba0fb4ab56",
+              "cpu": "AMD EPYC 7763 64-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "68ee26c3ec7b04c5",
+              "build_hash": "2fcde03929e25a69",
+              "is_best": true
+            },
             {
               "timestamp": "2026-12-04T13:03:04Z",
               "mean": 0.0005957894073308272,
@@ -190,7 +131,7 @@
               "runner": "GitHub Actions",
               "source_sig": "d390c8feaeea9d38",
               "build_hash": "2fcde03929e25a69",
-              "is_best": true
+              "is_best": false
             },
             {
               "timestamp": "2026-12-04T12:32:29Z",
@@ -309,8 +250,85 @@
           ],
           "complexity": "O(N)",
           "complexity_note": "Fixed [u16; 1000] stack array + byte-level ASCII parse + single pass tracking top 3",
+          "rank": 1,
+          "relative": 1.0
+        },
+        {
+          "contestant": "curvynes",
+          "label": "Curvynes (LOLCODE)",
+          "language": "LOLCODE",
+          "status": "ranked",
+          "mean": 0.00040706740840501933,
+          "stddev": 3.207104805672676e-05,
+          "min": 0.00036056600000000004,
+          "max": 0.001330741,
+          "runs": 7091,
+          "output": "281965740",
+          "best_timestamp": "2026-12-04T11:57:49Z",
+          "best_commit": "ee5e13c",
+          "best_full_sha": "ee5e13c87d75ba942a9af38183a73d3fad4f4829",
+          "best_cpu": "Intel(R) Xeon(R) 6973P-C",
+          "history": [
+            {
+              "timestamp": "2026-12-04T11:57:49Z",
+              "mean": 0.00040706740840501933,
+              "stddev": 3.207104805672676e-05,
+              "min": 0.00036056600000000004,
+              "max": 0.001330741,
+              "runs": 7091,
+              "output": "281965740",
+              "language": "LOLCODE",
+              "label": "Curvynes (LOLCODE)",
+              "commit": "ee5e13c",
+              "full_sha": "ee5e13c87d75ba942a9af38183a73d3fad4f4829",
+              "cpu": "Intel(R) Xeon(R) 6973P-C",
+              "runner": "GitHub Actions",
+              "source_sig": "3f05c2352778bea6",
+              "build_hash": "570efa0d217b1182",
+              "is_best": true
+            },
+            {
+              "timestamp": "2026-12-04T11:45:08Z",
+              "mean": 0.002960531080082134,
+              "stddev": 5.968221496649603e-05,
+              "min": 0.0028740700000000003,
+              "max": 0.0033475780000000004,
+              "runs": 974,
+              "output": "281965740",
+              "language": "LOLCODE",
+              "label": "Curvynes (LOLCODE)",
+              "commit": "ee5e13c",
+              "full_sha": "ee5e13c87d75ba942a9af38183a73d3fad4f4829",
+              "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+              "runner": "GitHub Actions",
+              "source_sig": "3f05c2352778bea6",
+              "build_hash": "fad1b98eeb635690",
+              "is_best": false
+            },
+            {
+              "timestamp": "2026-12-04T11:09:26Z",
+              "mean": 0.007825231002624677,
+              "stddev": 0.00024644678953842633,
+              "min": 0.007622909000000001,
+              "max": 0.011062658000000001,
+              "runs": 381,
+              "output": "281965740",
+              "language": "LOLCODE",
+              "label": "Curvynes (LOLCODE)",
+              "commit": "244bd4f",
+              "full_sha": "244bd4fbf53c2a25239a4c3adbd6393dafb858b6",
+              "cpu": "AMD EPYC 9V74 80-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "1bcb642508161db8",
+              "build_hash": "fad1b98eeb635690",
+              "is_best": false
+            }
+          ],
+          "complexity": "O(N)",
+          "complexity_note": "Fixed 1000-slot BUKKIT frequency table + single O(N) pass unpacking 3 values per int + O(1) top-3 scan over 0..999",
+          "id": "curvynes-lolcode",
           "rank": 2,
-          "relative": 1.4636136301485363
+          "relative": 1.6328393835164925
         },
         {
           "contestant": "elifoxcoder",
@@ -446,7 +464,7 @@
           "complexity": "O(N log N)",
           "complexity_note": "Frequency array + full rsort() over unique keys",
           "rank": 3,
-          "relative": 2.1811042628803103
+          "relative": 3.5613929399866793
         },
         {
           "contestant": "gtx555",
@@ -486,7 +504,7 @@
           "complexity": "O(N log N)",
           "complexity_note": "Frequency array + full rsort() over unique keys",
           "rank": 4,
-          "relative": 2.619499478952537
+          "relative": 4.277221914334634
         },
         {
           "contestant": "curvynes",
@@ -604,7 +622,7 @@
           "complexity": "O(N)",
           "complexity_note": "Counter over N lines + most_common(3) fixed size-3 heap",
           "rank": 5,
-          "relative": 27.654481244414214
+          "relative": 45.155326106597705
         },
         {
           "contestant": "codeofconduct108",
@@ -662,7 +680,7 @@
           "complexity": "O(N)",
           "complexity_note": "Fixed int[1000] frequency array + byte-level ASCII parse + 3 passes over 0..999",
           "rank": 6,
-          "relative": 53.892639142175845
+          "relative": 87.99802367298719
         },
         {
           "contestant": "gtx555",
@@ -703,7 +721,7 @@
           "complexity_note": "groupingBy frequency map + full stream sorted() over unique entries",
           "id": "gtx555-java",
           "rank": 7,
-          "relative": 201.8113164124554
+          "relative": 329.5254654775655
         }
       ]
     },
@@ -3044,6 +3062,30 @@
       "retired": false
     },
     {
+      "key": "1:1:gtx555-java:Java",
+      "day": 1,
+      "part": 1,
+      "contestant": "gtx555",
+      "label": "GTX555 (Java)",
+      "language": "Java",
+      "complexity": "O(N log N)",
+      "complexity_note": "groupingBy frequency map + full stream sorted() over unique entries",
+      "notice": "",
+      "mean": 0.08215080955882356,
+      "stddev": 0.004082238121623213,
+      "relative": 329.5254654775655,
+      "commit": "eded152",
+      "full_sha": "eded1520779416a0c88abdc50e6a7a541fcfa214",
+      "inducted_at": "2026-12-04T11:09:26Z",
+      "fastest_contestant": "m3m0ka",
+      "fastest_label": "M3M0KA (Rust)",
+      "fastest_language": "Rust",
+      "fastest_mean": 0.00024930033689434693,
+      "is_honorary": false,
+      "reason": ">= 25x slower than fastest",
+      "retired": false
+    },
+    {
       "key": "3:1:codeofconduct108:Java",
       "day": 3,
       "part": 1,
@@ -3087,30 +3129,6 @@
       "fastest_label": "M3M0KA (HolyC)",
       "fastest_language": "HolyC",
       "fastest_mean": 0.000777930460920771,
-      "is_honorary": false,
-      "reason": ">= 25x slower than fastest",
-      "retired": false
-    },
-    {
-      "key": "1:1:gtx555-java:Java",
-      "day": 1,
-      "part": 1,
-      "contestant": "gtx555",
-      "label": "GTX555 (Java)",
-      "language": "Java",
-      "complexity": "O(N log N)",
-      "complexity_note": "groupingBy frequency map + full stream sorted() over unique entries",
-      "notice": "",
-      "mean": 0.08215080955882356,
-      "stddev": 0.004082238121623213,
-      "relative": 201.8113164124554,
-      "commit": "eded152",
-      "full_sha": "eded1520779416a0c88abdc50e6a7a541fcfa214",
-      "inducted_at": "2026-12-04T11:09:26Z",
-      "fastest_contestant": "curvynes",
-      "fastest_label": "Curvynes (LOLCODE)",
-      "fastest_language": "LOLCODE",
-      "fastest_mean": 0.00040706740840501933,
       "is_honorary": false,
       "reason": ">= 25x slower than fastest",
       "retired": false
@@ -3236,6 +3254,30 @@
       "retired": false
     },
     {
+      "key": "1:1:curvynes:Python 3",
+      "day": 1,
+      "part": 1,
+      "contestant": "curvynes",
+      "label": "Curvynes (Python)",
+      "language": "Python 3",
+      "complexity": "O(N)",
+      "complexity_note": "Counter over N lines + most_common(3) fixed size-3 heap",
+      "notice": "",
+      "mean": 0.011257238010948908,
+      "stddev": 0.0005536492220260212,
+      "relative": 45.155326106597705,
+      "commit": "6d55b2d",
+      "full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
+      "inducted_at": "2026-12-03T16:12:32Z",
+      "fastest_contestant": "m3m0ka",
+      "fastest_label": "M3M0KA (Rust)",
+      "fastest_language": "Rust",
+      "fastest_mean": 0.00024930033689434693,
+      "is_honorary": false,
+      "reason": ">= 25x slower than fastest",
+      "retired": false
+    },
+    {
       "key": "2:2:codeofconduct108:Java",
       "day": 2,
       "part": 2,
@@ -3282,30 +3324,6 @@
       "is_honorary": false,
       "reason": ">= 25x slower than fastest",
       "retired": true
-    },
-    {
-      "key": "1:1:curvynes:Python 3",
-      "day": 1,
-      "part": 1,
-      "contestant": "curvynes",
-      "label": "Curvynes (Python)",
-      "language": "Python 3",
-      "complexity": "O(N)",
-      "complexity_note": "Counter over N lines + most_common(3) fixed size-3 heap",
-      "notice": "",
-      "mean": 0.011257238010948908,
-      "stddev": 0.0005536492220260212,
-      "relative": 27.654481244414214,
-      "commit": "6d55b2d",
-      "full_sha": "6d55b2d31dc31fd3d5e8e2d99b2bacf02ecb6d0e",
-      "inducted_at": "2026-12-03T16:12:32Z",
-      "fastest_contestant": "curvynes",
-      "fastest_label": "Curvynes (LOLCODE)",
-      "fastest_language": "LOLCODE",
-      "fastest_mean": 0.00040706740840501933,
-      "is_honorary": false,
-      "reason": ">= 25x slower than fastest",
-      "retired": false
     },
     {
       "key": "3:2:m3m0ka:NASM x86-64",
