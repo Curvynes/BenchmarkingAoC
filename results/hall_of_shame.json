@@ -94,5 +94,29 @@
     "is_honorary": false,
     "reason": ">= 25x slower than fastest",
     "retired": false
+  },
+  "1:1:gtx555-java:Java": {
+    "key": "1:1:gtx555-java:Java",
+    "day": 1,
+    "part": 1,
+    "contestant": "gtx555",
+    "label": "GTX555 (Java)",
+    "language": "Java",
+    "complexity": "O(N log N)",
+    "complexity_note": "groupingBy frequency map + full stream sorted() over unique entries",
+    "notice": "",
+    "mean": 0.08215080955882356,
+    "stddev": 0.004082238121623213,
+    "relative": 120.49585994314167,
+    "commit": "eded152",
+    "full_sha": "eded1520779416a0c88abdc50e6a7a541fcfa214",
+    "inducted_at": "2026-12-04T11:09:26Z",
+    "fastest_contestant": "m3m0ka",
+    "fastest_label": "M3M0KA (Rust)",
+    "fastest_language": "Rust",
+    "fastest_mean": 0.0006817728808075898,
+    "is_honorary": false,
+    "reason": ">= 25x slower than fastest",
+    "retired": false
   }
 }

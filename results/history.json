@@ -1655,5 +1655,43 @@
       "source_sig": "0dac7f7879225b9f",
       "build_hash": "74987dfb86bc5ecb"
     }
+  ],
+  "1:1:gtx555-java": [
+    {
+      "timestamp": "2026-12-04T11:09:26Z",
+      "mean": 0.08215080955882356,
+      "stddev": 0.004082238121623213,
+      "min": 0.07661949900000001,
+      "max": 0.090910169,
+      "runs": 34,
+      "output": "57062816",
+      "language": "Java",
+      "label": "GTX555 (Java)",
+      "commit": "eded152",
+      "full_sha": "eded1520779416a0c88abdc50e6a7a541fcfa214",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "runner": "GitHub Actions",
+      "source_sig": "0cfd3717bc7d8b17",
+      "build_hash": "ff15c7d2f6dba069"
+    }
+  ],
+  "1:1:curvynes-lolcode": [
+    {
+      "timestamp": "2026-12-04T11:09:26Z",
+      "mean": 0.007825231002624677,
+      "stddev": 0.00024644678953842633,
+      "min": 0.007622909000000001,
+      "max": 0.011062658000000001,
+      "runs": 381,
+      "output": "281965740",
+      "language": "LOLCODE",
+      "label": "Curvynes (LOLCODE)",
+      "commit": "244bd4f",
+      "full_sha": "244bd4fbf53c2a25239a4c3adbd6393dafb858b6",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "runner": "GitHub Actions",
+      "source_sig": "1bcb642508161db8",
+      "build_hash": "fad1b98eeb635690"
+    }
   ]
 }

@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-04T10:01:00Z",
+  "generated_at": "2026-12-04T11:09:26Z",
   "environment": {
     "runner": "GitHub Actions",
     "os": "Ubuntu 26.04.1 LTS",
     "kernel": "7.0.0-1020-azure",
-    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
     "cores": 4,
     "memory": "15.6 GiB",
     "toolchains": {
@@ -38,10 +38,10 @@
     "curvynes": {
       "name": "Curvynes",
       "url": "https://github.com/Curvynes/AdventOfCode26.git",
-      "sha": "d9a747c",
-      "full_sha": "d9a747c35ecb9f71f120253b363482184a1731be",
+      "sha": "244bd4f",
+      "full_sha": "244bd4fbf53c2a25239a4c3adbd6393dafb858b6",
       "commit_date": "2026-12-04",
-      "commit_message": "Day4 Puzzle2 Finished"
+      "commit_message": "Reformatted code"
     },
     "m3m0ka": {
       "name": "M3M0KA",
@@ -369,6 +369,47 @@
         },
         {
           "contestant": "curvynes",
+          "label": "Curvynes (LOLCODE)",
+          "language": "LOLCODE",
+          "status": "ranked",
+          "mean": 0.007825231002624677,
+          "stddev": 0.00024644678953842633,
+          "min": 0.007622909000000001,
+          "max": 0.011062658000000001,
+          "runs": 381,
+          "output": "281965740",
+          "best_timestamp": "2026-12-04T11:09:26Z",
+          "best_commit": "244bd4f",
+          "best_full_sha": "244bd4fbf53c2a25239a4c3adbd6393dafb858b6",
+          "best_cpu": "AMD EPYC 9V74 80-Core Processor",
+          "history": [
+            {
+              "timestamp": "2026-12-04T11:09:26Z",
+              "mean": 0.007825231002624677,
+              "stddev": 0.00024644678953842633,
+              "min": 0.007622909000000001,
+              "max": 0.011062658000000001,
+              "runs": 381,
+              "output": "281965740",
+              "language": "LOLCODE",
+              "label": "Curvynes (LOLCODE)",
+              "commit": "244bd4f",
+              "full_sha": "244bd4fbf53c2a25239a4c3adbd6393dafb858b6",
+              "cpu": "AMD EPYC 9V74 80-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "1bcb642508161db8",
+              "build_hash": "fad1b98eeb635690",
+              "is_best": true
+            }
+          ],
+          "complexity": "O(N)",
+          "complexity_note": "Fixed 1000-slot BUKKIT frequency table + single byte-by-byte pass + O(1) top-3 scan over 0..999",
+          "id": "curvynes-lolcode",
+          "rank": 4,
+          "relative": 11.477768070439158
+        },
+        {
+          "contestant": "curvynes",
           "label": "Curvynes (Python)",
           "language": "Python 3",
           "status": "ranked",
@@ -482,8 +523,49 @@
           ],
           "complexity": "O(N)",
           "complexity_note": "Counter over N lines + most_common(3) fixed size-3 heap",
-          "rank": 4,
+          "rank": 5,
           "relative": 16.51171281206465
+        },
+        {
+          "contestant": "gtx555",
+          "label": "GTX555 (Java)",
+          "language": "Java",
+          "status": "ranked",
+          "mean": 0.08215080955882356,
+          "stddev": 0.004082238121623213,
+          "min": 0.07661949900000001,
+          "max": 0.090910169,
+          "runs": 34,
+          "output": "57062816",
+          "best_timestamp": "2026-12-04T11:09:26Z",
+          "best_commit": "eded152",
+          "best_full_sha": "eded1520779416a0c88abdc50e6a7a541fcfa214",
+          "best_cpu": "AMD EPYC 9V74 80-Core Processor",
+          "history": [
+            {
+              "timestamp": "2026-12-04T11:09:26Z",
+              "mean": 0.08215080955882356,
+              "stddev": 0.004082238121623213,
+              "min": 0.07661949900000001,
+              "max": 0.090910169,
+              "runs": 34,
+              "output": "57062816",
+              "language": "Java",
+              "label": "GTX555 (Java)",
+              "commit": "eded152",
+              "full_sha": "eded1520779416a0c88abdc50e6a7a541fcfa214",
+              "cpu": "AMD EPYC 9V74 80-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "0cfd3717bc7d8b17",
+              "build_hash": "ff15c7d2f6dba069",
+              "is_best": true
+            }
+          ],
+          "complexity": "O(N log N)",
+          "complexity_note": "groupingBy frequency map + full stream sorted() over unique entries",
+          "id": "gtx555-java",
+          "rank": 6,
+          "relative": 120.49585994314167
         }
       ]
     },
@@ -2413,6 +2495,30 @@
       "fastest_label": "M3M0KA (HolyC)",
       "fastest_language": "HolyC",
       "fastest_mean": 0.000777930460920771,
+      "is_honorary": false,
+      "reason": ">= 25x slower than fastest",
+      "retired": false
+    },
+    {
+      "key": "1:1:gtx555-java:Java",
+      "day": 1,
+      "part": 1,
+      "contestant": "gtx555",
+      "label": "GTX555 (Java)",
+      "language": "Java",
+      "complexity": "O(N log N)",
+      "complexity_note": "groupingBy frequency map + full stream sorted() over unique entries",
+      "notice": "",
+      "mean": 0.08215080955882356,
+      "stddev": 0.004082238121623213,
+      "relative": 120.49585994314167,
+      "commit": "eded152",
+      "full_sha": "eded1520779416a0c88abdc50e6a7a541fcfa214",
+      "inducted_at": "2026-12-04T11:09:26Z",
+      "fastest_contestant": "m3m0ka",
+      "fastest_label": "M3M0KA (Rust)",
+      "fastest_language": "Rust",
+      "fastest_mean": 0.0006817728808075898,
       "is_honorary": false,
       "reason": ">= 25x slower than fastest",
       "retired": false
