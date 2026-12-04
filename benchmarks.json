@@ -52,11 +52,8 @@
       "complexity_note": "HashMap frequency count + single pass tracking top 3",
       "build": {
         "type": "cargo_release",
-        "manifest_dir": "src/d1/p1",
-        "bin_name": "one",
-        "cwd_files": [
-          { "src": "src/d1/p1/input.txt", "dst": "input.txt" }
-        ]
+        "manifest_dir": "src/d1/p1_new",
+        "bin_name": "one"
       }
     },
     {
