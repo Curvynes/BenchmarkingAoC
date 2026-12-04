@@ -1709,6 +1709,23 @@
       "runner": "GitHub Actions",
       "source_sig": "3f05c2352778bea6",
       "build_hash": "fad1b98eeb635690"
+    },
+    {
+      "timestamp": "2026-12-04T11:57:49Z",
+      "mean": 0.00040706740840501933,
+      "stddev": 3.207104805672676e-05,
+      "min": 0.00036056600000000004,
+      "max": 0.001330741,
+      "runs": 7091,
+      "output": "281965740",
+      "language": "LOLCODE",
+      "label": "Curvynes (LOLCODE)",
+      "commit": "ee5e13c",
+      "full_sha": "ee5e13c87d75ba942a9af38183a73d3fad4f4829",
+      "cpu": "Intel(R) Xeon(R) 6973P-C",
+      "runner": "GitHub Actions",
+      "source_sig": "3f05c2352778bea6",
+      "build_hash": "570efa0d217b1182"
     }
   ]
 }

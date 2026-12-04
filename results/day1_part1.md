@@ -1,3 +1,3 @@
-| Command | Mean [ms] | Min [ms] | Max [ms] | Relative |
+| Command | Mean [µs] | Min [µs] | Max [µs] | Relative |
 |:---|---:|---:|---:|---:|
-| `Curvynes (LOLCODE)` | 3.0 ± 0.1 | 2.9 | 3.3 | 1.00 |
+| `Curvynes (LOLCODE)` | 407.1 ± 32.1 | 360.6 | 1330.7 | 1.00 |
