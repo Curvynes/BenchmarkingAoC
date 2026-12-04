@@ -105,7 +105,7 @@ jobs:
           elif event_name == "push":
               should_bench = sha_changed or bench_config_changed or state_missing
               should_deploy = True
-              bench_mode = "all" if (toolchain_changed or state_missing) else "changed"
+              bench_mode = "all" if state_missing else "changed"
           else:
               should_bench = True
               should_deploy = True

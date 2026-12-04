@@ -93,6 +93,7 @@ def compute_standings(state: dict[str, Any]) -> list[dict[str, Any]]:
         }
 
     for puzzle in puzzles:
+        best_per_contestant: dict[str, dict[str, Any]] = {}
         for entry in puzzle.get("entries", []):
             ckey = entry.get("contestant", "")
             if ckey not in stats:
@@ -109,14 +110,19 @@ def compute_standings(state: dict[str, Any]) -> list[dict[str, Any]]:
                 }
             status = entry.get("status")
             if status == "ranked":
-                stats[ckey]["ranked"] += 1
-                if entry.get("rank") == 1:
-                    stats[ckey]["wins"] += 1
-                rel = entry.get("relative", 1.0)
-                if rel and rel > 0:
-                    stats[ckey]["ratios"].append(rel)
+                prev = best_per_contestant.get(ckey)
+                if prev is None or entry.get("mean", float("inf")) < prev.get("mean", float("inf")):
+                    best_per_contestant[ckey] = entry
             elif status == "disqualified":
                 stats[ckey]["disqualified"] += 1
+
+        for ckey, entry in best_per_contestant.items():
+            stats[ckey]["ranked"] += 1
+            if entry.get("rank") == 1:
+                stats[ckey]["wins"] += 1
+            rel = entry.get("relative", 1.0)
+            if rel and rel > 0:
+                stats[ckey]["ratios"].append(rel)
 
     rows = list(stats.values())
     for row in rows:
@@ -355,7 +361,7 @@ def build_puzzle_table_html(
             history = e.get("history", [])
             has_history = len(history) > 1
             if has_history:
-                slug = _slugify(e.get("contestant") or e.get("label", "entry"))
+                slug = _slugify(e.get("id") or e.get("contestant") or e.get("label", "entry"))
                 hist_id = f"hist-d{day}-p{part}-{slug}"
                 caret = '<span class="expand-caret" aria-hidden="true">&#9656;</span>'
                 count_badge = f' <span class="run-count">{len(history)} runs</span>'
@@ -450,7 +456,11 @@ def build_puzzle_table_html(
 
 
 def collect_hall_of_shame(state: dict[str, Any]) -> list[dict[str, Any]]:
-    """Collect entries >= 25x slower than the puzzle's fastest run, plus honorary entries."""
+    """Return permanent Hall of Shame records from state, or derive from puzzles if absent."""
+    stored = state.get("hall_of_shame")
+    if isinstance(stored, list):
+        return sorted(stored, key=lambda x: -x.get("relative", 0.0))
+
     items: list[dict[str, Any]] = []
     for p in state.get("puzzles", []):
         ranked = [e for e in p.get("entries", []) if e.get("status") == "ranked"]
@@ -471,11 +481,24 @@ def collect_hall_of_shame(state: dict[str, Any]) -> list[dict[str, Any]]:
                     {
                         "day": p["day"],
                         "part": p["part"],
-                        "entry": e,
-                        "fastest": fastest,
+                        "contestant": e.get("contestant", ""),
+                        "label": e.get("label", ""),
+                        "language": e.get("language", ""),
+                        "complexity": e.get("complexity", ""),
+                        "complexity_note": e.get("complexity_note", ""),
+                        "notice": e.get("notice", ""),
+                        "mean": e["mean"],
+                        "stddev": e.get("stddev", 0.0),
                         "relative": rel,
+                        "commit": e.get("best_commit", ""),
+                        "full_sha": e.get("best_full_sha", ""),
+                        "fastest_contestant": fastest.get("contestant", ""),
+                        "fastest_label": fastest.get("label", ""),
+                        "fastest_language": fastest.get("language", ""),
+                        "fastest_mean": fastest["mean"],
                         "is_honorary": is_honorary,
                         "reason": reason,
+                        "retired": False,
                     }
                 )
     items.sort(key=lambda x: -x["relative"])
@@ -488,8 +511,8 @@ def build_hall_of_shame_html(
     """Render the Hall of Shame tab panel as contiguous HTML (no blank lines)."""
     intro = (
         '<p class="shame-intro">'
-        "Submissions <strong>&ge; 25&times;</strong> slower than their puzzle&rsquo;s fastest solution, "
-        "plus honorary absurd matchups."
+        "Permanent Hall of Shame for submissions <strong>&ge; 25&times;</strong> slower than their puzzle&rsquo;s "
+        "fastest solution, plus honorary absurd matchups. Entries remain here forever."
         "</p>"
     )
     if not shame_items:
@@ -504,12 +527,14 @@ def build_hall_of_shame_html(
     for item in shame_items:
         day = item["day"]
         part = item["part"]
-        e = item["entry"]
-        fastest = item["fastest"]
         rel = item["relative"]
-
-        name = html.escape(contestant_display_name(e, repos))
-        notice = e.get("notice")
+        ckey = item.get("contestant", "")
+        name = html.escape(
+            contestant_display_name(
+                {"contestant": ckey, "label": item.get("label", "")}, repos
+            )
+        )
+        notice = item.get("notice")
         notice_html = (
             f' <span class="notice-tag">{html.escape(notice)}</span>'
             if notice
@@ -517,26 +542,47 @@ def build_hall_of_shame_html(
         )
         hon_html = (
             ' <span class="honorary-tag">Honorary</span>'
-            if item["is_honorary"]
+            if item.get("is_honorary")
             else ""
         )
-        lang_raw = e.get("language", "")
+        retired_html = (
+            ' <span class="notice-tag">Retired</span>'
+            if item.get("retired")
+            else ""
+        )
+        lang_raw = item.get("language", "")
         lang_cell = lang_icon_html(lang_raw) if lang_raw else "&mdash;"
-        comp_cell = complexity_html(e)
-        mean_std = f"{fmt_time(e['mean'])} &plusmn; {fmt_time(e.get('stddev', 0.0))}"
+        comp_cell = complexity_html(item)
+        mean_std = f"{fmt_time(item['mean'])} &plusmn; {fmt_time(item.get('stddev', 0.0))}"
 
-        f_name = html.escape(contestant_display_name(fastest, repos))
-        f_lang = html.escape(fastest.get("language", ""))
-        f_time = fmt_time(fastest["mean"])
+        f_ckey = item.get("fastest_contestant", "")
+        f_name = html.escape(
+            contestant_display_name(
+                {"contestant": f_ckey, "label": item.get("fastest_label", "")}, repos
+            )
+        )
+        f_lang = html.escape(item.get("fastest_language", ""))
+        f_time = fmt_time(item["fastest_mean"])
         vs_fastest = f"{f_name} ({f_lang}) &middot; {f_time}"
 
         rel_pill = f'<span class="shame-pill">{rel:.2f}&times;</span>'
-        reason_cell = html.escape(item["reason"])
+        reason_text = html.escape(item.get("reason", ""))
+        sha = item.get("commit", "")
+        full_sha = item.get("full_sha", sha)
+        repo_url = repos.get(ckey, {}).get("url", "")
+        if repo_url and full_sha:
+            c_url = repo_commit_url(repo_url, full_sha)
+            commit_badge = f' <a class="mono" href="{html.escape(c_url, quote=True)}"><code>{html.escape(sha or full_sha[:7])}</code></a>'
+        elif sha:
+            commit_badge = f" <code>{html.escape(sha)}</code>"
+        else:
+            commit_badge = ""
+        reason_cell = f"{reason_text}{commit_badge}"
 
         rows_html.append(
             f"<tr>"
             f'<td><a href="#day-{day}" class="shame-puzzle-link">Day {day} &middot; P{part}</a></td>'
-            f"<td><strong>{name}</strong>{notice_html}{hon_html}</td>"
+            f"<td><strong>{name}</strong>{notice_html}{hon_html}{retired_html}</td>"
             f"<td>{lang_cell}</td>"
             f"<td>{comp_cell}</td>"
             f'<td class="num">{mean_std}</td>'

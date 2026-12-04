@@ -145,6 +145,23 @@ if [ ! -x "$OPT_ROOT/crystal/bin/crystal" ]; then
   rm -rf /tmp/crystal.tar.gz /tmp/crystal-extract
 fi
 
+# Ruby 4.0.10 (YJIT enabled, portable binary from jdx/ruby)
+if [ ! -x "$OPT_ROOT/ruby-yjit/bin/ruby" ]; then
+  echo "  -> Installing Ruby 4.0.10 (YJIT)..."
+  rm -rf "$OPT_ROOT/ruby-yjit" /tmp/ruby-yjit.tar.gz /tmp/ruby-yjit-extract
+  curl -fsSL "https://github.com/jdx/ruby/releases/download/4.0.10/ruby-4.0.10.x86_64_linux.tar.gz" -o /tmp/ruby-yjit.tar.gz
+  mkdir -p /tmp/ruby-yjit-extract
+  tar -xzf /tmp/ruby-yjit.tar.gz -C /tmp/ruby-yjit-extract
+  RUBY_BIN_FOUND="$(find /tmp/ruby-yjit-extract -maxdepth 3 -type f -name ruby -path '*/bin/ruby' | head -n 1)"
+  if [ -z "$RUBY_BIN_FOUND" ]; then
+    echo "ERROR: ruby binary not found inside extracted archive" >&2
+    exit 1
+  fi
+  RUBY_ROOT_FOUND="$(dirname "$(dirname "$RUBY_BIN_FOUND")")"
+  mv "$RUBY_ROOT_FOUND" "$OPT_ROOT/ruby-yjit"
+  rm -rf /tmp/ruby-yjit.tar.gz /tmp/ruby-yjit-extract
+fi
+
 # Kotlin 2.5.0
 if [ ! -x "$OPT_ROOT/kotlinc/bin/kotlinc" ]; then
   echo "  -> Installing Kotlin 2.5.0..."
@@ -200,6 +217,7 @@ fi
 ln -sf "$OPT_ROOT/zig/zig" /usr/local/bin/zig
 ln -sf "$OPT_ROOT/crystal/bin/crystal" /usr/local/bin/crystal
 ln -sf "$OPT_ROOT/crystal/bin/shards" /usr/local/bin/shards
+ln -sf "$OPT_ROOT/ruby-yjit/bin/ruby" /usr/local/bin/ruby-yjit
 ln -sf "$OPT_ROOT/kotlinc/bin/kotlinc" /usr/local/bin/kotlinc
 ln -sf "$OPT_ROOT/kotlinc/bin/kotlin" /usr/local/bin/kotlin
 ln -sf "$OPT_ROOT/bun/bun" /usr/local/bin/bun
@@ -229,6 +247,7 @@ for pair in \
   "hyperfine|hyperfine --version" \
   "python3|python3 --version" \
   "ruby|ruby -v" \
+  "ruby-yjit|ruby-yjit --yjit -v" \
   "lci|lci -v" \
   "gcc|gcc --version" \
   "g++|g++ --version" \

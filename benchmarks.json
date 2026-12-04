@@ -317,6 +317,41 @@
         "rewrite_win_prefix": "C:\\AdventOfCode26\\",
         "inputs": ["Day4/barcode_big.txt"]
       }
+    },
+    {
+      "day": 4,
+      "part": 1,
+      "id": "curvynes-disable-gems",
+      "contestant": "curvynes",
+      "label": "Curvynes (Ruby --disable-gems)",
+      "language": "Ruby (--disable-gems)",
+      "complexity": "O(N·L²)",
+      "complexity_note": "N barcodes of length L (<= 8); tests period 1..L per barcode -> O(N) for bounded L",
+      "build": {
+        "type": "ruby_copy",
+        "source": "Day4/p1/main.rb",
+        "runtime_args": ["--disable-gems"],
+        "rewrite_win_prefix": "C:\\AdventOfCode26\\",
+        "inputs": ["Day4/barcode_big.txt"]
+      }
+    },
+    {
+      "day": 4,
+      "part": 1,
+      "id": "curvynes-yjit",
+      "contestant": "curvynes",
+      "label": "Curvynes (Ruby 4.0 YJIT)",
+      "language": "Ruby 4.0 (YJIT + --disable-gems)",
+      "complexity": "O(N·L²)",
+      "complexity_note": "N barcodes of length L (<= 8); tests period 1..L per barcode -> O(N) for bounded L",
+      "build": {
+        "type": "ruby_copy",
+        "source": "Day4/p1/main.rb",
+        "runtime": "ruby-yjit",
+        "runtime_args": ["--disable-gems", "--yjit"],
+        "rewrite_win_prefix": "C:\\AdventOfCode26\\",
+        "inputs": ["Day4/barcode_big.txt"]
+      }
     }
   ]
 }

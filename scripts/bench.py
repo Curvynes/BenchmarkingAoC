@@ -23,8 +23,14 @@ CONFIG_PATH = WORKSPACE / "benchmarks.json"
 REPOS_DIR = WORKSPACE / "repos"
 RESULTS_DIR = WORKSPACE / "results"
 HISTORY_PATH = RESULTS_DIR / "history.json"
+HALL_OF_SHAME_PATH = RESULTS_DIR / "hall_of_shame.json"
+HALL_OF_SHAME_THRESHOLD = 25.0
 MAX_HISTORY_PER_ENTRY = 50
 CACHE_ROOT = Path.home() / ".cache" / "aoc2026-bench"
+
+
+def _entry_key(entry: dict[str, Any]) -> str:
+    return str(entry.get("id") or entry["contestant"])
 
 
 def run_cmd(
@@ -236,6 +242,7 @@ def build_and_stage_entry(
     day = entry["day"]
     part = entry["part"]
     contestant = entry["contestant"]
+    ekey = _entry_key(entry)
     repo_path = Path(repo_info[contestant]["path"])
     build = entry["build"]
     btype = build["type"]
@@ -252,8 +259,8 @@ def build_and_stage_entry(
         src = repo_path / build["source"]
         if not src.exists():
             raise FileNotFoundError(f"Missing Python source: {src}")
-        py_dst = entry_run_dir / f"{contestant}_d{day}_p{part}.py"
-        _stage_script_with_inputs(src, py_dst, build, repo_path, contestant, entry_run_dir)
+        py_dst = entry_run_dir / f"{ekey}_d{day}_p{part}.py"
+        _stage_script_with_inputs(src, py_dst, build, repo_path, ekey, entry_run_dir)
         return ["python3", str(py_dst), *extra_args]
 
     if btype in _INTERPRETED_SPECS:
@@ -262,9 +269,11 @@ def build_and_stage_entry(
         if not src.exists():
             raise FileNotFoundError(f"Missing source for {btype}: {src}")
         ext = src.suffix or default_ext
-        dst = entry_run_dir / f"{contestant}_d{day}_p{part}{ext}"
-        _stage_script_with_inputs(src, dst, build, repo_path, contestant, entry_run_dir)
-        return [*runner_cmd, str(dst), *extra_args]
+        dst = entry_run_dir / f"{ekey}_d{day}_p{part}{ext}"
+        _stage_script_with_inputs(src, dst, build, repo_path, ekey, entry_run_dir)
+        runtime_cmd = [build["runtime"]] if "runtime" in build else runner_cmd
+        runtime_args = [str(a) for a in build.get("runtime_args", [])]
+        return [*runtime_cmd, *runtime_args, str(dst), *extra_args]
 
     if btype in ("js_copy", "ts_copy"):
         src = repo_path / build["source"]
@@ -272,9 +281,10 @@ def build_and_stage_entry(
             raise FileNotFoundError(f"Missing source for {btype}: {src}")
         default_runtime = "node" if btype == "js_copy" else "bun"
         runtime = build.get("runtime", default_runtime)
-        dst = entry_run_dir / f"{contestant}_d{day}_p{part}{src.suffix}"
-        _stage_script_with_inputs(src, dst, build, repo_path, contestant, entry_run_dir)
-        return [runtime, str(dst), *extra_args]
+        runtime_args = [str(a) for a in build.get("runtime_args", [])]
+        dst = entry_run_dir / f"{ekey}_d{day}_p{part}{src.suffix}"
+        _stage_script_with_inputs(src, dst, build, repo_path, ekey, entry_run_dir)
+        return [runtime, *runtime_args, str(dst), *extra_args]
 
     if btype == "go_build":
         src = repo_path / build["source"]
@@ -540,6 +550,7 @@ def get_tool_versions() -> dict[str, str]:
         "hyperfine": ["hyperfine", "--version"],
         "python3": ["python3", "--version"],
         "ruby": ["ruby", "-v"],
+        "ruby-yjit": ["ruby-yjit", "--yjit", "-v"],
         "lci": ["lci", "-v"],
         "gcc": ["gcc", "--version"],
         "g++": ["g++", "--version"],
@@ -644,6 +655,108 @@ def save_verified_outputs(verified_outputs: dict[tuple[int, int, str], str]) -> 
         for (day, part, label), val in sorted(verified_outputs.items())
     }
     outputs_path.write_text(json.dumps(serialized, indent=2) + "\n", encoding="utf-8")
+
+
+def load_hall_of_shame() -> dict[str, dict[str, Any]]:
+    """Load permanent Hall of Shame records (entries remain forever)."""
+    if HALL_OF_SHAME_PATH.exists():
+        return json.loads(HALL_OF_SHAME_PATH.read_text(encoding="utf-8"))
+    return {}
+
+
+def save_hall_of_shame(shame: dict[str, dict[str, Any]]) -> None:
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    HALL_OF_SHAME_PATH.write_text(json.dumps(shame, indent=2) + "\n", encoding="utf-8")
+
+
+def update_hall_of_shame(
+    puzzles_out: list[dict[str, Any]],
+    repos_out: dict[str, dict[str, Any]],
+    generated_at: str,
+) -> list[dict[str, Any]]:
+    """Preserve all prior Hall of Shame entries forever and induct new qualifying entries."""
+    shame = load_hall_of_shame()
+    for rec in shame.values():
+        rec["retired"] = True
+
+    for puzzle in puzzles_out:
+        day = puzzle["day"]
+        part = puzzle["part"]
+        ranked = [e for e in puzzle.get("entries", []) if e.get("status") == "ranked"]
+        if not ranked:
+            continue
+        fastest = ranked[0]
+
+        for entry in ranked:
+            rel = entry.get("relative", 1.0)
+            explicit = entry.get("hall_of_shame")
+            if rel < HALL_OF_SHAME_THRESHOLD and not explicit:
+                continue
+
+            ekey = _entry_key(entry)
+            skey = f"{day}:{part}:{ekey}:{entry.get('language', '')}"
+            is_honorary = bool(explicit) and rel < HALL_OF_SHAME_THRESHOLD
+            reason = (
+                str(explicit)
+                if explicit
+                else f">= {int(HALL_OF_SHAME_THRESHOLD)}x slower than fastest"
+            )
+            rinfo = repos_out.get(entry["contestant"], {})
+            commit = entry.get("best_commit") or rinfo.get("sha", "")
+            full_sha = entry.get("best_full_sha") or rinfo.get("full_sha", "")
+            existing = shame.get(skey)
+
+            if existing is None:
+                shame[skey] = {
+                    "key": skey,
+                    "day": day,
+                    "part": part,
+                    "contestant": entry["contestant"],
+                    "label": entry["label"],
+                    "language": entry.get("language", ""),
+                    "complexity": entry.get("complexity", ""),
+                    "complexity_note": entry.get("complexity_note", ""),
+                    "notice": entry.get("notice", ""),
+                    "mean": entry["mean"],
+                    "stddev": entry.get("stddev", 0.0),
+                    "relative": rel,
+                    "commit": commit,
+                    "full_sha": full_sha,
+                    "inducted_at": entry.get("best_timestamp") or generated_at,
+                    "fastest_contestant": fastest["contestant"],
+                    "fastest_label": fastest["label"],
+                    "fastest_language": fastest.get("language", ""),
+                    "fastest_mean": fastest["mean"],
+                    "is_honorary": is_honorary,
+                    "reason": reason,
+                    "retired": False,
+                }
+            else:
+                existing["retired"] = False
+                if explicit:
+                    existing["reason"] = str(explicit)
+                if is_honorary or rel > existing.get("relative", 0.0):
+                    existing.update(
+                        {
+                            "label": entry["label"],
+                            "complexity": entry.get("complexity", ""),
+                            "complexity_note": entry.get("complexity_note", ""),
+                            "notice": entry.get("notice", ""),
+                            "mean": entry["mean"],
+                            "stddev": entry.get("stddev", 0.0),
+                            "relative": rel,
+                            "commit": commit,
+                            "full_sha": full_sha,
+                            "fastest_contestant": fastest["contestant"],
+                            "fastest_label": fastest["label"],
+                            "fastest_language": fastest.get("language", ""),
+                            "fastest_mean": fastest["mean"],
+                            "is_honorary": is_honorary,
+                        }
+                    )
+
+    save_hall_of_shame(shame)
+    return sorted(shame.values(), key=lambda x: -x.get("relative", 0.0))
 
 
 def load_history() -> dict[str, list[dict[str, Any]]]:
@@ -896,6 +1009,15 @@ def get_entry_source_state(
     }
 
 
+def _relevant_tools_for_entry(
+    entry: dict[str, Any], cur_versions: dict[str, str]
+) -> list[str]:
+    build = entry.get("build", {})
+    if build.get("runtime") == "ruby-yjit":
+        return ["ruby-yjit"]
+    return _BUILD_TOOL_MAP.get(build.get("type", ""), list(cur_versions.keys()))
+
+
 def entry_needs_benchmark(
     entry: dict[str, Any],
     repo_info: dict[str, Any],
@@ -909,7 +1031,7 @@ def entry_needs_benchmark(
     part = entry["part"]
     contestant = entry["contestant"]
     active_lang = entry["language"]
-    hkey = f"{day}:{part}:{contestant}"
+    hkey = f"{day}:{part}:{_entry_key(entry)}"
 
     lang_runs = [
         r
@@ -948,9 +1070,7 @@ def entry_needs_benchmark(
                         break
         if prev_err:
             prev_tools = prev_state.get("environment", {}).get("toolchains", {})
-            rel_tools = _BUILD_TOOL_MAP.get(
-                entry.get("build", {}).get("type", ""), list(cur_versions.keys())
-            )
+            rel_tools = _relevant_tools_for_entry(entry, cur_versions)
             tools_unchanged = all(
                 prev_tools.get(t) == cur_versions.get(t) for t in rel_tools
             )
@@ -1336,7 +1456,7 @@ def write_state_json(
                     err_item["build_hash"] = sstate["build_hash"]
                 errored_items.append(err_item)
             else:
-                hkey = f"{day}:{part}:{contestant}"
+                hkey = f"{day}:{part}:{_entry_key(p)}"
                 active_lang = p["language"]
                 if hkey in history:
                     history[hkey] = [
@@ -1406,6 +1526,8 @@ def write_state_json(
                         item_dict["complexity"] = comp
                         if comp_note:
                             item_dict["complexity_note"] = comp_note
+                    if p.get("id"):
+                        item_dict["id"] = p["id"]
                     if p.get("notice"):
                         item_dict["notice"] = p["notice"]
                     if p.get("hall_of_shame"):
@@ -1460,6 +1582,8 @@ def write_state_json(
         for k, v in repo_info.items()
     }
 
+    hall_of_shame_list = update_hall_of_shame(puzzles_out, repos_out, generated_at)
+
     state = {
         "generated_at": generated_at,
         "environment": {
@@ -1473,6 +1597,7 @@ def write_state_json(
         },
         "repos": repos_out,
         "puzzles": puzzles_out,
+        "hall_of_shame": hall_of_shame_list,
     }
 
     state_path = RESULTS_DIR / "state.json"
