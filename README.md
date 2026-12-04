@@ -104,6 +104,7 @@ Add entries to [`benchmarks.json`](benchmarks.json) under `"puzzles"`. Supported
 - `kotlin_build`: Compiles a Kotlin `.kt` file with `kotlinc -include-runtime` and runs via `java -jar`.
 - `dotnet_release`: Builds a C# `.csproj` with `dotnet build -c Release` and runs via `dotnet`.
 - `nasm_elf64`: Assembles and links a Linux x86-64 NASM file via `nasm -f elf64` + `ld`.
+- `hphp_build`: Stages a standalone HolyPHP project and compiles `"source"` directly via `hphp build`.
 - `hphp_wrapper`: Generates a non-interactive wrapper calling `import_name` / `call`, compiles a native binary via `hphp build`.
 - `custom`: Runs arbitrary shell build `commands` and executes `run_cmd`.
 

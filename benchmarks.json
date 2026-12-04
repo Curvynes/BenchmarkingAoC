@@ -76,16 +76,16 @@
       "day": 1,
       "part": 1,
       "contestant": "gtx555",
-      "label": "GTX555 (Java)",
-      "language": "Java",
+      "label": "GTX555 (HolyPHP)",
+      "language": "HolyPHP",
       "complexity": "O(N log N)",
-      "complexity_note": "groupingBy frequency map + full stream sorted() over unique entries",
+      "complexity_note": "Frequency array + full rsort() over unique keys",
       "build": {
-        "type": "java_build",
-        "source": "02/src/main/java/org/example/Main.java",
-        "main_class": "org.example.Main",
+        "type": "hphp_build",
+        "project_dir": "day1",
+        "source": "day1/src/p1.hphp",
         "cwd_files": [
-          { "repo": "m3m0ka", "src": "src/d1/p1/input.txt", "dst": "input.txt" }
+          { "repo": "elifoxcoder", "src": "src/day1.txt", "dst": "src/input.txt" }
         ]
       }
     },
@@ -143,15 +143,16 @@
       "day": 1,
       "part": 2,
       "contestant": "gtx555",
-      "label": "GTX555 (Python)",
-      "language": "Python 3",
+      "label": "GTX555 (HolyPHP)",
+      "language": "HolyPHP",
       "complexity": "O(N log N)",
-      "complexity_note": "Counter.most_common() without k sorts all unique counts",
+      "complexity_note": "Frequency array + full sort() over unique keys",
       "build": {
-        "type": "python_copy",
-        "source": "01/p2.py",
+        "type": "hphp_build",
+        "project_dir": "day1",
+        "source": "day1/src/p2.hphp",
         "cwd_files": [
-          { "repo": "m3m0ka", "src": "src/d1/p2/input.txt", "dst": "input.txt" }
+          { "repo": "elifoxcoder", "src": "src/day1.txt", "dst": "src/input.txt" }
         ]
       }
     },

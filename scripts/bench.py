@@ -214,6 +214,17 @@ def _stage_script_with_inputs(
         copy_file(src, dst)
 
 
+def _stage_hphp_project(proj_src: Path, proj_stage: Path) -> None:
+    if proj_stage.exists():
+        shutil.rmtree(proj_stage)
+    proj_stage.mkdir(parents=True, exist_ok=True)
+    for item in ("hphp.yaml", "hphp.lock"):
+        if (proj_src / item).exists():
+            copy_file(proj_src / item, proj_stage / item)
+    if (proj_src / "src").exists():
+        shutil.copytree(proj_src / "src", proj_stage / "src", dirs_exist_ok=True)
+
+
 def build_and_stage_entry(
     entry: dict[str, Any],
     repo_info: dict[str, Any],
@@ -436,20 +447,41 @@ def build_and_stage_entry(
             bin_path.chmod(0o755)
         return [str(bin_path), *extra_args]
 
+    if btype == "hphp_build":
+        src = repo_path / build["source"]
+        if not src.exists():
+            raise FileNotFoundError(f"Missing HolyPHP source: {src}")
+        proj_src = (
+            repo_path / build["project_dir"]
+            if "project_dir" in build
+            else src.parent
+        )
+        proj_stage = CACHE_ROOT / "hphp-build" / f"{contestant}_d{day}_p{part}"
+        bin_path = bin_dir / f"{contestant}_hphp"
+        if not skip_build and (rebuild or not bin_path.exists()):
+            print(f"[build] HolyPHP: {entry['label']} (Day {day} Part {part})")
+            _stage_hphp_project(proj_src, proj_stage)
+            try:
+                rel_src = src.relative_to(proj_src)
+                staged_src = proj_stage / rel_src
+            except ValueError:
+                staged_src = proj_stage / src.name
+            if not staged_src.exists():
+                copy_file(src, staged_src)
+            run_cmd(
+                ["hphp", "build", str(staged_src), "-o", str(bin_path)],
+                cwd=proj_stage,
+            )
+            bin_path.chmod(0o755)
+        return [str(bin_path), *extra_args]
+
     if btype == "hphp_wrapper":
         proj_src = repo_path / build.get("project_dir", ".")
         proj_stage = CACHE_ROOT / "hphp-build" / f"{contestant}_d{day}_p{part}"
         bin_path = bin_dir / f"{contestant}_hphp"
         if not skip_build and (rebuild or not bin_path.exists()):
             print(f"[build] HolyPHP: {entry['label']} (Day {day} Part {part})")
-            if proj_stage.exists():
-                shutil.rmtree(proj_stage)
-            proj_stage.mkdir(parents=True, exist_ok=True)
-            for item in ("hphp.yaml", "hphp.lock"):
-                if (proj_src / item).exists():
-                    copy_file(proj_src / item, proj_stage / item)
-            if (proj_src / "src").exists():
-                shutil.copytree(proj_src / "src", proj_stage / "src", dirs_exist_ok=True)
+            _stage_hphp_project(proj_src, proj_stage)
             wrapper_file = proj_stage / "src" / "bench_entry.hphp"
             wrapper_file.write_text(
                 f"<?php\nimport '{build['import_name']}';\n{build['call']};\n",
@@ -757,6 +789,7 @@ _BUILD_TOOL_MAP: dict[str, list[str]] = {
     "kotlin_build": ["kotlinc", "java"],
     "dotnet_release": ["dotnet"],
     "nasm_elf64": ["nasm"],
+    "hphp_build": ["hphp"],
     "hphp_wrapper": ["hphp"],
 }
 
@@ -778,15 +811,17 @@ def _submission_tracked_paths(
         tracked.append((contestant, str(build["manifest_dir"])))
     if btype == "dotnet_release" and "project" in build:
         tracked.append((contestant, str(build["project"])))
-    if btype == "hphp_wrapper" and "import_name" in build:
+    if btype in ("hphp_build", "hphp_wrapper"):
         proj_prefix = str(build.get("project_dir", ".")).strip("./")
         prefix = f"{proj_prefix}/" if proj_prefix else ""
-        tracked.append((contestant, f"{prefix}src/{build['import_name']}.hphp"))
-        repo_path = Path(repo_info[contestant]["path"])
-        for extra_file in ("hphp.yaml", "hphp.lock"):
-            rel = f"{prefix}{extra_file}"
-            if (repo_path / rel).exists():
-                tracked.append((contestant, rel))
+        if btype == "hphp_wrapper" and "import_name" in build:
+            tracked.append((contestant, f"{prefix}src/{build['import_name']}.hphp"))
+        if btype == "hphp_wrapper" or "project_dir" in build:
+            repo_path = Path(repo_info[contestant]["path"])
+            for extra_file in ("hphp.yaml", "hphp.lock"):
+                rel = f"{prefix}{extra_file}"
+                if (repo_path / rel).exists():
+                    tracked.append((contestant, rel))
     if "arg_file" in build:
         tracked.append((contestant, str(build["arg_file"])))
     for inp in build.get("inputs", []):
