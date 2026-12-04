@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-04T08:48:53Z",
+  "generated_at": "2026-12-04T09:50:08Z",
   "environment": {
     "runner": "GitHub Actions",
     "os": "Ubuntu 26.04.1 LTS",
     "kernel": "7.0.0-1020-azure",
-    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
     "cores": 4,
     "memory": "15.6 GiB",
     "toolchains": {
@@ -46,18 +46,18 @@
     "m3m0ka": {
       "name": "M3M0KA",
       "url": "https://github.com/M3M0KA/AdventOfCode.git",
-      "sha": "774c9bd",
-      "full_sha": "774c9bd1e05fccb412b92910f0e6c38746f6316d9eadefc26bd6fbf0694d1033",
-      "commit_date": "2026-12-03",
-      "commit_message": "fixed typo"
+      "sha": "8dd2536",
+      "full_sha": "8dd2536a37c73c15391bef9a42adab063344babc7fc02914792905fbcbf4d697",
+      "commit_date": "2026-12-04",
+      "commit_message": "added the inputs for benchmark from etwas"
     },
     "elifoxcoder": {
       "name": "Elifoxcoder",
       "url": "https://github.com/Elifoxcoder/advent-of-code.git",
-      "sha": "bc0cbae",
-      "full_sha": "bc0cbae9284d4a6b90603d0f26ca553ea21961ed",
-      "commit_date": "2026-12-03",
-      "commit_message": "Removed var dump"
+      "sha": "eb04113",
+      "full_sha": "eb04113eba57a82c3253a50e1e7799aab2c5028a",
+      "commit_date": "2026-12-04",
+      "commit_message": "Day 4"
     },
     "gtx555": {
       "name": "GTX555",
@@ -207,6 +207,24 @@
           "best_full_sha": "bc0cbae9284d4a6b90603d0f26ca553ea21961ed",
           "best_cpu": "AMD EPYC 9V45 96-Core Processor",
           "history": [
+            {
+              "timestamp": "2026-12-04T09:50:08Z",
+              "mean": 0.0009103953877677753,
+              "stddev": 2.8073455532041803e-05,
+              "min": 0.000854756,
+              "max": 0.0011573450000000002,
+              "runs": 3221,
+              "output": "239018234",
+              "language": "HolyPHP",
+              "label": "Elifoxcoder (HolyPHP)",
+              "commit": "eb04113",
+              "full_sha": "eb04113eba57a82c3253a50e1e7799aab2c5028a",
+              "cpu": "AMD EPYC 9V45 96-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "ee39915d2351ac78",
+              "build_hash": "785fb7e8115944c2",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-03T16:12:32Z",
               "mean": 0.0008878564597518279,
@@ -596,17 +614,35 @@
           "label": "Elifoxcoder (HolyPHP)",
           "language": "HolyPHP",
           "status": "ranked",
-          "mean": 0.000920676802936378,
-          "stddev": 0.00015438965238069347,
-          "min": 0.0008477140000000001,
-          "max": 0.002867147,
-          "runs": 3065,
+          "mean": 0.0009123741941448395,
+          "stddev": 3.146667169112103e-05,
+          "min": 0.0008556670000000001,
+          "max": 0.001413353,
+          "runs": 3245,
           "output": "136246968",
-          "best_timestamp": "2026-12-03T16:12:32Z",
-          "best_commit": "bc0cbae",
-          "best_full_sha": "bc0cbae9284d4a6b90603d0f26ca553ea21961ed",
+          "best_timestamp": "2026-12-04T09:50:08Z",
+          "best_commit": "eb04113",
+          "best_full_sha": "eb04113eba57a82c3253a50e1e7799aab2c5028a",
           "best_cpu": "AMD EPYC 9V45 96-Core Processor",
           "history": [
+            {
+              "timestamp": "2026-12-04T09:50:08Z",
+              "mean": 0.0009123741941448395,
+              "stddev": 3.146667169112103e-05,
+              "min": 0.0008556670000000001,
+              "max": 0.001413353,
+              "runs": 3245,
+              "output": "136246968",
+              "language": "HolyPHP",
+              "label": "Elifoxcoder (HolyPHP)",
+              "commit": "eb04113",
+              "full_sha": "eb04113eba57a82c3253a50e1e7799aab2c5028a",
+              "cpu": "AMD EPYC 9V45 96-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "ee39915d2351ac78",
+              "build_hash": "18a42287bdec70ab",
+              "is_best": true
+            },
             {
               "timestamp": "2026-12-03T16:12:32Z",
               "mean": 0.000920676802936378,
@@ -621,7 +657,7 @@
               "full_sha": "bc0cbae9284d4a6b90603d0f26ca553ea21961ed",
               "cpu": "AMD EPYC 9V45 96-Core Processor",
               "runner": "GitHub Actions",
-              "is_best": true
+              "is_best": false
             },
             {
               "timestamp": "2026-12-03T16:03:34Z",
@@ -707,7 +743,7 @@
           "complexity": "O(N log N)",
           "complexity_note": "Frequency array + full sort() over unique keys",
           "rank": 2,
-          "relative": 1.3468503942370094
+          "relative": 1.3347045772810324
         },
         {
           "contestant": "gtx555",
@@ -1608,17 +1644,35 @@
           "label": "Elifoxcoder (HolyPHP)",
           "language": "HolyPHP",
           "status": "ranked",
-          "mean": 0.003308053679600887,
-          "stddev": 0.0003286587795929236,
-          "min": 0.003122212,
-          "max": 0.008326150000000001,
-          "runs": 902,
+          "mean": 0.00320727835281385,
+          "stddev": 5.380112474714078e-05,
+          "min": 0.0031178990000000004,
+          "max": 0.0036578870000000003,
+          "runs": 924,
           "output": "382",
-          "best_timestamp": "2026-12-03T16:12:32Z",
-          "best_commit": "bc0cbae",
-          "best_full_sha": "bc0cbae9284d4a6b90603d0f26ca553ea21961ed",
+          "best_timestamp": "2026-12-04T09:50:08Z",
+          "best_commit": "eb04113",
+          "best_full_sha": "eb04113eba57a82c3253a50e1e7799aab2c5028a",
           "best_cpu": "AMD EPYC 9V45 96-Core Processor",
           "history": [
+            {
+              "timestamp": "2026-12-04T09:50:08Z",
+              "mean": 0.00320727835281385,
+              "stddev": 5.380112474714078e-05,
+              "min": 0.0031178990000000004,
+              "max": 0.0036578870000000003,
+              "runs": 924,
+              "output": "382",
+              "language": "HolyPHP",
+              "label": "Elifoxcoder (HolyPHP)",
+              "commit": "eb04113",
+              "full_sha": "eb04113eba57a82c3253a50e1e7799aab2c5028a",
+              "cpu": "AMD EPYC 9V45 96-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "16a181a967c50985",
+              "build_hash": "3fd7e78221c9ba4c",
+              "is_best": true
+            },
             {
               "timestamp": "2026-12-03T16:12:32Z",
               "mean": 0.003308053679600887,
@@ -1633,7 +1687,7 @@
               "full_sha": "bc0cbae9284d4a6b90603d0f26ca553ea21961ed",
               "cpu": "AMD EPYC 9V45 96-Core Processor",
               "runner": "GitHub Actions",
-              "is_best": true
+              "is_best": false
             },
             {
               "timestamp": "2026-12-03T16:03:34Z",
@@ -1703,7 +1757,7 @@
           "complexity": "O(N\u221aN)",
           "complexity_note": "N = HxW grid cells; scans right per tree -> O(H * W^2) ~ O(N^1.5) on square grid",
           "rank": 3,
-          "relative": 14.805030212430857
+          "relative": 14.354015234363851
         }
       ]
     },
@@ -1956,6 +2010,86 @@
       "part": 1,
       "entries": [
         {
+          "contestant": "m3m0ka",
+          "label": "M3M0KA (HolyC)",
+          "language": "HolyC",
+          "status": "ranked",
+          "mean": 0.0007769243222929907,
+          "stddev": 3.710980427132282e-05,
+          "min": 0.0007224260000000001,
+          "max": 0.00168738,
+          "runs": 3925,
+          "output": "7973",
+          "best_timestamp": "2026-12-04T09:50:08Z",
+          "best_commit": "8dd2536",
+          "best_full_sha": "8dd2536a37c73c15391bef9a42adab063344babc7fc02914792905fbcbf4d697",
+          "best_cpu": "AMD EPYC 9V45 96-Core Processor",
+          "history": [
+            {
+              "timestamp": "2026-12-04T09:50:08Z",
+              "mean": 0.0007769243222929907,
+              "stddev": 3.710980427132282e-05,
+              "min": 0.0007224260000000001,
+              "max": 0.00168738,
+              "runs": 3925,
+              "output": "7973",
+              "language": "HolyC",
+              "label": "M3M0KA (HolyC)",
+              "commit": "8dd2536",
+              "full_sha": "8dd2536a37c73c15391bef9a42adab063344babc7fc02914792905fbcbf4d697",
+              "cpu": "AMD EPYC 9V45 96-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "8b8075d7e7734488",
+              "build_hash": "afd033366c035105",
+              "is_best": true
+            }
+          ],
+          "complexity": "O(N\u00b7L\u00b2)",
+          "complexity_note": "N barcodes of length L (<= 8); tests period 1..L per barcode -> O(N) for bounded L",
+          "rank": 1,
+          "relative": 1.0
+        },
+        {
+          "contestant": "elifoxcoder",
+          "label": "Elifoxcoder (HolyPHP)",
+          "language": "HolyPHP",
+          "status": "ranked",
+          "mean": 0.0038774642177215194,
+          "stddev": 0.00012548588162593425,
+          "min": 0.0036949350000000003,
+          "max": 0.005093857,
+          "runs": 790,
+          "output": "8048",
+          "best_timestamp": "2026-12-04T09:50:08Z",
+          "best_commit": "eb04113",
+          "best_full_sha": "eb04113eba57a82c3253a50e1e7799aab2c5028a",
+          "best_cpu": "AMD EPYC 9V45 96-Core Processor",
+          "history": [
+            {
+              "timestamp": "2026-12-04T09:50:08Z",
+              "mean": 0.0038774642177215194,
+              "stddev": 0.00012548588162593425,
+              "min": 0.0036949350000000003,
+              "max": 0.005093857,
+              "runs": 790,
+              "output": "8048",
+              "language": "HolyPHP",
+              "label": "Elifoxcoder (HolyPHP)",
+              "commit": "eb04113",
+              "full_sha": "eb04113eba57a82c3253a50e1e7799aab2c5028a",
+              "cpu": "AMD EPYC 9V45 96-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "bbf1f159243437d8",
+              "build_hash": "77a87448143ccae0",
+              "is_best": true
+            }
+          ],
+          "complexity": "O(N\u00b7L\u00b2)",
+          "complexity_note": "N barcodes of length L; tries instructionCount 1..L scanning L chars per check -> O(N) for bounded L",
+          "rank": 2,
+          "relative": 4.990787527770646
+        },
+        {
           "contestant": "curvynes",
           "label": "Curvynes (Ruby)",
           "language": "Ruby",
@@ -2028,8 +2162,8 @@
           ],
           "complexity": "O(N\u00b7L\u00b2)",
           "complexity_note": "N barcodes of length L (<= 8); tests period 1..L per barcode -> O(N) for bounded L",
-          "rank": 1,
-          "relative": 1.0
+          "rank": 3,
+          "relative": 16.304832494310567
         }
       ]
     },
@@ -2037,6 +2171,46 @@
       "day": 4,
       "part": 2,
       "entries": [
+        {
+          "contestant": "m3m0ka",
+          "label": "M3M0KA (HolyC)",
+          "language": "HolyC",
+          "status": "ranked",
+          "mean": 0.000777930460920771,
+          "stddev": 2.736029924850394e-05,
+          "min": 0.0007329820000000001,
+          "max": 0.001360083,
+          "runs": 3736,
+          "output": "1919",
+          "best_timestamp": "2026-12-04T09:50:08Z",
+          "best_commit": "8dd2536",
+          "best_full_sha": "8dd2536a37c73c15391bef9a42adab063344babc7fc02914792905fbcbf4d697",
+          "best_cpu": "AMD EPYC 9V45 96-Core Processor",
+          "history": [
+            {
+              "timestamp": "2026-12-04T09:50:08Z",
+              "mean": 0.000777930460920771,
+              "stddev": 2.736029924850394e-05,
+              "min": 0.0007329820000000001,
+              "max": 0.001360083,
+              "runs": 3736,
+              "output": "1919",
+              "language": "HolyC",
+              "label": "M3M0KA (HolyC)",
+              "commit": "8dd2536",
+              "full_sha": "8dd2536a37c73c15391bef9a42adab063344babc7fc02914792905fbcbf4d697",
+              "cpu": "AMD EPYC 9V45 96-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "5f0e05a7527780e1",
+              "build_hash": "93fd8f1de4978a1f",
+              "is_best": true
+            }
+          ],
+          "complexity": "O(N\u00b2)",
+          "complexity_note": "Concatenates entire input into N chars (~20k); tests periods 1..N with early exit -> worst-case O(N\u00b2)",
+          "rank": 1,
+          "relative": 1.0
+        },
         {
           "contestant": "curvynes",
           "label": "Curvynes (Ruby)",
@@ -2074,13 +2248,37 @@
           ],
           "complexity": "O(N\u00b2)",
           "complexity_note": "Concatenates entire file into N chars (~20k); tests periods 1..N with early break -> worst-case O(N\u00b2)",
-          "rank": 1,
-          "relative": 1.0
+          "rank": 2,
+          "relative": 204.7407615476076
         }
       ]
     }
   ],
   "hall_of_shame": [
+    {
+      "key": "4:2:curvynes:Ruby",
+      "day": 4,
+      "part": 2,
+      "contestant": "curvynes",
+      "label": "Curvynes (Ruby)",
+      "language": "Ruby",
+      "complexity": "O(N\u00b2)",
+      "complexity_note": "Concatenates entire file into N chars (~20k); tests periods 1..N with early break -> worst-case O(N\u00b2)",
+      "notice": "",
+      "mean": 0.15927407500000004,
+      "stddev": 0.0045351482134896445,
+      "relative": 204.7407615476076,
+      "commit": "d9a747c",
+      "full_sha": "d9a747c35ecb9f71f120253b363482184a1731be",
+      "inducted_at": "2026-12-04T08:48:53Z",
+      "fastest_contestant": "m3m0ka",
+      "fastest_label": "M3M0KA (HolyC)",
+      "fastest_language": "HolyC",
+      "fastest_mean": 0.000777930460920771,
+      "is_honorary": false,
+      "reason": ">= 25x slower than fastest",
+      "retired": false
+    },
     {
       "key": "1:1:gtx555:Java",
       "day": 1,

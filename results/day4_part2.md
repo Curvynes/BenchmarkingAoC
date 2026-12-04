@@ -1,3 +1,3 @@
-| Command | Mean [ms] | Min [ms] | Max [ms] | Relative |
+| Command | Mean [µs] | Min [µs] | Max [µs] | Relative |
 |:---|---:|---:|---:|---:|
-| `Curvynes (Ruby)` | 159.3 ± 4.5 | 155.6 | 176.9 | 1.00 |
+| `M3M0KA (HolyC)` | 777.9 ± 27.4 | 733.0 | 1360.1 | 1.00 |

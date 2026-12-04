@@ -1,3 +1,3 @@
-| Command | Mean [ms] | Min [ms] | Max [ms] | Relative |
+| Command | Mean [µs] | Min [µs] | Max [µs] | Relative |
 |:---|---:|---:|---:|---:|
-| `GTX555 (HolyPHP)` | 1.1 ± 0.1 | 1.0 | 3.0 | 1.00 |
+| `Elifoxcoder (HolyPHP)` | 912.4 ± 31.5 | 855.7 | 1413.4 | 1.00 |

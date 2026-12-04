@@ -46,5 +46,29 @@
     "is_honorary": true,
     "reason": "x86-64 NASM assembly losing to Go (brute-force O(T\u00b7N) vector sweep)",
     "retired": false
+  },
+  "4:2:curvynes:Ruby": {
+    "key": "4:2:curvynes:Ruby",
+    "day": 4,
+    "part": 2,
+    "contestant": "curvynes",
+    "label": "Curvynes (Ruby)",
+    "language": "Ruby",
+    "complexity": "O(N\u00b2)",
+    "complexity_note": "Concatenates entire file into N chars (~20k); tests periods 1..N with early break -> worst-case O(N\u00b2)",
+    "notice": "",
+    "mean": 0.15927407500000004,
+    "stddev": 0.0045351482134896445,
+    "relative": 204.7407615476076,
+    "commit": "d9a747c",
+    "full_sha": "d9a747c35ecb9f71f120253b363482184a1731be",
+    "inducted_at": "2026-12-04T08:48:53Z",
+    "fastest_contestant": "m3m0ka",
+    "fastest_label": "M3M0KA (HolyC)",
+    "fastest_language": "HolyC",
+    "fastest_mean": 0.000777930460920771,
+    "is_honorary": false,
+    "reason": ">= 25x slower than fastest",
+    "retired": false
   }
 }
