@@ -1,3 +1,3 @@
-| Command | Mean [ms] | Min [ms] | Max [ms] | Relative |
+| Command | Mean [µs] | Min [µs] | Max [µs] | Relative |
 |:---|---:|---:|---:|---:|
-| `CodeOfConduct108 (Java)` | 73.9 ± 3.1 | 67.4 | 80.3 | 1.00 |
+| `M3M0KA (Rust)` | 643.3 ± 32.8 | 587.8 | 1378.7 | 1.00 |
