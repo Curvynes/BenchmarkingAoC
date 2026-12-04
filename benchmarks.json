@@ -320,6 +320,37 @@
     },
     {
       "day": 4,
+      "part": 1,
+      "contestant": "m3m0ka",
+      "label": "M3M0KA (HolyC)",
+      "language": "HolyC",
+      "complexity": "O(N·L²)",
+      "complexity_note": "N barcodes of length L (<= 8); tests period 1..L per barcode -> O(N) for bounded L",
+      "build": {
+        "type": "holyc_build",
+        "source": "src/d4/p1/main.HC"
+      }
+    },
+    {
+      "day": 4,
+      "part": 1,
+      "contestant": "elifoxcoder",
+      "label": "Elifoxcoder (HolyPHP)",
+      "language": "HolyPHP",
+      "complexity": "O(N·L²)",
+      "complexity_note": "N barcodes of length L; tries instructionCount 1..L scanning L chars per check -> O(N) for bounded L",
+      "build": {
+        "type": "hphp_wrapper",
+        "project_dir": ".",
+        "import_name": "day4",
+        "call": "day4(\"1\")",
+        "cwd_files": [
+          { "src": "src/day4.txt", "dst": "src/day4.txt" }
+        ]
+      }
+    },
+    {
+      "day": 4,
       "part": 2,
       "contestant": "curvynes",
       "label": "Curvynes (Ruby)",
@@ -331,6 +362,19 @@
         "source": "Day4/p2/main.rb",
         "rewrite_win_prefix": "C:\\AdventOfCode26\\",
         "inputs": ["Day4/barcode_big.txt"]
+      }
+    },
+    {
+      "day": 4,
+      "part": 2,
+      "contestant": "m3m0ka",
+      "label": "M3M0KA (HolyC)",
+      "language": "HolyC",
+      "complexity": "O(N²)",
+      "complexity_note": "Concatenates entire input into N chars (~20k); tests periods 1..N with early exit -> worst-case O(N²)",
+      "build": {
+        "type": "holyc_build",
+        "source": "src/d4/p2/main.HC"
       }
     }
   ]
