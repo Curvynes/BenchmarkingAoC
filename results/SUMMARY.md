@@ -2,10 +2,10 @@
 
 ## Environment & Revisions
 
-- **Generated:** 2026-12-04T08:22:38Z
-- **Environment:** GitHub Actions — Ubuntu 26.04.1 LTS (`Linux 7.0.0-1018-aws`)
-- **CPU:** Intel(R) Xeon(R) 6975P-C (4 vCPU, 15.3 GiB)
-- **Toolchains:** `hyperfine`: hyperfine 1.19.0, `python3`: Python 3.14.4, `ruby`: ruby 3.3.8 (2025-04-09 revision b200bad6cd) [x86_64-linux-gnu], `lci`: lci v0.11.2, `gcc`: gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, `g++`: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0, `php`: PHP 8.5.4 (cli) (built: Nov 19 2026 00:22:49) (NTS), `hphp`: HolyPHP 1.1.3, `lua5.4`: Lua 5.4.8  Copyright (C) 1994-2025 Lua.org, PUC-Rio, `hcc`: hcc v0.0.17-beta, `nasm`: NASM version 3.01, `go`: go version go1.26.11 linux/amd64, `node`: v24.22.3, `bun`: 1.4.5, `sbcl`: SBCL 2.6.0.debian, `elixir`: Elixir 1.18.3 (compiled with Erlang/OTP 27), `crystal`: Crystal 1.22.3 [3462c0774] (2026-11-13), `rustc`: rustc 1.100.1 (20ddd0171 2026-11-25), `zig`: 0.17.1, `java`: openjdk version "25.0.5.1" 2026-11-17 LTS, `javac`: javac 25.0.5.1, `kotlinc`: info: kotlinc-jvm 2.5.0 (JRE 25.0.5.1+2-LTS), `dotnet`: 11.0.100
+- **Generated:** 2026-12-04T08:27:58Z
+- **Environment:** GitHub Actions — Ubuntu 26.04.1 LTS (`Linux 7.0.0-1020-azure`)
+- **CPU:** AMD EPYC 9V74 80-Core Processor (4 vCPU, 15.6 GiB)
+- **Toolchains:** `hyperfine`: hyperfine 1.19.0, `python3`: Python 3.14.4, `ruby`: ruby 3.3.8 (2025-04-09 revision b200bad6cd) [x86_64-linux-gnu], `lci`: lci v0.11.2, `gcc`: gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, `g++`: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0, `php`: PHP 8.5.4 (cli) (built: Nov 19 2026 00:22:49) (NTS), `hphp`: HolyPHP 1.1.3, `lua5.4`: Lua 5.4.8  Copyright (C) 1994-2025 Lua.org, PUC-Rio, `hcc`: hcc v0.0.17-beta, `nasm`: NASM version 3.01, `go`: go version go1.26.11 linux/amd64, `node`: v24.22.3, `bun`: 1.4.5, `sbcl`: SBCL 2.6.0.debian, `elixir`: Elixir 1.18.3 (compiled with Erlang/OTP 27), `crystal`: Crystal 1.22.3 [3462c0774] (2026-11-13), `rustc`: rustc 1.100.0 (0ef1bc386 2026-11-09), `zig`: 0.17.1, `java`: openjdk version "25.0.5.1" 2026-11-17 LTS, `javac`: javac 25.0.5.1, `kotlinc`: info: kotlinc-jvm 2.5.0 (JRE 25.0.5.1+2-LTS), `dotnet`: 11.0.100
 
 ### Contestant Repositories
 
@@ -22,8 +22,8 @@
 |---|---|---|---|---|---|---|---|
 | M3M0KA (Rust) *(best of 6)* | Rust | `~O(N)` | 681.8 µs ± 39.9 µs | 614.1 µs | 1.69 ms | 1.00x (fastest) | `57062816` |
 | Elifoxcoder (HolyPHP) *(best of 6)* | HolyPHP | `~O(N log N)` | 887.9 µs ± 130.9 µs | 797.8 µs | 3.10 ms | 1.30x | `239018234` |
+| GTX555 (HolyPHP) | HolyPHP | `~O(N log N)` | 1.07 ms ± 39.2 µs | 996.7 µs | 1.42 ms | 1.56x | `239018234` |
 | Curvynes (Python) *(best of 6)* | Python 3 | `~O(N)` | 11.26 ms ± 553.6 µs | 10.34 ms | 13.04 ms | 16.51x | `281965740` |
-| GTX555 (Java) *(best of 2)* | Java | `~O(N log N)` | 71.32 ms ± 3.41 ms | 64.50 ms | 79.47 ms | 104.61x | `57062816` |
 
 ## Day 1 — Part 2
 
@@ -31,8 +31,8 @@
 |---|---|---|---|---|---|---|---|
 | M3M0KA (Rust) *(best of 6)* | Rust | `~O(N)` | 683.6 µs ± 52.5 µs | 600.0 µs | 1.82 ms | 1.00x (fastest) | `163021374` |
 | Elifoxcoder (HolyPHP) *(best of 6)* | HolyPHP | `~O(N log N)` | 920.7 µs ± 154.4 µs | 847.7 µs | 2.87 ms | 1.35x | `136246968` |
+| GTX555 (HolyPHP) | HolyPHP | `~O(N log N)` | 1.09 ms ± 90.2 µs | 1.01 ms | 2.99 ms | 1.59x | `136246968` |
 | Curvynes (Python) *(best of 6)* | Python 3 | `~O(N log N)` | 10.87 ms ± 1.22 ms | 9.86 ms | 24.48 ms | 15.91x | `143638748` |
-| GTX555 (Python) *(best of 6)* | Python 3 | `~O(N log N)` | 11.72 ms ± 1.22 ms | 10.60 ms | 22.60 ms | 17.15x | `163021374` |
 
 ## Day 2 — Part 1
 
