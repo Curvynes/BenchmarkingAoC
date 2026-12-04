@@ -1,3 +1,3 @@
 | Command | Mean [ms] | Min [ms] | Max [ms] | Relative |
 |:---|---:|---:|---:|---:|
-| `GTX555 (Python)` | 13.5 ± 0.2 | 13.3 | 14.7 | 1.00 |
+| `CodeOfConduct108 (Java)` | 33.1 ± 3.0 | 26.2 | 44.8 | 1.00 |

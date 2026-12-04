@@ -1,3 +1,3 @@
 | Command | Mean [ms] | Min [ms] | Max [ms] | Relative |
 |:---|---:|---:|---:|---:|
-| `Elifoxcoder (HolyPHP)` | 6.1 ± 0.2 | 6.0 | 7.7 | 1.00 |
+| `CodeOfConduct108 (Java)` | 48.4 ± 5.0 | 37.0 | 61.6 | 1.00 |

@@ -1727,5 +1727,157 @@
       "source_sig": "3f05c2352778bea6",
       "build_hash": "570efa0d217b1182"
     }
+  ],
+  "1:1:codeofconduct108": [
+    {
+      "timestamp": "2026-12-04T12:10:46Z",
+      "mean": 0.07385932109756098,
+      "stddev": 0.0030567705543586166,
+      "min": 0.067399896,
+      "max": 0.080338689,
+      "runs": 41,
+      "output": "[617=7, 107=6, 551=6]",
+      "language": "Java",
+      "label": "CodeOfConduct108 (Java)",
+      "commit": "26978c2",
+      "full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "runner": "GitHub Actions",
+      "source_sig": "3543e6bbc08a510b",
+      "build_hash": "107dd4dfccc7b1f3"
+    }
+  ],
+  "1:2:codeofconduct108": [
+    {
+      "timestamp": "2026-12-04T12:10:46Z",
+      "mean": 0.07796996992307695,
+      "stddev": 0.004802453152480427,
+      "min": 0.069202202,
+      "max": 0.08937613500000001,
+      "runs": 39,
+      "output": "[354=1, 883=1, 911=2]",
+      "language": "Java",
+      "label": "CodeOfConduct108 (Java)",
+      "commit": "26978c2",
+      "full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "runner": "GitHub Actions",
+      "source_sig": "21db54ad21a3c2db",
+      "build_hash": "ae605d4d10e01b00"
+    }
+  ],
+  "2:1:codeofconduct108": [
+    {
+      "timestamp": "2026-12-04T12:10:46Z",
+      "mean": 0.03227571093457945,
+      "stddev": 0.0038744999397620416,
+      "min": 0.023513034000000002,
+      "max": 0.044850877000000004,
+      "runs": 107,
+      "output": "3697",
+      "language": "Java",
+      "label": "CodeOfConduct108 (Java)",
+      "commit": "26978c2",
+      "full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "runner": "GitHub Actions",
+      "source_sig": "e30ccb5e2f714065",
+      "build_hash": "04ec0a52469ac74d"
+    }
+  ],
+  "2:2:codeofconduct108": [
+    {
+      "timestamp": "2026-12-04T12:10:46Z",
+      "mean": 0.03310318287499999,
+      "stddev": 0.003015185259018169,
+      "min": 0.02619391,
+      "max": 0.044844198,
+      "runs": 104,
+      "output": "6109",
+      "language": "Java",
+      "label": "CodeOfConduct108 (Java)",
+      "commit": "26978c2",
+      "full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "runner": "GitHub Actions",
+      "source_sig": "9bcf7a6eee5e32be",
+      "build_hash": "7ca74b90a04223f1"
+    }
+  ],
+  "3:1:codeofconduct108": [
+    {
+      "timestamp": "2026-12-04T12:10:46Z",
+      "mean": 0.05309821805555556,
+      "stddev": 0.0028720989934303254,
+      "min": 0.046781713,
+      "max": 0.059097572,
+      "runs": 54,
+      "output": "292",
+      "language": "Java",
+      "label": "CodeOfConduct108 (Java)",
+      "commit": "26978c2",
+      "full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "runner": "GitHub Actions",
+      "source_sig": "cd5ec9c17c49f362",
+      "build_hash": "8b9bbcef820c522d"
+    }
+  ],
+  "3:2:codeofconduct108": [
+    {
+      "timestamp": "2026-12-04T12:10:46Z",
+      "mean": 0.13658676221739133,
+      "stddev": 0.04330223026885378,
+      "min": 0.119077762,
+      "max": 0.325169023,
+      "runs": 23,
+      "output": "1021",
+      "language": "Java",
+      "label": "CodeOfConduct108 (Java)",
+      "commit": "26978c2",
+      "full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "runner": "GitHub Actions",
+      "source_sig": "f7084e186647762f",
+      "build_hash": "1bce1c9d97103260"
+    }
+  ],
+  "4:1:codeofconduct108": [
+    {
+      "timestamp": "2026-12-04T12:10:46Z",
+      "mean": 0.048369854890625,
+      "stddev": 0.004950322141401503,
+      "min": 0.03698077,
+      "max": 0.061581972000000006,
+      "runs": 64,
+      "output": "8078",
+      "language": "Java",
+      "label": "CodeOfConduct108 (Java)",
+      "commit": "26978c2",
+      "full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "runner": "GitHub Actions",
+      "source_sig": "86febfc15c9796f4",
+      "build_hash": "4cc3e78937ad6f0f"
+    }
+  ],
+  "4:2:codeofconduct108": [
+    {
+      "timestamp": "2026-12-04T12:10:46Z",
+      "mean": 3.8587958618,
+      "stddev": 0.14936158196737329,
+      "min": 3.6041364160000002,
+      "max": 4.156722613,
+      "runs": 20,
+      "output": "1857",
+      "language": "Java",
+      "label": "CodeOfConduct108 (Java)",
+      "commit": "26978c2",
+      "full_sha": "26978c2f19a399dfcc0724f68d05cd94e2f6c4d1",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "runner": "GitHub Actions",
+      "source_sig": "8c347b4b8c246f3b",
+      "build_hash": "060abbadaa96a25c"
+    }
   ]
 }
