@@ -2,10 +2,10 @@
 
 ## Environment & Revisions
 
-- **Generated:** 2026-12-04T08:27:58Z
+- **Generated:** 2026-12-04T08:41:54Z
 - **Environment:** GitHub Actions — Ubuntu 26.04.1 LTS (`Linux 7.0.0-1020-azure`)
-- **CPU:** AMD EPYC 9V74 80-Core Processor (4 vCPU, 15.6 GiB)
-- **Toolchains:** `hyperfine`: hyperfine 1.19.0, `python3`: Python 3.14.4, `ruby`: ruby 3.3.8 (2025-04-09 revision b200bad6cd) [x86_64-linux-gnu], `lci`: lci v0.11.2, `gcc`: gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, `g++`: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0, `php`: PHP 8.5.4 (cli) (built: Nov 19 2026 00:22:49) (NTS), `hphp`: HolyPHP 1.1.3, `lua5.4`: Lua 5.4.8  Copyright (C) 1994-2025 Lua.org, PUC-Rio, `hcc`: hcc v0.0.17-beta, `nasm`: NASM version 3.01, `go`: go version go1.26.11 linux/amd64, `node`: v24.22.3, `bun`: 1.4.5, `sbcl`: SBCL 2.6.0.debian, `elixir`: Elixir 1.18.3 (compiled with Erlang/OTP 27), `crystal`: Crystal 1.22.3 [3462c0774] (2026-11-13), `rustc`: rustc 1.100.0 (0ef1bc386 2026-11-09), `zig`: 0.17.1, `java`: openjdk version "25.0.5.1" 2026-11-17 LTS, `javac`: javac 25.0.5.1, `kotlinc`: info: kotlinc-jvm 2.5.0 (JRE 25.0.5.1+2-LTS), `dotnet`: 11.0.100
+- **CPU:** AMD EPYC 7763 64-Core Processor (4 vCPU, 15.6 GiB)
+- **Toolchains:** `hyperfine`: hyperfine 1.19.0, `python3`: Python 3.14.4, `ruby`: ruby 3.3.8 (2025-04-09 revision b200bad6cd) [x86_64-linux-gnu], `ruby-yjit`: ruby 4.0.10 (2026-11-19 revision a704b7cd95) +YJIT +PRISM [x86_64-linux], `lci`: lci v0.11.2, `gcc`: gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, `g++`: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0, `php`: PHP 8.5.4 (cli) (built: Nov 19 2026 00:22:49) (NTS), `hphp`: HolyPHP 1.1.3, `lua5.4`: Lua 5.4.8  Copyright (C) 1994-2025 Lua.org, PUC-Rio, `hcc`: hcc v0.0.17-beta, `nasm`: NASM version 3.01, `go`: go version go1.26.11 linux/amd64, `node`: v24.22.3, `bun`: 1.4.5, `sbcl`: SBCL 2.6.0.debian, `elixir`: Elixir 1.18.3 (compiled with Erlang/OTP 27), `crystal`: Crystal 1.22.3 [3462c0774] (2026-11-13), `rustc`: rustc 1.100.1 (20ddd0171 2026-11-25), `zig`: 0.17.1, `java`: openjdk version "25.0.5.1" 2026-11-17 LTS, `javac`: javac 25.0.5.1, `kotlinc`: info: kotlinc-jvm 2.5.0 (JRE 25.0.5.1+2-LTS), `dotnet`: 11.0.100
 
 ### Contestant Repositories
 
@@ -68,5 +68,7 @@
 
 | Contestant | Language | Complexity | Mean ± σ | Min | Max | Relative | Verified Output |
 |---|---|---|---|---|---|---|---|
-| Curvynes (Ruby) *(best of 2)* | Ruby | `~O(N·L²)` | 44.39 ms ± 241.2 µs | 44.02 ms | 44.94 ms | 1.00x (fastest) | `7931` |
+| Curvynes (Ruby 4.0 YJIT) | Ruby 4.0 (YJIT + --disable-gems) | `~O(N·L²)` | 15.87 ms ± 297.5 µs | 14.93 ms | 17.35 ms | 1.00x (fastest) | `7931` |
+| Curvynes (Ruby --disable-gems) | Ruby (--disable-gems) | `~O(N·L²)` | 25.35 ms ± 646.1 µs | 24.07 ms | 26.78 ms | 1.60x | `7931` |
+| Curvynes (Ruby) *(best of 2)* | Ruby | `~O(N·L²)` | 44.39 ms ± 241.2 µs | 44.02 ms | 44.94 ms | 2.80x | `7931` |
 

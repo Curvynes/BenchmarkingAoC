@@ -1437,5 +1437,43 @@
       "source_sig": "a0cd6f81e69332ab",
       "build_hash": "4e0d5ee4136e8d29"
     }
+  ],
+  "4:1:curvynes-disable-gems": [
+    {
+      "timestamp": "2026-12-04T08:41:54Z",
+      "mean": 0.025346577052631585,
+      "stddev": 0.000646083240437245,
+      "min": 0.024071444,
+      "max": 0.026777865,
+      "runs": 114,
+      "output": "7931",
+      "language": "Ruby (--disable-gems)",
+      "label": "Curvynes (Ruby --disable-gems)",
+      "commit": "d70233a",
+      "full_sha": "d70233af90425e1894f978cc1914801ae77b91f5",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions",
+      "source_sig": "a0cd6f81e69332ab",
+      "build_hash": "86c4c925ec55baa0"
+    }
+  ],
+  "4:1:curvynes-yjit": [
+    {
+      "timestamp": "2026-12-04T08:41:54Z",
+      "mean": 0.015868187477157354,
+      "stddev": 0.0002974745241767767,
+      "min": 0.014927881,
+      "max": 0.017348225000000002,
+      "runs": 197,
+      "output": "7931",
+      "language": "Ruby 4.0 (YJIT + --disable-gems)",
+      "label": "Curvynes (Ruby 4.0 YJIT)",
+      "commit": "d70233a",
+      "full_sha": "d70233af90425e1894f978cc1914801ae77b91f5",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner": "GitHub Actions",
+      "source_sig": "a0cd6f81e69332ab",
+      "build_hash": "fe7eb4ac3e26810d"
+    }
   ]
 }

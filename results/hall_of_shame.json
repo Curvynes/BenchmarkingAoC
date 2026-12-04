@@ -30,7 +30,7 @@
     "contestant": "m3m0ka",
     "label": "M3M0KA (x86-64 ASM)",
     "language": "NASM x86-64",
-    "complexity": "O(N²)",
+    "complexity": "O(N\u00b2)",
     "complexity_note": "For each tree checks (dx, dy) over [-L..L]^2 -> O(T * N) <= O(N^2)",
     "notice": "Fully AI-generated",
     "mean": 0.11527212842307694,
@@ -44,7 +44,7 @@
     "fastest_language": "Go",
     "fastest_mean": 0.009332681199312716,
     "is_honorary": true,
-    "reason": "x86-64 NASM assembly losing to Go (brute-force O(T·N) vector sweep)",
+    "reason": "x86-64 NASM assembly losing to Go (brute-force O(T\u00b7N) vector sweep)",
     "retired": false
   }
 }
