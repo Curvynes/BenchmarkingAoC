@@ -106,6 +106,23 @@
       "runner": "GitHub Actions",
       "source_sig": "382c2caec9ab40e8",
       "build_hash": "2fcde03929e25a69"
+    },
+    {
+      "timestamp": "2026-12-04T13:03:04Z",
+      "mean": 0.0005957894073308272,
+      "stddev": 9.730585601093442e-05,
+      "min": 0.0005300480000000001,
+      "max": 0.0037247520000000004,
+      "runs": 5320,
+      "output": "57062816",
+      "language": "Rust",
+      "label": "M3M0KA (Rust)",
+      "commit": "5c3c9e5",
+      "full_sha": "5c3c9e5702498cdaa05fa537aed008d26fd77ed5e68323d6520b2553fb2e17c0",
+      "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+      "runner": "GitHub Actions",
+      "source_sig": "d390c8feaeea9d38",
+      "build_hash": "2fcde03929e25a69"
     }
   ],
   "1:1:elifoxcoder": [

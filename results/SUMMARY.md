@@ -2,9 +2,9 @@
 
 ## Environment & Revisions
 
-- **Generated:** 2026-12-04T12:32:29Z
+- **Generated:** 2026-12-04T13:03:04Z
 - **Environment:** GitHub Actions — Ubuntu 26.04.1 LTS (`Linux 7.0.0-1020-azure`)
-- **CPU:** AMD EPYC 9V45 96-Core Processor (4 vCPU, 15.6 GiB)
+- **CPU:** Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 vCPU, 15.6 GiB)
 - **Toolchains:** `hyperfine`: hyperfine 1.19.0, `python3`: Python 3.14.4, `ruby`: ruby 3.3.8 (2025-04-09 revision b200bad6cd) [x86_64-linux-gnu], `ruby-yjit`: ruby 4.0.10 (2026-11-19 revision a704b7cd95) +YJIT +PRISM [x86_64-linux], `lci`: lci v0.11.2, `gcc`: gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, `g++`: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0, `php`: PHP 8.5.4 (cli) (built: Nov 19 2026 00:22:49) (NTS), `hphp`: HolyPHP 1.1.3, `lua5.4`: Lua 5.4.8  Copyright (C) 1994-2025 Lua.org, PUC-Rio, `hcc`: hcc v0.0.17-beta, `nasm`: NASM version 3.01, `go`: go version go1.26.11 linux/amd64, `node`: v24.22.3, `bun`: 1.4.5, `sbcl`: SBCL 2.6.0.debian, `elixir`: Elixir 1.18.3 (compiled with Erlang/OTP 27), `crystal`: Crystal 1.22.3 [3462c0774] (2026-11-13), `rustc`: rustc 1.100.1 (20ddd0171 2026-11-25), `zig`: 0.17.1, `java`: openjdk version "25.0.5.1" 2026-11-17 LTS, `javac`: javac 25.0.5.1, `kotlinc`: info: kotlinc-jvm 2.5.0 (JRE 25.0.5.1+2-LTS), `dotnet`: 11.0.100
 
 ### Contestant Repositories
@@ -12,7 +12,7 @@
 | Contestant | Repository | Commit | Last Commit Date |
 |---|---|---|---|
 | Curvynes | https://github.com/Curvynes/AdventOfCode26.git | `ee5e13c` | 2026-12-04 |
-| M3M0KA | https://github.com/M3M0KA/AdventOfCode.git | `2d73c08` | 2026-12-04 |
+| M3M0KA | https://github.com/M3M0KA/AdventOfCode.git | `5c3c9e5` | 2026-12-04 |
 | Elifoxcoder | https://github.com/Elifoxcoder/advent-of-code.git | `d9c4dbe` | 2026-12-04 |
 | GTX555 | https://github.com/GTX555/adventofcode.git | `31e706a` | 2026-12-04 |
 | CodeOfConduct108 | https://github.com/CodeofConduct108/AdventOfCode.git | `26978c2` | 2026-12-04 |
@@ -22,7 +22,7 @@
 | Contestant | Language | Complexity | Mean ± σ | Min | Max | Relative | Verified Output |
 |---|---|---|---|---|---|---|---|
 | Curvynes (LOLCODE) *(best of 3)* | LOLCODE | `~O(N)` | 407.1 µs ± 32.1 µs | 360.6 µs | 1.33 ms | 1.00x (fastest) | `281965740` |
-| M3M0KA (Rust) *(best of 7)* | Rust | `~O(N)` | 643.3 µs ± 32.8 µs | 587.8 µs | 1.38 ms | 1.58x | `57062816` |
+| M3M0KA (Rust) *(best of 8)* | Rust | `~O(N)` | 595.8 µs ± 97.3 µs | 530.0 µs | 3.72 ms | 1.46x | `57062816` |
 | Elifoxcoder (HolyPHP) *(best of 7)* | HolyPHP | `~O(N log N)` | 887.9 µs ± 130.9 µs | 797.8 µs | 3.10 ms | 2.18x | `239018234` |
 | GTX555 (HolyPHP) | HolyPHP | `~O(N log N)` | 1.07 ms ± 39.2 µs | 996.7 µs | 1.42 ms | 2.62x | `239018234` |
 | Curvynes (Python) *(best of 6)* | Python 3 | `~O(N)` | 11.26 ms ± 553.6 µs | 10.34 ms | 13.04 ms | 27.65x | `281965740` |
