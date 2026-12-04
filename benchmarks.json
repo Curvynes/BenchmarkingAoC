@@ -301,6 +301,21 @@
         "type": "nasm_elf64",
         "source": "src/d3/p2/main.asm"
       }
+    },
+    {
+      "day": 4,
+      "part": 1,
+      "contestant": "curvynes",
+      "label": "Curvynes (Ruby)",
+      "language": "Ruby",
+      "complexity": "O(N·L²)",
+      "complexity_note": "N barcodes of length L (<= 8); tests period 1..L per barcode -> O(N) for bounded L",
+      "build": {
+        "type": "ruby_copy",
+        "source": "Day4/p1/main.rb",
+        "rewrite_win_prefix": "C:\\AdventOfCode26\\",
+        "inputs": ["Day4/barcode_big.txt"]
+      }
     }
   ]
 }

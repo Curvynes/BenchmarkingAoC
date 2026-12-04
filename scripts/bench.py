@@ -190,6 +190,30 @@ _INTERPRETED_SPECS: dict[str, tuple[list[str], str]] = {
 }
 
 
+def _stage_script_with_inputs(
+    src: Path,
+    dst: Path,
+    build: dict[str, Any],
+    repo_path: Path,
+    contestant: str,
+    entry_run_dir: Path,
+) -> None:
+    """Stage a script, copying inputs and rewriting Windows path prefixes when configured."""
+    if "inputs" in build or "rewrite_win_prefix" in build:
+        data_dir = entry_run_dir / f"{contestant}_data"
+        for inp in build.get("inputs", []):
+            inp_src = repo_path / inp
+            if not inp_src.exists():
+                raise FileNotFoundError(f"Missing script input: {inp_src}")
+            copy_file(inp_src, data_dir / inp)
+        text = src.read_text(encoding="utf-8")
+        if "rewrite_win_prefix" in build:
+            text = rewrite_windows_paths(text, build["rewrite_win_prefix"], data_dir)
+        dst.write_text(text, encoding="utf-8")
+    else:
+        copy_file(src, dst)
+
+
 def build_and_stage_entry(
     entry: dict[str, Any],
     repo_info: dict[str, Any],
@@ -217,19 +241,8 @@ def build_and_stage_entry(
         src = repo_path / build["source"]
         if not src.exists():
             raise FileNotFoundError(f"Missing Python source: {src}")
-
-        data_dir = entry_run_dir / f"{contestant}_data"
-        for inp in build.get("inputs", []):
-            inp_src = repo_path / inp
-            if not inp_src.exists():
-                raise FileNotFoundError(f"Missing Python input: {inp_src}")
-            copy_file(inp_src, data_dir / inp)
-
         py_dst = entry_run_dir / f"{contestant}_d{day}_p{part}.py"
-        text = src.read_text(encoding="utf-8")
-        if "rewrite_win_prefix" in build:
-            text = rewrite_windows_paths(text, build["rewrite_win_prefix"], data_dir)
-        py_dst.write_text(text, encoding="utf-8")
+        _stage_script_with_inputs(src, py_dst, build, repo_path, contestant, entry_run_dir)
         return ["python3", str(py_dst), *extra_args]
 
     if btype in _INTERPRETED_SPECS:
@@ -239,7 +252,7 @@ def build_and_stage_entry(
             raise FileNotFoundError(f"Missing source for {btype}: {src}")
         ext = src.suffix or default_ext
         dst = entry_run_dir / f"{contestant}_d{day}_p{part}{ext}"
-        copy_file(src, dst)
+        _stage_script_with_inputs(src, dst, build, repo_path, contestant, entry_run_dir)
         return [*runner_cmd, str(dst), *extra_args]
 
     if btype in ("js_copy", "ts_copy"):
@@ -249,7 +262,7 @@ def build_and_stage_entry(
         default_runtime = "node" if btype == "js_copy" else "bun"
         runtime = build.get("runtime", default_runtime)
         dst = entry_run_dir / f"{contestant}_d{day}_p{part}{src.suffix}"
-        copy_file(src, dst)
+        _stage_script_with_inputs(src, dst, build, repo_path, contestant, entry_run_dir)
         return [runtime, str(dst), *extra_args]
 
     if btype == "go_build":
