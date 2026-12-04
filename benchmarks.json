@@ -91,6 +91,40 @@
     },
     {
       "day": 1,
+      "part": 1,
+      "id": "gtx555-java",
+      "contestant": "gtx555",
+      "label": "GTX555 (Java)",
+      "language": "Java",
+      "complexity": "O(N log N)",
+      "complexity_note": "groupingBy frequency map + full stream sorted() over unique entries",
+      "build": {
+        "type": "java_build",
+        "source": "02/src/main/java/org/example/Main.java",
+        "main_class": "org.example.Main",
+        "cwd_files": [
+          { "repo": "m3m0ka", "src": "src/d1/p1/input.txt", "dst": "input.txt" }
+        ]
+      }
+    },
+    {
+      "day": 1,
+      "part": 1,
+      "id": "curvynes-lolcode",
+      "contestant": "curvynes",
+      "label": "Curvynes (LOLCODE)",
+      "language": "LOLCODE",
+      "complexity": "O(N)",
+      "complexity_note": "Fixed 1000-slot BUKKIT frequency table + single byte-by-byte pass + O(1) top-3 scan over 0..999",
+      "build": {
+        "type": "lolcode_copy",
+        "source": "Day1/LOLCODE_p1/main.lol",
+        "rewrite_win_prefix": "C:\\AdventOfCode26\\",
+        "inputs": ["Day1/list.txt"]
+      }
+    },
+    {
+      "day": 1,
       "part": 2,
       "contestant": "curvynes",
       "label": "Curvynes (Python)",
