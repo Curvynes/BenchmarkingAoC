@@ -49,7 +49,7 @@
       "label": "M3M0KA (Rust)",
       "language": "Rust",
       "complexity": "O(N)",
-      "complexity_note": "HashMap frequency count + single pass tracking top 3",
+      "complexity_note": "Fixed [u16; 1000] stack array + byte-level ASCII parse + single pass tracking top 3",
       "build": {
         "type": "cargo_release",
         "manifest_dir": "src/d1/p1_new",
