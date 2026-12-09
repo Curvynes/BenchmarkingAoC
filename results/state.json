@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-06T04:09:42Z",
+  "generated_at": "2026-12-09T11:55:02Z",
   "environment": {
     "runner": "GitHub Actions",
     "os": "Ubuntu 26.04.1 LTS",
     "kernel": "7.0.0-1020-azure",
-    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
     "cores": 4,
     "memory": "15.6 GiB",
     "toolchains": {
@@ -70,10 +70,10 @@
     "codeofconduct108": {
       "name": "CodeOfConduct108",
       "url": "https://github.com/CodeofConduct108/AdventOfCode.git",
-      "sha": "163aad4",
-      "full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
-      "commit_date": "2026-12-04",
-      "commit_message": "heavily optimized and rewrote"
+      "sha": "c70754d",
+      "full_sha": "c70754d5bed391c7a4afe4dbe774dafadf0e270b",
+      "commit_date": "2026-12-09",
+      "commit_message": "day 5 part 1, run with holy java for max performance"
     }
   },
   "puzzles": [
@@ -659,6 +659,24 @@
           "best_cpu": "Intel(R) Xeon(R) 6975P-C",
           "history": [
             {
+              "timestamp": "2026-12-09T11:55:02Z",
+              "mean": 0.030358074380952383,
+              "stddev": 0.006234859130792457,
+              "min": 0.023301133,
+              "max": 0.069074548,
+              "runs": 63,
+              "output": "[617=7, 107=6, 551=6]",
+              "language": "Java",
+              "label": "CodeOfConduct108 (Java)",
+              "commit": "c70754d",
+              "full_sha": "c70754d5bed391c7a4afe4dbe774dafadf0e270b",
+              "cpu": "AMD EPYC 9V74 80-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "789a9e46da84504b",
+              "build_hash": "107dd4dfccc7b1f3",
+              "is_best": false
+            },
+            {
               "timestamp": "2026-12-04T13:13:29Z",
               "mean": 0.021937936947712424,
               "stddev": 0.0023476737107592342,
@@ -1176,6 +1194,24 @@
           "best_cpu": "Intel(R) Xeon(R) 6975P-C",
           "history": [
             {
+              "timestamp": "2026-12-09T11:55:02Z",
+              "mean": 0.029481526857142865,
+              "stddev": 0.0030792978302025876,
+              "min": 0.022551116000000003,
+              "max": 0.038713660000000004,
+              "runs": 77,
+              "output": "[354=1, 883=1, 911=2]",
+              "language": "Java",
+              "label": "CodeOfConduct108 (Java)",
+              "commit": "c70754d",
+              "full_sha": "c70754d5bed391c7a4afe4dbe774dafadf0e270b",
+              "cpu": "AMD EPYC 9V74 80-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "b6abcadd3257381f",
+              "build_hash": "ae605d4d10e01b00",
+              "is_best": false
+            },
+            {
               "timestamp": "2026-12-04T13:13:29Z",
               "mean": 0.022249548589552248,
               "stddev": 0.0021274095811165436,
@@ -1515,6 +1551,24 @@
           "best_full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
           "best_cpu": "Intel(R) Xeon(R) 6975P-C",
           "history": [
+            {
+              "timestamp": "2026-12-09T11:55:02Z",
+              "mean": 0.031476217707547174,
+              "stddev": 0.017171213194251578,
+              "min": 0.022679366000000003,
+              "max": 0.15908977000000002,
+              "runs": 106,
+              "output": "3697",
+              "language": "Java",
+              "label": "CodeOfConduct108 (Java)",
+              "commit": "c70754d",
+              "full_sha": "c70754d5bed391c7a4afe4dbe774dafadf0e270b",
+              "cpu": "AMD EPYC 9V74 80-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "d083a4d09c02676f",
+              "build_hash": "04ec0a52469ac74d",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-04T13:13:29Z",
               "mean": 0.021743251069767443,
@@ -1864,6 +1918,24 @@
           "best_full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
           "best_cpu": "Intel(R) Xeon(R) 6975P-C",
           "history": [
+            {
+              "timestamp": "2026-12-09T11:55:02Z",
+              "mean": 0.03252717813600002,
+              "stddev": 0.01629120848643507,
+              "min": 0.022639707000000002,
+              "max": 0.153022401,
+              "runs": 125,
+              "output": "6109",
+              "language": "Java",
+              "label": "CodeOfConduct108 (Java)",
+              "commit": "c70754d",
+              "full_sha": "c70754d5bed391c7a4afe4dbe774dafadf0e270b",
+              "cpu": "AMD EPYC 9V74 80-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "f29c7dedd5f9d561",
+              "build_hash": "7ca74b90a04223f1",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-04T13:13:29Z",
               "mean": 0.021681115400000006,
@@ -2286,6 +2358,24 @@
           "best_cpu": "Intel(R) Xeon(R) 6975P-C",
           "history": [
             {
+              "timestamp": "2026-12-09T11:55:02Z",
+              "mean": 0.03217498311711712,
+              "stddev": 0.012964123182078057,
+              "min": 0.023040492000000003,
+              "max": 0.11574877700000001,
+              "runs": 111,
+              "output": "292",
+              "language": "Java",
+              "label": "CodeOfConduct108 (Java)",
+              "commit": "c70754d",
+              "full_sha": "c70754d5bed391c7a4afe4dbe774dafadf0e270b",
+              "cpu": "AMD EPYC 9V74 80-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "b72db4a5395c562b",
+              "build_hash": "b586755e97d70e48",
+              "is_best": false
+            },
+            {
               "timestamp": "2026-12-04T13:13:29Z",
               "mean": 0.023203902766129037,
               "stddev": 0.0022074197857984935,
@@ -2467,6 +2557,24 @@
           "best_full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
           "best_cpu": "Intel(R) Xeon(R) 6975P-C",
           "history": [
+            {
+              "timestamp": "2026-12-09T11:55:02Z",
+              "mean": 0.038851770811764705,
+              "stddev": 0.01933759478211351,
+              "min": 0.026245938,
+              "max": 0.158758753,
+              "runs": 85,
+              "output": "1021",
+              "language": "Java",
+              "label": "CodeOfConduct108 (Java)",
+              "commit": "c70754d",
+              "full_sha": "c70754d5bed391c7a4afe4dbe774dafadf0e270b",
+              "cpu": "AMD EPYC 9V74 80-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "62cc17e82d006a3b",
+              "build_hash": "a77ae2c3b6936f21",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-04T13:13:29Z",
               "mean": 0.030837268423423433,
@@ -2826,6 +2934,24 @@
           "best_cpu": "Intel(R) Xeon(R) 6975P-C",
           "history": [
             {
+              "timestamp": "2026-12-09T11:55:02Z",
+              "mean": 0.03341312059999999,
+              "stddev": 0.00744931266021785,
+              "min": 0.024518002,
+              "max": 0.08131864200000001,
+              "runs": 90,
+              "output": "8078",
+              "language": "Java",
+              "label": "CodeOfConduct108 (Java)",
+              "commit": "c70754d",
+              "full_sha": "c70754d5bed391c7a4afe4dbe774dafadf0e270b",
+              "cpu": "AMD EPYC 9V74 80-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "0311495dd1291941",
+              "build_hash": "135fd917bee4896f",
+              "is_best": false
+            },
+            {
               "timestamp": "2026-12-04T13:13:29Z",
               "mean": 0.024217213370967744,
               "stddev": 0.0023823926513859856,
@@ -2929,6 +3055,24 @@
           "best_full_sha": "163aad4e2e841f50942b429223ed0ed0b7949bca",
           "best_cpu": "Intel(R) Xeon(R) 6975P-C",
           "history": [
+            {
+              "timestamp": "2026-12-09T11:55:02Z",
+              "mean": 0.033135121941860454,
+              "stddev": 0.010139041997932434,
+              "min": 0.024239852000000003,
+              "max": 0.118767098,
+              "runs": 86,
+              "output": "1857",
+              "language": "Java",
+              "label": "CodeOfConduct108 (Java)",
+              "commit": "c70754d",
+              "full_sha": "c70754d5bed391c7a4afe4dbe774dafadf0e270b",
+              "cpu": "AMD EPYC 9V74 80-Core Processor",
+              "runner": "GitHub Actions",
+              "source_sig": "1bcc13417f524eaf",
+              "build_hash": "cae821458b5d31a0",
+              "is_best": false
+            },
             {
               "timestamp": "2026-12-04T13:13:29Z",
               "mean": 0.02324901241379311,

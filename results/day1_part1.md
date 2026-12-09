@@ -1,3 +1,3 @@
-| Command | Mean [µs] | Min [µs] | Max [µs] | Relative |
+| Command | Mean [ms] | Min [ms] | Max [ms] | Relative |
 |:---|---:|---:|---:|---:|
-| `Curvynes (LOLCODE)` | 700.3 ± 33.6 | 647.0 | 1317.9 | 1.00 |
+| `CodeOfConduct108 (Java)` | 30.4 ± 6.2 | 23.3 | 69.1 | 1.00 |
